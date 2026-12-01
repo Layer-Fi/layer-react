@@ -59,7 +59,7 @@ jobs:
           }
 
           case "$REPO" in
-            Layer-Fi/api|Layer-Fi/layer-react|Layer-Fi/bookkeeping-ui) ;;
+            Layer-Fi/api|Layer-Fi/layer-react|Layer-Fi/bookkeeping-ui|Layer-Fi/api-documentation) ;;
             *) finish "repository not in allowlist" ;;
           esac
 
