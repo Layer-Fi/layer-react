@@ -47,11 +47,10 @@ export const usePutUnifiedAskFormDraft = createMutationHook({
 
     // A draft that resolves after Submit must not reopen the submitted task.
     return async ({ task }: UnifiedAskFormSubmissionResult) => {
-      await patchBookkeepingPeriods(periods =>
-        periods?.some(({ tasks }) => tasks.some(({ id, status }) => id === task.id && status === BusinessTaskStatus.Todo))
-          ? replaceTaskInPeriods(task)(periods)
-          : periods,
-      )
+      await patchBookkeepingPeriods((periods) => {
+        const cached = periods?.flatMap(({ tasks }) => tasks).find(({ id }) => id === task.id)
+        return cached?.status === BusinessTaskStatus.Todo ? replaceTaskInPeriods(task)(periods) : periods
+      })
     }
   },
 })

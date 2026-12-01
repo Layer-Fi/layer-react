@@ -1,6 +1,7 @@
 import { Schema } from 'effect'
 import { HttpResponse } from 'msw'
 
+import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { UnifiedAskFormSubmissionSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
 import {
   type UnifiedAskFormSubmissionResult,
@@ -35,7 +36,17 @@ export const put = createMockEndpoint<UnifiedAskFormSubmissionResult, ReturnType
       throw HttpResponse.json(apiError(`No task found with ID ${taskId}`, { type: 'ResourceNotFound', errorEnum: 'SpecifiedIdNotFound' }), { status: 404 })
     }
 
-    const task = patchUnifiedAskFormTaskInStore(taskId, task => ({ ...task, answers })) ?? existing
+    // Like the API, answer the choice that leads to the drafted page, so the task reopens on it.
+    const { pages } = existing.form
+    const draftedPageIds = new Set(pages
+      .filter(({ steps }) => steps.some(({ id }) => id in answers))
+      .map(({ id }) => id))
+    const entryAnswers = Object.fromEntries(pages
+      .flatMap(({ steps }) => steps)
+      .flatMap(step => ('options' in step ? step.options : [])
+        .filter(({ next }) => next?.kind === AskFormNextKind.Page && draftedPageIds.has(next.pageId))
+        .map(({ value }) => [step.id, { choice: value }])))
+    const task = patchUnifiedAskFormTaskInStore(taskId, task => ({ ...task, answers: { ...entryAnswers, ...answers } })) ?? existing
 
     return toResponse({ task, categorized: false })
   },
