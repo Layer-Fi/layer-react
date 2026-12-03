@@ -36,6 +36,8 @@ const BASE_PNL_SUMMARY: Omit<ProfitAndLossSummary, 'year' | 'month'> = {
   totalExpenses: 0,
   uncategorizedInflows: 0,
   uncategorizedOutflows: 0,
+  awaitingInputInflows: 0,
+  awaitingInputOutflows: 0,
   uncategorizedTransactions: 0,
   categorizedTransactions: 0,
 }

@@ -127,6 +127,7 @@
     "unsaved_changes_lost": "Toutes les modifications non enregistrées seront perdues.",
     "value": "Valeur",
     "view_label": "Voir",
+    "waiting_for_your_input": "En attente de votre réponse",
     "yes": "Oui"
   },
   "state": {

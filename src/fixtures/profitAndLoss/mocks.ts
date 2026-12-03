@@ -43,6 +43,8 @@ export const makeProfitAndLossSummary = (year: number, month: number): ProfitAnd
     fullyCategorized: true,
     uncategorizedInflows: 0,
     uncategorizedOutflows: 0,
+    awaitingInputInflows: 0,
+    awaitingInputOutflows: 0,
     uncategorizedTransactions: 0,
   }
 }
@@ -103,6 +105,12 @@ export const makeProfitAndLossReport = (
       : undefined,
     uncategorizedOutflows: totals.uncategorizedOutflows > 0
       ? makeLineItem('UNCATEGORIZED_OUTFLOWS', 'Uncategorized Outflows', totals.uncategorizedOutflows)
+      : undefined,
+    awaitingInputInflows: totals.awaitingInputInflows > 0
+      ? makeLineItem('AWAITING_INPUT_INFLOWS', 'Waiting for your input', totals.awaitingInputInflows)
+      : undefined,
+    awaitingInputOutflows: totals.awaitingInputOutflows > 0
+      ? makeLineItem('AWAITING_INPUT_OUTFLOWS', 'Waiting for your input', totals.awaitingInputOutflows)
       : undefined,
     personalExpenses: null,
   }

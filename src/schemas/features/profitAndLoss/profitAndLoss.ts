@@ -82,6 +82,14 @@ export const ProfitAndLossReportSchema = Schema.Struct({
     Schema.fromKey('uncategorized_inflows'),
   ),
 
+  awaitingInputOutflows: Schema.optionalWith(LineItemSchema, { nullable: true }).pipe(
+    Schema.fromKey('awaiting_input_outflows'),
+  ),
+
+  awaitingInputInflows: Schema.optionalWith(LineItemSchema, { nullable: true }).pipe(
+    Schema.fromKey('awaiting_input_inflows'),
+  ),
+
   personalExpenses: pipe(
     Schema.propertySignature(Schema.NullOr(LineItemSchema)),
     Schema.fromKey('personal_expenses'),

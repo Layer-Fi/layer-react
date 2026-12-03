@@ -18,6 +18,12 @@ const LEGEND_ENTRY_CONFIG = [
   { ...translationKey('common:label.uncategorized', 'Uncategorized'), type: 'circle', id: 'UncategorizedLegend' },
 ]
 
+const AWAITING_INPUT_LEGEND_ENTRY = {
+  ...translationKey('common:label.waiting_for_your_input', 'Waiting for your input'),
+  type: 'circle',
+  id: 'AwaitingInputLegend',
+}
+
 const LegendIcon = ({ fill }: { fill?: string }) => (
   <svg
     className='recharts-surface'
@@ -40,6 +46,7 @@ const getLegendIconFills = (
   IncomeLegend: 'var(--bar-color-income)',
   ExpensesLegend: 'var(--bar-color-expenses)',
   UncategorizedLegend: stripeFills.expenses,
+  AwaitingInputLegend: stripeFills.awaitingInput,
 })
 
 const renderLegendContent = (
@@ -65,15 +72,21 @@ const LEGEND_HEIGHT = 44
 
 export const ProfitAndLossChartLegend = ({
   stripeFills,
+  showAwaitingInput,
 }: {
   stripeFills: Record<StripePatternVariant, string>
+  showAwaitingInput: boolean
 }) => {
   const { t } = useTranslation()
-  const payload = useMemo(() => LEGEND_ENTRY_CONFIG.map(entry => ({
-    value: t(entry.i18nKey, entry.defaultValue),
-    type: entry.type,
-    id: entry.id,
-  })), [t])
+  const payload = useMemo(() => {
+    const entries = showAwaitingInput ? [...LEGEND_ENTRY_CONFIG, AWAITING_INPUT_LEGEND_ENTRY] : LEGEND_ENTRY_CONFIG
+
+    return entries.map(entry => ({
+      value: t(entry.i18nKey, entry.defaultValue),
+      type: entry.type,
+      id: entry.id,
+    }))
+  }, [t, showAwaitingInput])
   return (
     <Legend
       verticalAlign='top'

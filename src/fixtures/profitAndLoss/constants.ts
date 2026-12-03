@@ -1,6 +1,8 @@
 export const PROFIT_AND_LOSS_FIXTURE_START_YEAR = 2022
 export const PROFIT_AND_LOSS_FIXTURE_BUSINESS_ID = '00000000-0000-4000-8000-000000000201'
 
+export const AWAITING_INPUT_SHARE = 0.4
+
 export type CategorySplit = readonly [name: string, displayName: string, share: number]
 
 export const INCOME_SPLIT: readonly CategorySplit[] = [

@@ -3,7 +3,7 @@ import { type DetailData } from '@ui/Chart/seriesTypes'
 import type { DetailedTableRow } from '@blocks/DetailedTable/useDetailedTableRows'
 import { useDetailedTableRows } from '@blocks/DetailedTable/useDetailedTableRows'
 
-import { UNCATEGORIZED_TYPES } from './utils'
+import { isLineItemAwaitingInput, isLineItemUncategorized } from './utils'
 
 type UsePnlDetailedTableRowsParams = {
   data: DetailData<PnlChartLineItem>
@@ -14,6 +14,6 @@ export const usePnlDetailedTableRows = ({
 }: UsePnlDetailedTableRowsParams): DetailedTableRow<PnlChartLineItem>[] => {
   return useDetailedTableRows({
     data,
-    isDisabled: item => UNCATEGORIZED_TYPES.includes(item.name),
+    isDisabled: item => isLineItemUncategorized(item) || isLineItemAwaitingInput(item),
   })
 }
