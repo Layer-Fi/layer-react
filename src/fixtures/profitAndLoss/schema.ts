@@ -11,6 +11,7 @@ import {
   uncategorizedAmountArbitrary,
   uncategorizedTransactionsArbitrary,
 } from '@fixtures/profitAndLoss/arbitrary'
+import { AWAITING_INPUT_SHARE } from '@fixtures/profitAndLoss/constants'
 import { withArbitrary } from '@fixtures/utils/arbitrary/withArbitrary'
 
 const fields = ProfitAndLossSummarySchema.fields
@@ -27,6 +28,8 @@ const base = Schema.Struct({
   taxes: withArbitrary(fields.taxes, () => taxesArbitrary),
   uncategorizedInflows: withArbitrary(fields.uncategorizedInflows, () => uncategorizedAmountArbitrary),
   uncategorizedOutflows: withArbitrary(fields.uncategorizedOutflows, () => uncategorizedAmountArbitrary),
+  awaitingInputInflows: constantZero(Schema.Number),
+  awaitingInputOutflows: constantZero(Schema.Number),
   categorizedTransactions: withArbitrary(fields.categorizedTransactions, () => categorizedTransactionsArbitrary),
   uncategorizedTransactions: withArbitrary(fields.uncategorizedTransactions, () => uncategorizedTransactionsArbitrary),
   grossProfit: constantZero(fields.grossProfit),
@@ -60,6 +63,8 @@ export const ProfitAndLossSummaryArbitrarySchema = base.annotations({
         profitBeforeTaxes,
         totalExpenses: costOfGoodsSold + operatingExpenses + taxes,
         fullyCategorized,
+        awaitingInputInflows: Math.round(summary.uncategorizedInflows * AWAITING_INPUT_SHARE),
+        awaitingInputOutflows: Math.round(summary.uncategorizedOutflows * AWAITING_INPUT_SHARE),
         uncategorizedTransactions: fullyCategorized ? 0 : summary.uncategorizedTransactions,
       }
     }),

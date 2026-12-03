@@ -15,6 +15,16 @@ export const ProfitAndLossSummarySchema = Schema.Struct({
   uncategorizedInflows: Schema.Number,
   uncategorizedOutflows: Schema.Number,
 
+  awaitingInputInflows: pipe(
+    Schema.optionalWith(Schema.Number, { default: () => 0, nullable: true }),
+    Schema.fromKey('awaiting_input_inflows'),
+  ),
+
+  awaitingInputOutflows: pipe(
+    Schema.optionalWith(Schema.Number, { default: () => 0, nullable: true }),
+    Schema.fromKey('awaiting_input_outflows'),
+  ),
+
   uncategorizedTransactions: pipe(
     Schema.propertySignature(Schema.Number),
     Schema.fromKey('uncategorized_transactions'),

@@ -119,6 +119,8 @@ export const ProfitAndLossChart = ({
     [compactView, data, formatMonthName],
   )
 
+  const hasAwaitingInput = data.some(month => month.awaitingInputInflows !== 0 || month.awaitingInputOutflows !== 0)
+
   const selectedIndex = dataOrPlaceholderData.findIndex(
     item => item.year === date.getFullYear() && item.month === date.getMonth() + 1,
   )
@@ -182,7 +184,7 @@ export const ProfitAndLossChart = ({
             stroke={getColor(200)?.hex ?? 'var(--color-base-0)'}
             strokeDasharray='5 5'
           />
-          {!hideLegend && <ProfitAndLossChartLegend stripeFills={stripePatterns.fills} />}
+          {!hideLegend && <ProfitAndLossChartLegend stripeFills={stripePatterns.fills} showAwaitingInput={hasAwaitingInput} />}
           <XAxis dataKey='name' xAxisId='revenue' tickLine={false} />
           <XAxis dataKey='name' xAxisId='expenses' tickLine={false} height={0} hide />
           <ChartYAxis />

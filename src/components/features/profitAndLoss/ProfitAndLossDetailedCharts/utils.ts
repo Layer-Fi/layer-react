@@ -1,11 +1,17 @@
 import type { PnlChartLineItem } from '@utils/features/profitAndLoss/profitAndLoss'
-import { DEFAULT_CHART_COLORS, UNCATEGORIZED_CHART_COLOR } from '@utils/shared/styles/chartColors'
+import { AWAITING_INPUT_CHART_COLOR, DEFAULT_CHART_COLORS, UNCATEGORIZED_CHART_COLOR } from '@utils/shared/styles/chartColors'
 import { DEFAULT_TYPE_COLOR_MAPPING, type TypeColorMapping } from '@ui/Chart/seriesTypes'
 
 export const UNCATEGORIZED_TYPES = ['UNCATEGORIZED_INFLOWS', 'UNCATEGORIZED_OUTFLOWS']
 
+const AWAITING_INPUT_TYPES = ['AWAITING_INPUT_INFLOWS', 'AWAITING_INPUT_OUTFLOWS']
+
 export const isLineItemUncategorized = (item: PnlChartLineItem) => {
   return UNCATEGORIZED_TYPES.includes(item.name)
+}
+
+export const isLineItemAwaitingInput = (item: PnlChartLineItem) => {
+  return AWAITING_INPUT_TYPES.includes(item.name)
 }
 
 export const mapTypesToColors = <T extends PnlChartLineItem>(
@@ -19,7 +25,7 @@ export const mapTypesToColors = <T extends PnlChartLineItem>(
   const categorizedNames = Array.from(
     new Set(
       data
-        .filter(lineItem => !isLineItemUncategorized(lineItem))
+        .filter(lineItem => !isLineItemUncategorized(lineItem) && !isLineItemAwaitingInput(lineItem))
         .map(lineItem => lineItem.name),
     ),
   ).sort((left, right) => left.localeCompare(right))
@@ -46,6 +52,13 @@ export const mapTypesToColors = <T extends PnlChartLineItem>(
         opacity: 1,
       }
       return
+    }
+
+    if (isLineItemAwaitingInput(lineItem)) {
+      mapping[key] = {
+        color: AWAITING_INPUT_CHART_COLOR,
+        opacity: 1,
+      }
     }
   })
 
