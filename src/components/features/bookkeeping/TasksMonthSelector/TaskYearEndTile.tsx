@@ -11,8 +11,6 @@ import { TaskStatusBadge } from '@features/bookkeeping/TaskStatusBadge/TaskStatu
 
 import './taskYearEndTile.scss'
 
-const MONTHS_IN_YEAR = 12
-
 type YearEndTone = 'warning' | 'info' | 'success'
 
 const STATUS_BY_TONE: Record<YearEndTone, BookkeepingPeriodStatus> = {
@@ -21,15 +19,16 @@ const STATUS_BY_TONE: Record<YearEndTone, BookkeepingPeriodStatus> = {
   success: BookkeepingPeriodStatus.CLOSED_COMPLETE,
 }
 
-const getYearEndTone = (openTasksCount: number, closedMonthsCount: number): YearEndTone => {
+const getYearEndTone = (openTasksCount: number, closedMonthsCount: number, monthsCount: number): YearEndTone => {
   if (openTasksCount > 0) return 'warning'
-  if (closedMonthsCount < MONTHS_IN_YEAR) return 'info'
+  if (closedMonthsCount < monthsCount) return 'info'
   return 'success'
 }
 
 export type TaskYearEndTileProps = {
   year: number
   closedMonthsCount: number
+  monthsCount: number
   openTasksCount: number
   active: boolean
   disabled: boolean
@@ -37,12 +36,12 @@ export type TaskYearEndTileProps = {
   onClick: () => void
 }
 
-export const TaskYearEndTile = ({ year, closedMonthsCount, openTasksCount, active, disabled, isMobile, onClick }: TaskYearEndTileProps) => {
+export const TaskYearEndTile = ({ year, closedMonthsCount, monthsCount, openTasksCount, active, disabled, isMobile, onClick }: TaskYearEndTileProps) => {
   const { t } = useTranslation()
   const { formatDate, formatNumber } = useIntlFormatter()
 
   const displayYear = formatDate(new Date(year, 0, 1), DateFormat.Year)
-  const tone = getYearEndTone(openTasksCount, closedMonthsCount)
+  const tone = getYearEndTone(openTasksCount, closedMonthsCount, monthsCount)
   const dataProperties = toDataProperties({ active, disabled, tone: disabled ? undefined : tone })
 
   return (
@@ -69,7 +68,7 @@ export const TaskYearEndTile = ({ year, closedMonthsCount, openTasksCount, activ
             <P className='Layer__TaskYearEndTile__MonthsClosed' size='sm' variant='subtle' ellipsis>
               {t('bookkeeping:TasksMonthSelector.TaskYearEndTile.label.months_closed', '{{closedCount}}/{{totalCount}} months closed', {
                 closedCount: formatNumber(closedMonthsCount),
-                totalCount: formatNumber(MONTHS_IN_YEAR),
+                totalCount: formatNumber(monthsCount),
               })}
             </P>
             {openTasksCount > 0 && (

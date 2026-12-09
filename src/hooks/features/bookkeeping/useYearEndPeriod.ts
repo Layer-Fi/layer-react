@@ -16,10 +16,8 @@ export function useYearEndPeriod() {
   return useMemo(() => {
     const periodsInYear = data?.filter(period => period.year === year) ?? []
     const annualPeriod = periodsInYear.find(isAnnualBookkeepingPeriod)
-    const closedMonthsCount = periodsInYear
-      .filter(isMonthlyBookkeepingPeriod)
-      .filter(isClosedBookkeepingPeriod)
-      .length
+    const monthlyPeriods = periodsInYear.filter(isMonthlyBookkeepingPeriod)
+    const closedMonthsCount = monthlyPeriods.filter(isClosedBookkeepingPeriod).length
     const isAvailable = (annualPeriod?.tasks.length ?? 0) > 0
 
     return {
@@ -29,6 +27,8 @@ export function useYearEndPeriod() {
       // A year with no year-end tasks yet falls back to its months, so switching tabs never shows an empty year-end.
       isActive: isYearEndSelected && isAvailable,
       closedMonthsCount,
+      // Months before activation have no period, so a business's first year can have fewer than 12.
+      monthsCount: monthlyPeriods.length,
       openTasksCount: getIncompleteTasks(annualPeriod?.tasks ?? []).length,
     }
   }, [data, isYearEndSelected, year])

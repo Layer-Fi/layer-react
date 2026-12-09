@@ -43,7 +43,7 @@ function TasksMonthSelector({ isMobile }: TasksMonthSelectorProps) {
 
   const { periodsInActiveYear } = useActiveYearBookkeepingPeriods()
   const { selectMonth, selectYearEnd } = useTasksPeriodSelectionActions()
-  const { isAvailable: isYearEndAvailable, isActive: isYearEndActive, closedMonthsCount, openTasksCount } = useYearEndPeriod()
+  const { isAvailable: isYearEndAvailable, isActive: isYearEndActive, closedMonthsCount, monthsCount, openTasksCount } = useYearEndPeriod()
 
   const activeMonthNumber = getMonth(date) + 1
   const activeYear = getYear(date)
@@ -117,6 +117,7 @@ function TasksMonthSelector({ isMobile }: TasksMonthSelectorProps) {
       <TaskYearEndTile
         year={activeYear}
         closedMonthsCount={closedMonthsCount}
+        monthsCount={monthsCount}
         openTasksCount={openTasksCount}
         active={isYearEndActive}
         disabled={!isYearEndAvailable}
