@@ -1,11 +1,13 @@
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { type LinkingMetadata } from '@providers/common/InAppLink/InAppLinkContext'
 import { LedgerDateStoreProvider } from '@providers/features/generalLedger/LedgerDateStore/LedgerDateStoreProvider'
 import { Loader } from '@ui/Loader/Loader'
 import { Toggle } from '@ui/Toggle/Toggle'
 import { View } from '@blocks/Layout/View/View'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { InternalChartOfAccounts } from '@features/generalLedger/ChartOfAccounts/ChartOfAccounts'
 import { type ChartOfAccountsStringOverrides } from '@features/generalLedger/ChartOfAccounts/ChartOfAccounts'
 import { InternalJournal } from '@features/generalLedger/Journal/Journal'
@@ -61,6 +63,7 @@ export const GeneralLedgerView = ({
   return (
     <ProfitAndLoss asContainer={false}>
       <View
+        notification={<CampaignBanners placement={BannerPlacement.GENERAL_LEDGER} />}
         title={stringOverrides?.title || title || t('views:GeneralLedger.label.general_ledger', 'General Ledger')}
         showHeader={showTitle}
       >

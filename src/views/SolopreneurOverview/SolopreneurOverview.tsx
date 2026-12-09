@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { type ProfitAndLossChartConfig } from '@internal-types/features/profitAndLoss/profitAndLossChartConfig'
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { type CustomerManagedPlaidConfig } from '@schemas/features/linkedAccounts/customerManagedPlaidConfig'
 import { type PlaidHostedLinkConfig } from '@schemas/features/linkedAccounts/plaidHostedLinkConfig'
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
@@ -10,6 +11,7 @@ import { HeaderCol } from '@blocks/Layout/Header/HeaderCol'
 import { HeaderRow } from '@blocks/Layout/Header/HeaderRow'
 import { View } from '@blocks/Layout/View/View'
 import { type SummaryCardInteractionProps, type SummaryCardStringOverrides } from '@blocks/SummaryCard/useSummaryCardSlots'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { MileageTrackingSummary } from '@features/mileage/MileageTrackingSummary/MileageTrackingSummary'
 import { ExpensesSummaryCard } from '@features/profitAndLoss/ExpensesSummaryCard/ExpensesSummaryCard'
 import { ProfitAndLoss } from '@features/profitAndLoss/ProfitAndLoss/ProfitAndLoss'
@@ -90,6 +92,7 @@ export const SolopreneurOverview = ({
 
     <ProfitAndLoss asContainer={false}>
       <View
+        notification={<CampaignBanners placement={BannerPlacement.SOLOPRENEUR_OVERVIEW} />}
         title={stringOverrides?.title || t('common:label.overview', 'Overview')}
         showHeader
         header={(

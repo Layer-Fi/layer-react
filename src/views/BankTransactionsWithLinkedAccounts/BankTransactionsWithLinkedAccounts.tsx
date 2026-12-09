@@ -2,6 +2,7 @@ import { type ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { type BankTransactionsStringOverrides } from '@internal-types/features/bankTransactions/bankTransactionsStringOverrides'
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { type CustomerManagedPlaidConfig } from '@schemas/features/linkedAccounts/customerManagedPlaidConfig'
 import { type PlaidHostedLinkConfig } from '@schemas/features/linkedAccounts/plaidHostedLinkConfig'
 import { type MobileComponentType } from '@utils/features/bankTransactions/constants'
@@ -12,6 +13,7 @@ import { AccountConfirmationStoreProvider } from '@providers/features/linkedAcco
 import { LinkedAccountsProvider } from '@providers/features/linkedAccounts/LinkedAccounts/LinkedAccountsProvider'
 import { View } from '@blocks/Layout/View/View'
 import { BankTransactions } from '@features/bankTransactions/BankTransactions/BankTransactions'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { LinkedAccounts, type LinkedAccountsProps } from '@features/linkedAccounts/LinkedAccounts/LinkedAccounts'
 
 interface BankTransactionsWithLinkedAccountsStringOverrides {
@@ -93,6 +95,7 @@ const BankTransactionsWithLinkedAccountsContent = ({
 
   return (
     <View
+      notification={<CampaignBanners placement={BannerPlacement.BANK_TRANSACTIONS} />}
       title={stringOverrides?.title || title || t('views:BankTransactionsWithLinkedAccounts.label.bank_transactions', 'Bank transactions')}
       showHeader={showTitle}
     >

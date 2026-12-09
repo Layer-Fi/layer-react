@@ -25,6 +25,9 @@ export const LayerEventType = {
   LinkedAccountsAddAccountClicked: 'linked_accounts.add_account_clicked',
   LinkedAccountsUnlinkAccountClicked: 'linked_accounts.unlink_account_clicked',
   LinkedAccountsLinkFinished: 'linked_accounts.link_finished',
+
+  CampaignBannerActionClicked: 'campaign_banners.action_clicked',
+  CampaignBannerDismissed: 'campaign_banners.dismissed',
 } as const
 
 export type LayerEventType = (typeof LayerEventType)[keyof typeof LayerEventType]
@@ -37,6 +40,7 @@ export const LayerEventComponent = {
   BookkeepingOverview: 'BookkeepingOverview',
   UnifiedReports: 'UnifiedReports',
   LinkedAccounts: 'LinkedAccounts',
+  CampaignBanners: 'CampaignBanners',
 } as const
 
 export type LayerEventComponent = (typeof LayerEventComponent)[keyof typeof LayerEventComponent]
@@ -48,6 +52,7 @@ const LayerEventComponentSchema = Schema.Literal(
   LayerEventComponent.BookkeepingOverview,
   LayerEventComponent.UnifiedReports,
   LayerEventComponent.LinkedAccounts,
+  LayerEventComponent.CampaignBanners,
 )
 
 const LayerEventMetadata = Schema.Struct({
@@ -161,6 +166,14 @@ export const LinkedAccountsLinkFinishedEventV1 = LayerEventEnvelope(
     })),
   },
 )
+export const CampaignBannerActionClickedEventV1 = LayerEventEnvelope(
+  LayerEventType.CampaignBannerActionClicked, 1,
+  { bannerId: Schema.String, placement: Schema.String, actionType: Schema.String },
+)
+export const CampaignBannerDismissedEventV1 = LayerEventEnvelope(
+  LayerEventType.CampaignBannerDismissed, 1,
+  { bannerId: Schema.String, placement: Schema.String },
+)
 
 export const LayerEventSchema = Schema.Union(
   TaskMonthSelectedEventV1,
@@ -181,6 +194,8 @@ export const LayerEventSchema = Schema.Union(
   LinkedAccountsAddAccountClickedEventV1,
   LinkedAccountsUnlinkAccountClickedEventV1,
   LinkedAccountsLinkFinishedEventV1,
+  CampaignBannerActionClickedEventV1,
+  CampaignBannerDismissedEventV1,
 )
 
 export type LayerEvent = typeof LayerEventSchema.Type

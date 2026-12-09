@@ -2,12 +2,14 @@ import { useCallback, useMemo, useState } from 'react'
 import { Briefcase, FileText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { useGlobalDateRange } from '@providers/global/GlobalDateStore/GlobalDateStoreProvider'
 import { useGetActiveTimeTracker } from '@api/businesses/[business-id]/time-tracking/tracker/active/get'
 import { TimeTrackingServicesDrawerProvider, useTimeTrackingServicesDrawer } from '@providers/features/timeTracking/TimeTrackingServicesDrawerProvider/TimeTrackingServicesDrawerProvider'
 import { type DropdownMenuItem } from '@ui/DropdownMenu/DropdownMenu'
 import { View } from '@blocks/Layout/View/View'
 import { DataTableHeaderMenu } from '@blocks/Table/DataTable/DataTableHeaderMenu'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { ActiveTimeTracker } from '@features/timeTracking/ActiveTimeTracker/ActiveTimeTracker'
 import { TimeEntries } from '@features/timeTracking/TimeEntries/TimeEntries'
 import { TimeTrackingServicesDrawer } from '@features/timeTracking/TimeTrackingServicesDrawer/TimeTrackingServicesDrawer'
@@ -71,6 +73,7 @@ const TimeTrackingContent = ({ showTitle, onReportsClick, stringOverrides }: Tim
 
   return (
     <View
+      notification={<CampaignBanners placement={BannerPlacement.TIME_TRACKING} />}
       title={stringOverrides?.title || t('views:TimeTracking.label.time_tracking', 'Time Tracking')}
       showHeader={showTitle}
       header={(

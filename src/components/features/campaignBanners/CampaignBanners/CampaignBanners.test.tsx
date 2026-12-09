@@ -1,0 +1,71 @@
+import { type PropsWithChildren } from 'react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+
+import { type LayerEvent, LayerEventComponent, LayerEventType } from '@schemas/common/layerEvents'
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
+
+import { makeBanner } from '@fixtures/campaignBanners/mocks'
+import { post as postDismissBanner } from '@msw/api/businesses/[business-id]/banners/[banner-id]/dismiss/post'
+import { get as getBanners } from '@msw/api/businesses/[business-id]/banners/get'
+import { bannerStore } from '@msw/api/businesses/[business-id]/banners/store'
+import { server } from '@msw/node'
+import { LayerTestProvider } from '@testUtils/render/LayerTestProvider'
+
+const BANNER = makeBanner()
+
+const renderCampaignBanners = (onEvent?: (event: LayerEvent) => void) => {
+  const user = userEvent.setup()
+
+  const wrapper = ({ children }: PropsWithChildren) => (
+    <LayerTestProvider eventCallbacks={onEvent ? { onEvent } : undefined}>{children}</LayerTestProvider>
+  )
+
+  return {
+    user,
+    ...render(<CampaignBanners placement={BannerPlacement.BOOKKEEPING_OVERVIEW} />, { wrapper }),
+  }
+}
+
+describe('CampaignBanners', () => {
+  it('requests banners for its placement and renders their actions', async () => {
+    const onRequest = vi.fn(({ request }: { request: Request }) => {
+      expect(new URL(request.url).searchParams.get('placement')).toBe(BannerPlacement.BOOKKEEPING_OVERVIEW)
+    })
+    server.use(getBanners.mock([BANNER], { onRequest }))
+
+    renderCampaignBanners()
+
+    expect(await screen.findByRole('heading', { name: BANNER.title })).toBeInTheDocument()
+    expect(screen.getByText(BANNER.description)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument()
+
+    const link = screen.getByRole('link', { name: 'Learn more' })
+    expect(link).toHaveAttribute('href', 'https://www.layerfi.com')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(onRequest).toHaveBeenCalled()
+  })
+
+  it('removes a dismissed banner and emits an event', async () => {
+    bannerStore.save(BANNER)
+    const onDismissRequest = vi.fn()
+    server.use(postDismissBanner.mock(undefined, { onRequest: onDismissRequest }))
+    const onEvent = vi.fn<(event: LayerEvent) => void>()
+    const { user } = renderCampaignBanners(onEvent)
+
+    await user.click(await screen.findByRole('button', { name: 'Dismiss' }))
+
+    await waitFor(() => expect(screen.queryByRole('heading', { name: BANNER.title })).not.toBeInTheDocument())
+    expect(onDismissRequest).toHaveBeenCalledTimes(1)
+    expect(onEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: LayerEventType.CampaignBannerDismissed,
+        payload: { bannerId: BANNER.id, placement: BannerPlacement.BOOKKEEPING_OVERVIEW },
+        metadata: expect.objectContaining({ component: LayerEventComponent.CampaignBanners }) as object,
+      }),
+    )
+  })
+})
