@@ -1,14 +1,17 @@
+import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
 import { type AskForm } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 
 import { schema } from '@fixtures/bookkeeping/schema'
 import {
   ASK_FORM_STEP_IDS,
+  fixtureId,
   makeUnifiedAskFormTask,
   page,
   seedsInFixtureYear,
   singlePageForm,
   textStep,
+  yearEndSeedsInFixtureYear,
 } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 import { formatDollars, formatTaskDate } from '@fixtures/bookkeeping/utils'
 import { FIXTURE_YEAR } from '@fixtures/constants/fixtureYear'
@@ -46,3 +49,24 @@ export const freeResponseTaskSeeds = seedsInFixtureYear({
   9: generateFreeResponseTasks(9, 1),
   11: generateFreeResponseTasks(11, 3),
 })
+
+export const freeResponseYearEndTaskSeeds = yearEndSeedsInFixtureYear([
+  makeFreeResponseTask({
+    id: fixtureId('e01'),
+    title: 'Confirm your 1099 contractors',
+    question: 'Tell us which vendors you paid as contractors this year, so we can prepare their 1099s.',
+  }),
+  makeFreeResponseTask({
+    id: fixtureId('e02'),
+    title: 'Review owner contributions and draws',
+    question: 'Confirm the money you put into or took out of the business this year.',
+  }),
+  {
+    ...makeFreeResponseTask({
+      id: fixtureId('e03'),
+      title: 'Confirm business vehicle use',
+      question: 'Tell us the business miles you drove this year and which vehicles you used.',
+    }),
+    status: BusinessTaskStatus.Completed,
+  },
+])

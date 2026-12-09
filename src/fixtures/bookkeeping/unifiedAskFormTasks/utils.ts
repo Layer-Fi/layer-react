@@ -172,3 +172,8 @@ type TasksByMonth = Partial<Record<number, UnifiedAskFormTask | ReadonlyArray<Un
 
 export const seedsInFixtureYear = (tasksByMonth: TasksByMonth): TaskSeeds =>
   (year, month) => (year === FIXTURE_YEAR ? [tasksByMonth[month] ?? []].flat() : [])
+
+export type YearEndTaskSeeds = (year: number) => UnifiedAskFormTask[]
+
+export const yearEndSeedsInFixtureYear = (tasks: ReadonlyArray<UnifiedAskFormTask>): YearEndTaskSeeds =>
+  year => (year === FIXTURE_YEAR ? [...tasks] : [])

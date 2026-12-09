@@ -2,7 +2,7 @@ import { type AskForm } from '@schemas/features/bookkeeping/businessTasks/unifie
 import { AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { type AskFormDocument } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormUpload'
 
-import { ASK_FORM_STEP_IDS, fixtureId, makeUnifiedAskFormTask, page, seedsInFixtureYear, singlePageForm } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { ASK_FORM_STEP_IDS, fixtureId, makeUnifiedAskFormTask, page, seedsInFixtureYear, singlePageForm, yearEndSeedsInFixtureYear } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 
 export const makeUploadDocumentAskForm = (prompt: string, documents: ReadonlyArray<AskFormDocument> = []): AskForm =>
   singlePageForm(page('upload', [{
@@ -25,3 +25,14 @@ export const uploadDocumentTaskSeeds = seedsInFixtureYear({
     form: makeUploadDocumentAskForm(UPLOAD_RECEIPT_QUESTION),
   }),
 })
+
+const LOAN_STATEMENTS_QUESTION = 'Upload the December 31 statement for each business loan, so we can confirm year-end balances.'
+
+export const uploadDocumentYearEndTaskSeeds = yearEndSeedsInFixtureYear([
+  makeUnifiedAskFormTask({
+    id: fixtureId('e11'),
+    title: 'Upload December 31 loan statements',
+    question: LOAN_STATEMENTS_QUESTION,
+    form: makeUploadDocumentAskForm(LOAN_STATEMENTS_QUESTION),
+  }),
+])
