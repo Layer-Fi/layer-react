@@ -47,7 +47,7 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(
 
     const effectiveTarget = external ? '_blank' : target
     const externalRel = external ? 'noopener noreferrer' : ''
-    const effectiveRel = `${externalRel} ${rel}`.trim()
+    const effectiveRel = `${externalRel} ${rel ?? ''}`.trim()
 
     return (
       <ReactAriaLink
