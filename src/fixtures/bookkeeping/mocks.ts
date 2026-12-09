@@ -95,6 +95,12 @@ const makeBookkeepingPeriod = (monthIndex: number, monthsAgo: number): Bookkeepi
   }
 }
 
+const annualPeriodStatusFor = (taskCount: number, hasOpenTasks: boolean) => {
+  if (hasOpenTasks) return BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER
+  if (taskCount > 0) return BookkeepingPeriodStatus.CLOSED_COMPLETE
+  return BookkeepingPeriodStatus.NOT_STARTED
+}
+
 const makeAnnualBookkeepingPeriod = (year: number): BookkeepingPeriod => {
   const tasks = makeSeededYearEndTasks(year)
   const hasOpenTasks = getIncompleteTasks(tasks).length > 0
@@ -104,7 +110,7 @@ const makeAnnualBookkeepingPeriod = (year: number): BookkeepingPeriod => {
     month: null,
     year,
     scale: BookkeepingPeriodScale.ANNUAL,
-    status: hasOpenTasks ? BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER : BookkeepingPeriodStatus.NOT_STARTED,
+    status: annualPeriodStatusFor(tasks.length, hasOpenTasks),
     tasks,
   }
 }

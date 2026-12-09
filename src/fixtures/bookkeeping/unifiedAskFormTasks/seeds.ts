@@ -1,3 +1,4 @@
+import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 
 import { accountMaskTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/accountMask'
@@ -7,7 +8,8 @@ import { counterpartyTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks
 import { freeResponseTaskSeeds, freeResponseYearEndTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/freeResponse'
 import { p2pCounterpartyTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/p2pCounterparty'
 import { uploadDocumentTaskSeeds, uploadDocumentYearEndTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/uploadDocument'
-import { type TaskSeeds, type YearEndTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { fixtureId, type TaskSeeds, type YearEndTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { FIXTURE_YEAR } from '@fixtures/constants/fixtureYear'
 
 const TASK_SEEDS: TaskSeeds[] = [
   freeResponseTaskSeeds,
@@ -27,5 +29,16 @@ const YEAR_END_TASK_SEEDS: YearEndTaskSeeds[] = [
   uploadDocumentYearEndTaskSeeds,
 ]
 
-export const makeSeededYearEndTasks = (year: number): UnifiedAskFormTask[] =>
+const makeFixtureYearEndTasks = (year: number): UnifiedAskFormTask[] =>
   YEAR_END_TASK_SEEDS.flatMap(seeds => seeds(year))
+
+/** The fixture year has open year-end tasks; the year before has every one answered, so all three tile states exist. */
+export const makeSeededYearEndTasks = (year: number): UnifiedAskFormTask[] => {
+  if (year !== FIXTURE_YEAR - 1) return makeFixtureYearEndTasks(year)
+
+  return makeFixtureYearEndTasks(FIXTURE_YEAR).map(task => ({
+    ...task,
+    id: fixtureId(`${year}${task.id.slice(-3)}`),
+    status: BusinessTaskStatus.Completed,
+  }))
+}
