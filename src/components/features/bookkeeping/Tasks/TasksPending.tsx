@@ -30,7 +30,7 @@ export const TasksPending = () => {
   const statusConfig = useBookkeepingStatusConfig({
     status: activePeriod?.status,
     monthNumber: activePeriod?.month ?? undefined,
-    periodName: isYearEndActive ? displayYear : undefined,
+    displayYear: isYearEndActive ? displayYear : undefined,
     incompleteTasksCount: incompleteTaskCount,
   })
 
