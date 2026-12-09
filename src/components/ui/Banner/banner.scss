@@ -54,7 +54,7 @@
       .Layer__UI__Banner__Actions {
         width: 100%;
 
-        .Layer__UI__Button {
+        .Layer__UI__Button:not([data-icon]) {
           inline-size: 100%;
         }
       }

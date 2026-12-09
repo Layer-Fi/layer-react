@@ -1,5 +1,6 @@
 import { forwardRef, type PropsWithChildren, type ReactNode } from 'react'
-import { AlertTriangle, CheckCircle, Info, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle, Info, X, XCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { createLegacyClassNames } from '@utils/shared/styles/legacyClassNames'
 import { toDataProperties } from '@utils/shared/styles/toDataProperties'
@@ -33,6 +34,7 @@ export type BannerProps = PropsWithChildren<{
   description?: string
   slots?: { Icon?: ReactNode | null | undefined, Button?: ReactNode }
   ariaLabel?: string
+  onDismiss?: () => void
 }>
 
 type AriaProperties = {
@@ -113,9 +115,11 @@ const Banner = forwardRef<HTMLDivElement, BannerProps>((
     slots,
     children,
     ariaLabel,
+    onDismiss,
   },
   ref,
 ) => {
+  const { t } = useTranslation()
   const dataProperties = toDataProperties({ variant })
   const ariaProperties = getAriaProperties(variant, ariaLabel)
 
@@ -141,9 +145,14 @@ const Banner = forwardRef<HTMLDivElement, BannerProps>((
       <BannerContent title={title} description={description}>
         {children}
       </BannerContent>
-      {slots?.Button && (
+      {(slots?.Button || onDismiss) && (
         <HStack gap='sm' align='center' className={BANNER_CLASS_NAMES.ACTIONS}>
-          {slots.Button}
+          {slots?.Button}
+          {onDismiss && (
+            <Button variant='ghost' icon aria-label={t('ui:Banner.action.dismiss', 'Dismiss')} onPress={onDismiss}>
+              <X size={16} />
+            </Button>
+          )}
         </HStack>
       )}
     </HStack>
