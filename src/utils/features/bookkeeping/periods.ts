@@ -26,3 +26,7 @@ export function isAnnualBookkeepingPeriod<T extends Pick<BookkeepingPeriod, 'sca
 ): period is T & Pick<AnnualBookkeepingPeriod, 'scale'> {
   return period.scale === BookkeepingPeriodScale.ANNUAL
 }
+
+export function isClosedBookkeepingPeriod<T extends Pick<BookkeepingPeriod, 'status'>>(period: T) {
+  return period.status === BookkeepingPeriodStatus.CLOSED_COMPLETE || period.status === BookkeepingPeriodStatus.CLOSED_OPEN_TASKS
+}
