@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { type Meta, type StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 
 import { BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
 import { BookkeepingStatus } from '@schemas/features/bookkeeping/bookkeepingStatus'
@@ -163,4 +164,17 @@ export const CounterpartyAskWithoutSuggestions: Story = {
 export const DisconnectedAccount: Story = {
   args: { showReconnectAction: true },
   parameters: { pinnedDateRange: NOVEMBER },
+}
+
+// The fixture year's annual period has open year-end tasks; selecting it keeps the global date on November.
+export const YearEnd: Story = {
+  parameters: { pinnedDateRange: NOVEMBER },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const yearEndLabel = `Year-end ${FIXTURE_YEAR}`
+
+    await userEvent.click(await canvas.findByText(yearEndLabel, { selector: 'p' }))
+
+    await expect(await canvas.findByRole('heading', { name: yearEndLabel })).toBeInTheDocument()
+  },
 }
