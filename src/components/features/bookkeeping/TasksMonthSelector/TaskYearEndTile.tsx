@@ -51,7 +51,7 @@ export const TaskYearEndTile = ({ year, closedMonthsCount, openTasksCount, activ
       onClick={() => !disabled && onClick()}
       {...dataProperties}
     >
-      <P size='sm' status={disabled ? 'disabled' : undefined} noWrap>
+      <P className='Layer__TaskYearEndTile__Label' size='sm' status={disabled ? 'disabled' : undefined} noWrap>
         {t('bookkeeping:TasksMonthSelector.TaskYearEndTile.label.year_end', 'Year-end {{displayYear}}', { displayYear })}
       </P>
       {disabled
@@ -65,8 +65,8 @@ export const TaskYearEndTile = ({ year, closedMonthsCount, openTasksCount, activ
           </P>
         )
         : (
-          <HStack align='center' gap='xs'>
-            <P size='sm' variant='subtle' noWrap>
+          <HStack className='Layer__TaskYearEndTile__Summary' align='center' justify='end' gap='xs'>
+            <P className='Layer__TaskYearEndTile__MonthsClosed' size='sm' variant='subtle' ellipsis>
               {t('bookkeeping:TasksMonthSelector.TaskYearEndTile.label.months_closed', '{{closedCount}}/{{totalCount}} months closed', {
                 closedCount: formatNumber(closedMonthsCount),
                 totalCount: formatNumber(MONTHS_IN_YEAR),

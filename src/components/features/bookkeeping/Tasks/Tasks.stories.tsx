@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { type Meta, type StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import { BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
 import { BookkeepingStatus } from '@schemas/features/bookkeeping/bookkeepingStatus'
@@ -176,5 +176,6 @@ export const YearEnd: Story = {
     await userEvent.click(await canvas.findByText(yearEndLabel, { selector: 'p' }))
 
     await expect(await canvas.findByRole('heading', { name: yearEndLabel })).toBeInTheDocument()
+    await waitFor(() => expect(canvas.queryByText(/Transaction on November/)).not.toBeInTheDocument())
   },
 }
