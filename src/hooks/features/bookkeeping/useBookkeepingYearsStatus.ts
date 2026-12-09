@@ -3,7 +3,7 @@ import { getYear } from 'date-fns'
 
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { isIncompleteTask } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
-import { isMonthlyBookkeepingPeriod } from '@utils/features/bookkeeping/periods'
+import { isAnnualBookkeepingPeriod, isMonthlyBookkeepingPeriod } from '@utils/features/bookkeeping/periods'
 import { getActivationDate } from '@utils/features/business/business'
 import { useLayerContext } from '@providers/global/LayerContext/LayerContext'
 import { useGetBookkeepingPeriods } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
@@ -27,17 +27,19 @@ export const useBookkeepingYearsStatus = () => {
           .reduce((acc, period) => acc.concat(period.tasks), [] as Array<UnifiedAskFormTask>)
 
         const unresolvedTaskCount = tasks?.filter(task => isIncompleteTask(task)).length
+        const yearEndTasks = allPeriods?.find(period => isAnnualBookkeepingPeriod(period) && period.year === year)?.tasks ?? []
 
         return {
           year,
           tasks,
           unresolvedTasks: unresolvedTaskCount,
           completed: unresolvedTaskCount === 0,
+          unresolvedYearEndTasks: yearEndTasks.filter(task => isIncompleteTask(task)).length,
         }
       })
       .filter(({ year }) => data?.some(period => period.year === year))
       .sort((a, b) => b.year - a.year)
-  }, [activationDate, data])
+  }, [activationDate, allPeriods, data])
 
   const earliestIncompletePeriod = useMemo(() => [...(data ?? [])]
     .sort((a, b) => {

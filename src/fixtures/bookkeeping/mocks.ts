@@ -1,6 +1,7 @@
 import { type BookkeepingConfiguration, BookkeepingStatus as ConfigurationBookkeepingStatus } from '@schemas/features/bookkeeping/bookkeepingConfiguration'
 import { type BookkeepingPeriod, BookkeepingPeriodScale, BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
 import { BookkeepingStatus, type BookkeepingStatusData } from '@schemas/features/bookkeeping/bookkeepingStatus'
+import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { type CallBooking, CallBookingPurpose, CallBookingState, CallBookingType } from '@schemas/features/bookkeeping/callBooking'
 import { getIncompleteTasks } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
 import { pickCyclic } from '@utils/shared/array/pickCyclic'
@@ -95,22 +96,21 @@ const makeBookkeepingPeriod = (monthIndex: number, monthsAgo: number): Bookkeepi
   }
 }
 
-const annualPeriodStatusFor = (taskCount: number, hasOpenTasks: boolean) => {
-  if (hasOpenTasks) return BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER
-  if (taskCount > 0) return BookkeepingPeriodStatus.CLOSED_COMPLETE
+const annualPeriodStatusFor = (tasks: ReadonlyArray<UnifiedAskFormTask>) => {
+  if (getIncompleteTasks(tasks).length > 0) return BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER
+  if (tasks.length > 0) return BookkeepingPeriodStatus.CLOSED_COMPLETE
   return BookkeepingPeriodStatus.NOT_STARTED
 }
 
 const makeAnnualBookkeepingPeriod = (year: number): BookkeepingPeriod => {
   const tasks = makeSeededYearEndTasks(year)
-  const hasOpenTasks = getIncompleteTasks(tasks).length > 0
 
   return {
     id: fixtureId(`9${year}`),
     month: null,
     year,
     scale: BookkeepingPeriodScale.ANNUAL,
-    status: annualPeriodStatusFor(tasks.length, hasOpenTasks),
+    status: annualPeriodStatusFor(tasks),
     tasks,
   }
 }

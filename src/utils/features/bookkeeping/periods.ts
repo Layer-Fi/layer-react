@@ -1,10 +1,4 @@
-import {
-  type AnnualBookkeepingPeriod,
-  type BookkeepingPeriod,
-  BookkeepingPeriodScale,
-  BookkeepingPeriodStatus,
-  type MonthlyBookkeepingPeriod,
-} from '@schemas/features/bookkeeping/bookkeepingPeriods'
+import { type BookkeepingPeriod, BookkeepingPeriodScale, BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
 
 type ActiveBookkeepingPeriodStatus = Exclude<BookkeepingPeriodStatus, BookkeepingPeriodStatus.BOOKKEEPING_NOT_ACTIVE>
 
@@ -17,13 +11,13 @@ export function isActiveBookkeepingPeriod<T extends Pick<BookkeepingPeriod, 'sta
 // The backend omits `scale` on monthly-only responses, so a period with a month and no scale is monthly.
 export function isMonthlyBookkeepingPeriod<T extends Pick<BookkeepingPeriod, 'month' | 'scale'>>(
   period: T,
-): period is T & Pick<MonthlyBookkeepingPeriod, 'month'> {
+): period is T & { month: number } {
   return period.month != null && (period.scale == null || period.scale === BookkeepingPeriodScale.MONTHLY)
 }
 
 export function isAnnualBookkeepingPeriod<T extends Pick<BookkeepingPeriod, 'scale'>>(
   period: T,
-): period is T & Pick<AnnualBookkeepingPeriod, 'scale'> {
+): period is T & { scale: BookkeepingPeriodScale.ANNUAL } {
   return period.scale === BookkeepingPeriodScale.ANNUAL
 }
 

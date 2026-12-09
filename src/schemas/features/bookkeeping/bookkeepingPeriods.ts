@@ -35,10 +35,6 @@ export type BookkeepingPeriod = Omit<RawBookkeepingPeriod, 'status'> & {
   status: BookkeepingPeriodStatus
 }
 
-export type MonthlyBookkeepingPeriod = BookkeepingPeriod & { month: number }
-
-export type AnnualBookkeepingPeriod = BookkeepingPeriod & { scale: BookkeepingPeriodScale.ANNUAL }
-
 export const BookkeepingPeriodsSchema = Schema.Struct({
   periods: Schema.Array(RawBookkeepingPeriodSchema),
 })

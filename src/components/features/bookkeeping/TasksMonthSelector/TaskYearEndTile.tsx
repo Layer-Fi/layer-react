@@ -7,22 +7,15 @@ import { toDataProperties } from '@utils/shared/styles/toDataProperties'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { HStack } from '@ui/Stack/Stack'
 import { P } from '@ui/Typography/Text'
+import { getPeriodTone } from '@features/bookkeeping/TasksMonthSelector/utils'
 import { TaskStatusBadge } from '@features/bookkeeping/TaskStatusBadge/TaskStatusBadge'
 
 import './taskYearEndTile.scss'
 
-type YearEndTone = 'warning' | 'info' | 'success'
-
-const STATUS_BY_TONE: Record<YearEndTone, BookkeepingPeriodStatus> = {
-  warning: BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER,
-  info: BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_BOOKKEEPER,
-  success: BookkeepingPeriodStatus.CLOSED_COMPLETE,
-}
-
-const getYearEndTone = (openTasksCount: number, closedMonthsCount: number, monthsCount: number): YearEndTone => {
-  if (openTasksCount > 0) return 'warning'
-  if (closedMonthsCount < monthsCount) return 'info'
-  return 'success'
+const getYearEndStatus = (openTasksCount: number, closedMonthsCount: number, monthsCount: number) => {
+  if (openTasksCount > 0) return BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER
+  if (closedMonthsCount < monthsCount) return BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_BOOKKEEPER
+  return BookkeepingPeriodStatus.CLOSED_COMPLETE
 }
 
 export type TaskYearEndTileProps = {
@@ -41,8 +34,8 @@ export const TaskYearEndTile = ({ year, closedMonthsCount, monthsCount, openTask
   const { formatDate, formatNumber } = useIntlFormatter()
 
   const displayYear = formatDate(new Date(year, 0, 1), DateFormat.Year)
-  const tone = getYearEndTone(openTasksCount, closedMonthsCount, monthsCount)
-  const dataProperties = toDataProperties({ active, disabled, tone: disabled ? undefined : tone })
+  const status = getYearEndStatus(openTasksCount, closedMonthsCount, monthsCount)
+  const dataProperties = toDataProperties({ active, disabled, tone: disabled ? undefined : getPeriodTone(status) })
 
   return (
     <div
@@ -50,7 +43,7 @@ export const TaskYearEndTile = ({ year, closedMonthsCount, monthsCount, openTask
       onClick={() => !disabled && onClick()}
       {...dataProperties}
     >
-      <P className='Layer__TaskYearEndTile__Label' size='sm' status={disabled ? 'disabled' : undefined} noWrap>
+      <P size='sm' status={disabled ? 'disabled' : undefined} noWrap>
         {t('bookkeeping:TasksMonthSelector.TaskYearEndTile.label.year_end', 'Year-end {{displayYear}}', { displayYear })}
       </P>
       {disabled
@@ -64,8 +57,8 @@ export const TaskYearEndTile = ({ year, closedMonthsCount, monthsCount, openTask
           </P>
         )
         : (
-          <HStack className='Layer__TaskYearEndTile__Summary' align='center' justify='end' gap='xs'>
-            <P className='Layer__TaskYearEndTile__MonthsClosed' size='sm' variant='subtle' ellipsis>
+          <HStack align='center' justify='end' gap='xs' overflow='hidden'>
+            <P size='sm' variant='subtle' ellipsis>
               {t('bookkeeping:TasksMonthSelector.TaskYearEndTile.label.months_closed', '{{closedCount}}/{{totalCount}} months closed', {
                 closedCount: formatNumber(closedMonthsCount),
                 totalCount: formatNumber(monthsCount),
@@ -74,7 +67,7 @@ export const TaskYearEndTile = ({ year, closedMonthsCount, monthsCount, openTask
             {openTasksCount > 0 && (
               <TaskStatusBadge status={BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER} tasksCount={openTasksCount} isMobile={isMobile} />
             )}
-            <TaskStatusBadge status={STATUS_BY_TONE[tone]} isMobile={isMobile} />
+            <TaskStatusBadge status={status} isMobile={isMobile} />
           </HStack>
         )}
     </div>
