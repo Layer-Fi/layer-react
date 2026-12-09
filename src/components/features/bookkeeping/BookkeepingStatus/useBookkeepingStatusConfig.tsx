@@ -18,6 +18,8 @@ type InternalStatusConfig = {
 type BookkeepingStatusConfigOptions = {
   status?: BookkeepingPeriodStatus
   monthNumber?: number
+  /** Names a period that is not a month, such as a year-end period, in place of `monthNumber`. */
+  periodName?: string
   incompleteTasksCount?: number
 }
 
@@ -42,11 +44,11 @@ export function useBookkeepingStatusConfig(
 ): InternalStatusConfig | undefined {
   const { t } = useTranslation()
   const { formatMonthName, formatNumber } = useIntlFormatter()
-  const { status, monthNumber, incompleteTasksCount } = options
+  const { status, monthNumber, periodName, incompleteTasksCount } = options
 
   if (!status) return
 
-  const monthName = monthNumber !== undefined ? formatMonthName(monthNumber) : ''
+  const monthName = periodName ?? (monthNumber !== undefined ? formatMonthName(monthNumber) : '')
   const bannerStatus = getBannerStatus(status, incompleteTasksCount)
 
   switch (bannerStatus) {

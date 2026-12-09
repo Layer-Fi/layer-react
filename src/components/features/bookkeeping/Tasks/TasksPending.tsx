@@ -1,11 +1,11 @@
 import classNames from 'classnames'
-import { Trans } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { getCompletedTasks, getIncompleteTasks } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
 import { DateFormat } from '@utils/shared/i18n/date/patterns'
 import { useGlobalDate } from '@providers/global/GlobalDateStore/GlobalDateStoreProvider'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
-import { useActiveBookkeepingPeriod } from '@hooks/features/bookkeeping/useActiveBookkeepingPeriod'
+import { useSelectedTasksPeriod } from '@hooks/features/bookkeeping/useSelectedTasksPeriod'
 import { DataState } from '@ui/DataState/DataState'
 import { Heading } from '@ui/Typography/Heading'
 import { P } from '@ui/Typography/Text'
@@ -15,9 +15,12 @@ import { TasksProgressRing } from '@features/bookkeeping/TasksProgressRing/Tasks
 import './tasksPending.scss'
 
 export const TasksPending = () => {
+  const { t } = useTranslation()
   const { date } = useGlobalDate()
   const { formatDate, formatNumber } = useIntlFormatter()
-  const { activePeriod } = useActiveBookkeepingPeriod()
+  const { period: activePeriod, isYearEndActive, year } = useSelectedTasksPeriod()
+
+  const displayYear = formatDate(new Date(year, 0, 1), DateFormat.Year)
 
   const totalTaskCount = activePeriod?.tasks?.length ?? 0
   const completedTaskCount = getCompletedTasks(activePeriod?.tasks ?? []).length
@@ -26,7 +29,8 @@ export const TasksPending = () => {
   const displayTotalTaskCount = formatNumber(totalTaskCount)
   const statusConfig = useBookkeepingStatusConfig({
     status: activePeriod?.status,
-    monthNumber: activePeriod?.month,
+    monthNumber: activePeriod?.month ?? undefined,
+    periodName: isYearEndActive ? displayYear : undefined,
     incompleteTasksCount: incompleteTaskCount,
   })
 
@@ -40,7 +44,9 @@ export const TasksPending = () => {
     <div className='Layer__tasks-pending'>
       <div className='Layer__tasks-pending-header'>
         <Heading level={3} size='sm'>
-          {formatDate(date, DateFormat.MonthYear)}
+          {isYearEndActive
+            ? t('bookkeeping:Tasks.TasksPending.label.year_end_heading', 'Year-end {{displayYear}}', { displayYear })
+            : formatDate(date, DateFormat.MonthYear)}
         </Heading>
         {activePeriod?.tasks && activePeriod.tasks.length > 0
           ? (

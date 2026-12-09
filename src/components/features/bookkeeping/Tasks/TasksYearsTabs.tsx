@@ -3,10 +3,13 @@ import { getMonth } from 'date-fns'
 
 import { LayerEventComponent, LayerEventType } from '@schemas/common/layerEvents'
 import { BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
+import { getIncompleteTasks } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
+import { isAnnualBookkeepingPeriod } from '@utils/features/bookkeeping/periods'
 import { DateFormat } from '@utils/shared/i18n/date/patterns'
 import { useGlobalDate, useGlobalDatePeriodAlignedActions } from '@providers/global/GlobalDateStore/GlobalDateStoreProvider'
 import { useEmitLayerEvent } from '@hooks/utils/events/useEmitLayerEvent'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
+import { useGetBookkeepingPeriods } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
 import { useBookkeepingYearsStatus } from '@hooks/features/bookkeeping/useBookkeepingYearsStatus'
 import { Tabs } from '@ui/Tabs/Tabs'
 import { TaskStatusBadge } from '@features/bookkeeping/TaskStatusBadge/TaskStatusBadge'
@@ -24,6 +27,13 @@ export const TasksYearsTabs = ({ isMobile }: TasksYearsTabsProps) => {
   const activeYear = date.getFullYear()
 
   const { yearStatuses } = useBookkeepingYearsStatus()
+  const { data: periods } = useGetBookkeepingPeriods()
+
+  const openYearEndTasksByYear = useMemo(() => new Map(
+    periods
+      ?.filter(isAnnualBookkeepingPeriod)
+      .map(period => [period.year, getIncompleteTasks(period.tasks).length]),
+  ), [periods])
 
   const setCurrentYear = (year: string) => {
     const currentMonth = getMonth(date)
@@ -43,14 +53,16 @@ export const TasksYearsTabs = ({ isMobile }: TasksYearsTabsProps) => {
   const yearsList = useMemo(() => {
     return yearStatuses?.sort((a, b) => a.year - b.year)
       .map((y) => {
+        const openTasksCount = (y.unresolvedTasks ?? 0) + (openYearEndTasksByYear.get(y.year) ?? 0)
+
         return {
           value: `${y.year}`,
           label: formatDate(new Date(y.year, 0, 1), DateFormat.Year),
-          badge: !y.completed && y.unresolvedTasks
+          badge: openTasksCount > 0
             ? (
               <TaskStatusBadge
-                status={y.unresolvedTasks ? BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER : BookkeepingPeriodStatus.CLOSED_COMPLETE}
-                tasksCount={y.unresolvedTasks}
+                status={BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER}
+                tasksCount={openTasksCount}
                 isMobile={isMobile}
               />
             )
@@ -58,7 +70,7 @@ export const TasksYearsTabs = ({ isMobile }: TasksYearsTabsProps) => {
 
         }
       })
-  }, [formatDate, yearStatuses, isMobile])
+  }, [formatDate, yearStatuses, isMobile, openYearEndTasksByYear])
 
   return (
     <Tabs
