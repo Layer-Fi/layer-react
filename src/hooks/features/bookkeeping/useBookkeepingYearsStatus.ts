@@ -3,6 +3,7 @@ import { getYear } from 'date-fns'
 
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { isIncompleteTask } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
+import { isMonthlyBookkeepingPeriod } from '@utils/features/bookkeeping/periods'
 import { getActivationDate } from '@utils/features/business/business'
 import { useLayerContext } from '@providers/global/LayerContext/LayerContext'
 import { useGetBookkeepingPeriods } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
@@ -11,7 +12,8 @@ export const useBookkeepingYearsStatus = () => {
   const { business } = useLayerContext()
   const activationDate = getActivationDate(business)
 
-  const { data, isLoading } = useGetBookkeepingPeriods()
+  const { data: allPeriods, isLoading } = useGetBookkeepingPeriods()
+  const data = useMemo(() => allPeriods?.filter(isMonthlyBookkeepingPeriod), [allPeriods])
 
   const yearStatuses = useMemo(() => {
     const startYear = getYear(activationDate ?? new Date())

@@ -4,6 +4,7 @@ import { getMonth, getYear, set } from 'date-fns'
 import { LayerEventComponent, LayerEventType } from '@schemas/common/layerEvents'
 import { BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
 import { getCompletedTasks } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
+import { isMonthlyBookkeepingPeriod } from '@utils/features/bookkeeping/periods'
 import { DateFormat } from '@utils/shared/i18n/date/patterns'
 import { useGlobalDate, useGlobalDatePeriodAlignedActions } from '@providers/global/GlobalDateStore/GlobalDateStoreProvider'
 import { useEmitLayerEvent } from '@hooks/utils/events/useEmitLayerEvent'
@@ -21,7 +22,7 @@ function useActiveYearBookkeepingPeriods() {
   const activeYear = getYear(date)
 
   const periodsInActiveYear = useMemo(() => {
-    return data?.filter(period => period.year === activeYear)
+    return data?.filter(isMonthlyBookkeepingPeriod).filter(period => period.year === activeYear)
   }, [data, activeYear])
 
   return { periodsInActiveYear }
