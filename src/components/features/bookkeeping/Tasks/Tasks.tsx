@@ -6,6 +6,7 @@ import { type PlaidHostedLinkConfig } from '@schemas/features/linkedAccounts/pla
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
 import { useGetBookkeepingPeriods } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
 import { CallBookingPurpose, useGetListCallBookings } from '@api/businesses/[business-id]/call-bookings/get'
+import { TasksPeriodSelectionStoreProvider } from '@providers/features/bookkeeping/TasksPeriodSelectionStore/TasksPeriodSelectionStoreProvider'
 import { useHasLinkedAccountsProvider } from '@providers/features/linkedAccounts/LinkedAccounts/LinkedAccountsContext'
 import { LinkedAccountsProvider } from '@providers/features/linkedAccounts/LinkedAccounts/LinkedAccountsProvider'
 import { ConditionalBlock } from '@components/utility/ConditionalBlock'
@@ -57,13 +58,19 @@ type TasksContentProps = Omit<TasksProps, 'plaidHostedLinkConfig' | 'customerMan
 export function Tasks({ plaidHostedLinkConfig, customerManagedPlaidConfig, ...props }: TasksProps) {
   const hasLinkedAccountsProvider = useHasLinkedAccountsProvider()
 
+  const content = (
+    <TasksPeriodSelectionStoreProvider>
+      <TasksContent {...props} />
+    </TasksPeriodSelectionStoreProvider>
+  )
+
   if (hasLinkedAccountsProvider) {
-    return <TasksContent {...props} />
+    return content
   }
 
   return (
     <LinkedAccountsProvider plaidHostedLinkConfig={plaidHostedLinkConfig} customerManagedPlaidConfig={customerManagedPlaidConfig}>
-      <TasksContent {...props} />
+      {content}
     </LinkedAccountsProvider>
   )
 }

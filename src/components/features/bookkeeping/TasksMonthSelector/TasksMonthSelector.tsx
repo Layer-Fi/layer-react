@@ -4,12 +4,16 @@ import { getMonth, getYear, set } from 'date-fns'
 import { LayerEventComponent, LayerEventType } from '@schemas/common/layerEvents'
 import { BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
 import { getCompletedTasks } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
+import { isMonthlyBookkeepingPeriod } from '@utils/features/bookkeeping/periods'
 import { DateFormat } from '@utils/shared/i18n/date/patterns'
 import { useGlobalDate, useGlobalDatePeriodAlignedActions } from '@providers/global/GlobalDateStore/GlobalDateStoreProvider'
 import { useEmitLayerEvent } from '@hooks/utils/events/useEmitLayerEvent'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { useGetBookkeepingPeriods } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
+import { useTasksPeriodSelectionActions } from '@providers/features/bookkeeping/TasksPeriodSelectionStore/TasksPeriodSelectionStoreProvider'
+import { useYearEndPeriod } from '@hooks/features/bookkeeping/useYearEndPeriod'
 import { TaskMonthTile } from '@features/bookkeeping/TasksMonthSelector/TaskMonthTile'
+import { TaskYearEndTile } from '@features/bookkeeping/TasksMonthSelector/TaskYearEndTile'
 import { type MonthData } from '@features/bookkeeping/TasksMonthSelector/types'
 
 import './tasksMonthSelector.scss'
@@ -21,7 +25,7 @@ function useActiveYearBookkeepingPeriods() {
   const activeYear = getYear(date)
 
   const periodsInActiveYear = useMemo(() => {
-    return data?.filter(period => period.year === activeYear)
+    return data?.filter(isMonthlyBookkeepingPeriod).filter(period => period.year === activeYear)
   }, [data, activeYear])
 
   return { periodsInActiveYear }
@@ -38,6 +42,8 @@ function TasksMonthSelector({ isMobile }: TasksMonthSelectorProps) {
   const emitLayerEvent = useEmitLayerEvent(LayerEventComponent.Tasks)
 
   const { periodsInActiveYear } = useActiveYearBookkeepingPeriods()
+  const { selectMonth, selectYearEnd } = useTasksPeriodSelectionActions()
+  const { isAvailable: isYearEndAvailable, isActive: isYearEndActive, closedMonthsCount, monthsCount, openTasksCount } = useYearEndPeriod()
 
   const activeMonthNumber = getMonth(date) + 1
   const activeYear = getYear(date)
@@ -48,8 +54,18 @@ function TasksMonthSelector({ isMobile }: TasksMonthSelectorProps) {
       version: 1,
       payload: { year, month },
     })
+    selectMonth()
     setMonthByPeriod({ yearNumber: year, monthNumber: month })
-  }, [emitLayerEvent, setMonthByPeriod])
+  }, [emitLayerEvent, selectMonth, setMonthByPeriod])
+
+  const handleYearEndClick = useCallback(() => {
+    emitLayerEvent({
+      type: LayerEventType.TaskYearEndSelected,
+      version: 1,
+      payload: { year: activeYear },
+    })
+    selectYearEnd()
+  }, [activeYear, emitLayerEvent, selectYearEnd])
 
   const monthsData = useMemo(() => {
     return Array.from({ length: 12 }, (_, index) => {
@@ -92,12 +108,22 @@ function TasksMonthSelector({ isMobile }: TasksMonthSelectorProps) {
             key={idx}
             onClick={() => handleMonthClick(monthData.year, monthData.month)}
             data={monthData}
-            active={monthData.month === activeMonthNumber}
+            active={!isYearEndActive && monthData.month === activeMonthNumber}
             disabled={monthData.disabled}
             isMobile={isMobile}
           />
         )
       })}
+      <TaskYearEndTile
+        year={activeYear}
+        closedMonthsCount={closedMonthsCount}
+        monthsCount={monthsCount}
+        openTasksCount={openTasksCount}
+        active={isYearEndActive}
+        disabled={!isYearEndAvailable}
+        isMobile={isMobile}
+        onClick={handleYearEndClick}
+      />
     </div>
   )
 }
