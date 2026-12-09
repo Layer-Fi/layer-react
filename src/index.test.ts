@@ -33,6 +33,7 @@ describe('public API', () => {
         "ProfitAndLoss",
         "Reports",
         "SolopreneurOverview",
+        "StandaloneBanners",
         "StatementOfCashFlow",
         "SupportedLocale",
         "Tasks",

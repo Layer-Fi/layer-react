@@ -40,6 +40,9 @@ export { GlobalMonthPicker } from './components/blocks/DatePickers/GlobalMonthPi
 /* --------------------- Cards -------------------------- */
 export { MileageSummaryCard } from './components/features/mileage/MileageSummaryCard/MileageSummaryCard'
 
+/* --------------------- Banners -------------------------- */
+export { StandaloneBanners } from './components/features/campaignBanners/StandaloneBanners/StandaloneBanners'
+
 /*
 ======================= Composite Views =======================
 */
