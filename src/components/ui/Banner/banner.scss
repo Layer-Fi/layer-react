@@ -1,17 +1,16 @@
 /* On narrow layouts the banner stacks; pin the close button to the top corner so it is not read as an action. */
 @mixin dismiss-in-corner {
-  .Layer__UI__Banner__IconContainer {
-    align-self: flex-start;
-  }
-
   .Layer__UI__Banner__Dismiss {
     position: absolute;
     inset-block-start: var(--spacing-xs);
     inset-inline-end: var(--spacing-xs);
   }
 
-  &:has(.Layer__UI__Banner__Dismiss) .Layer__UI__Banner__Content {
-    padding-inline-end: var(--spacing-xl);
+  &:has(.Layer__UI__Banner__Dismiss) {
+    .Layer__UI__Banner__IconContainer,
+    .Layer__UI__Banner__Content {
+      margin-inline-end: var(--spacing-xl);
+    }
   }
 }
 
