@@ -19,10 +19,6 @@
 
 .Layer__view-notifications {
   box-sizing: border-box;
-  padding: var(--spacing-lg) var(--spacing-lg) 0;
+  padding-inline: var(--spacing-lg);
   container-type: inline-size;
-
-  &:empty {
-    display: none;
-  }
 }
