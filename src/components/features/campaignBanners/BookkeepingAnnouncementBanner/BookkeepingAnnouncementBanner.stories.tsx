@@ -22,6 +22,7 @@ const testBanner = makeBanner({
 const meta: Meta<typeof BookkeepingAnnouncementBanner> = {
   title: 'Components/BookkeepingAnnouncementBanner',
   component: BookkeepingAnnouncementBanner,
+  parameters: { layout: 'padded' },
 }
 
 export default meta
