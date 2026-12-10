@@ -575,6 +575,44 @@ describe('UnifiedAskForm', () => {
     expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { response: { document_ids: [keptId] } } })
   })
 
+  it('uses the task upload step maxFiles limit instead of a hardcoded 10-file cap', async () => {
+    const limitedTask = makeUnifiedAskFormTask({ form: makeUploadDocumentAskForm('Upload receipts', [], 2) })
+    server.use(postUnifiedAskFormUpload.mock({
+      documents: [
+        { id: '00000000-0000-4000-8000-00000000d101', fileName: 'a.pdf' },
+        { id: '00000000-0000-4000-8000-00000000d102', fileName: 'b.pdf' },
+      ],
+    }))
+    const { user, container, unmount } = renderItem(limitedTask)
+    const limitedInput = container.querySelector<HTMLInputElement>('input[type="file"]')
+    if (!limitedInput) throw new Error('Expected a file input')
+
+    await user.upload(limitedInput, ['a.pdf', 'b.pdf'].map(name => new File(['%PDF'], name, { type: 'application/pdf' })))
+
+    expect(await screen.findByText('2 of 2 files added. Remove one to add another.')).toBeInTheDocument()
+    unmount()
+
+    const uncappedTask = makeUnifiedAskFormTask({ form: makeUploadDocumentAskForm('Upload receipts', [], null) })
+    const elevenNames = Array.from({ length: 11 }, (_, i) => `receipt-${i}.pdf`)
+    server.use(postUnifiedAskFormUpload.mock({
+      documents: elevenNames.map((fileName, i) => ({
+        id: `00000000-0000-4000-8000-00000000d2${String(i).padStart(2, '0')}`,
+        fileName,
+      })),
+    }))
+    const uncapped = renderItem(uncappedTask)
+    const uncappedInput = uncapped.container.querySelector<HTMLInputElement>('input[type="file"]')
+    if (!uncappedInput) throw new Error('Expected a file input')
+
+    await uncapped.user.upload(
+      uncappedInput,
+      elevenNames.map(name => new File(['%PDF'], name, { type: 'application/pdf' })),
+    )
+
+    expect(await screen.findByText('receipt-10.pdf')).toBeInTheDocument()
+    expect(screen.queryByText(/Upload up to/)).not.toBeInTheDocument()
+  })
+
   it('keeps Submit disabled while the only answer is a blank optional text', async () => {
     const { user } = renderItem(makeUnifiedAskFormTask({
       form: {

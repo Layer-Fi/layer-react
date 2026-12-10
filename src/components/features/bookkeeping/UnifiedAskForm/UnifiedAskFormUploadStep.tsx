@@ -9,8 +9,7 @@ import { UnifiedAskFormStepShell } from '@features/bookkeeping/UnifiedAskForm/Un
 import { useTaskAlreadyAnsweredError } from '@features/bookkeeping/UnifiedAskForm/useTaskAlreadyAnsweredError'
 import { toUploadedFile } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 
-// Mirrors the upload endpoint's limits, which the upload step doesn't send.
-const MAX_FILES = 10
+// Mirrors the upload endpoint's file size limit, which the upload step doesn't send.
 const MAX_FILE_SIZE_IN_BYTES = 10_000_000
 
 export type UnifiedAskFormUploadStepValues = { files: UploadedFile[] }
@@ -20,6 +19,7 @@ type UnifiedAskFormUploadStepProps = {
   prompt: string | null
   accept: ReadonlyArray<string>
   multiple: boolean
+  maxFiles?: number
   isDisabled?: boolean
 }
 
@@ -30,7 +30,7 @@ const DEFAULT_PROPS: UnifiedAskFormUploadStepProps = { taskId: '', prompt: null,
 export const UnifiedAskFormUploadStep = withFieldGroup({
   defaultValues: DEFAULT_VALUES,
   props: DEFAULT_PROPS,
-  render: function Render({ group, taskId, prompt, accept, multiple, isDisabled }) {
+  render: function Render({ group, taskId, prompt, accept, multiple, maxFiles, isDisabled }) {
     const { t } = useTranslation()
     const { trigger: uploadDocuments } = usePostUnifiedAskFormUpload()
     const { trigger: deleteDocument } = useDeleteUnifiedAskFormDocument()
@@ -69,7 +69,7 @@ export const UnifiedAskFormUploadStep = withFieldGroup({
               accept={accept}
               multiple={multiple}
               isDisabled={isDisabled}
-              maxFiles={MAX_FILES}
+              maxFiles={maxFiles}
               maxFileSizeInBytes={MAX_FILE_SIZE_IN_BYTES}
               upload={upload}
               remove={remove}

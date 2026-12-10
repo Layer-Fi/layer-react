@@ -4,7 +4,11 @@ import { type AskFormDocument } from '@schemas/features/bookkeeping/businessTask
 
 import { ASK_FORM_STEP_IDS, fixtureId, makeUnifiedAskFormTask, page, seedsInFixtureYear, singlePageForm, yearEndSeedsInFixtureYear } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 
-export const makeUploadDocumentAskForm = (prompt: string, documents: ReadonlyArray<AskFormDocument> = []): AskForm =>
+export const makeUploadDocumentAskForm = (
+  prompt: string,
+  documents: ReadonlyArray<AskFormDocument> = [],
+  maxFiles: number | null = 100,
+): AskForm =>
   singlePageForm(page('upload', [{
     id: ASK_FORM_STEP_IDS.response,
     editable: true,
@@ -12,6 +16,7 @@ export const makeUploadDocumentAskForm = (prompt: string, documents: ReadonlyArr
     prompt,
     accept: ['pdf', 'png', 'jpg', 'csv', 'xlsx'],
     multiple: true,
+    maxFiles,
     documents,
   }]))
 

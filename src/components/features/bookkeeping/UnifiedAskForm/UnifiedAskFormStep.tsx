@@ -74,6 +74,7 @@ export const UnifiedAskFormStep = ({ form, fields, taskId, step, prompt, isFollo
           prompt={prompt}
           accept={step.accept}
           multiple={step.multiple}
+          maxFiles={step.maxFiles ?? undefined}
           isDisabled={isDisabled}
         />
       )

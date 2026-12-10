@@ -209,6 +209,36 @@ describe('UnifiedAskFormTaskSchema', () => {
 
     expect(task.answers?.category).toEqual({ choice: 'acct_office' })
   })
+
+  it.each([
+    ['max_files from the backend', { max_files: 100 }, 100],
+    ['omitted max_files', {}, undefined],
+    ['null max_files', { max_files: null }, null],
+  ])('decodes an upload step with %s', (_, extra, expectedMaxFiles) => {
+    const task = decodeTask({
+      ...encodedCounterpartyTask,
+      form_subtype: 'UPLOAD_DOCUMENT',
+      form: {
+        entry_page_id: 'response',
+        pages: [{
+          id: 'response',
+          steps: [{
+            type: 'UPLOAD',
+            id: 'response',
+            prompt: 'Upload receipts',
+            accept: ['pdf'],
+            multiple: true,
+            ...extra,
+          }],
+          next: { kind: 'SUBMIT' },
+        }],
+      },
+    })
+
+    const step = task.form.pages[0]?.steps[0]
+    expect(step?.type).toBe(AskFormStepType.Upload)
+    expect(step && step.type === AskFormStepType.Upload ? step.maxFiles : null).toBe(expectedMaxFiles)
+  })
 })
 
 describe('AskFormNextPageResultSchema', () => {
