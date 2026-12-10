@@ -48,11 +48,6 @@ const View = forwardRef<HTMLDivElement, ViewProps>(
 
     return (
       <div className={viewClassNames} style={{ ...styles }} ref={ref}>
-        {notification && (
-          <div className='Layer__view-notifications'>
-            {notification}
-          </div>
-        )}
         {showHeader && (
           <ViewHeader
             title={title}
@@ -63,6 +58,7 @@ const View = forwardRef<HTMLDivElement, ViewProps>(
             {header ?? headerControls}
           </ViewHeader>
         )}
+        {notification && <div className='Layer__view-notifications'>{notification}</div>}
         {withSidebar
           ? (
             <Panel sidebarIsOpen={true} sidebar={sidebar} defaultSidebarHeight>
