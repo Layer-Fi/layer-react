@@ -64,6 +64,7 @@ describe('CampaignBanners', () => {
       expect.objectContaining({
         type: LayerEventType.CampaignBannerDismissed,
         payload: { bannerId: BANNER.id, placement: BannerPlacement.BOOKKEEPING_OVERVIEW },
+        // expect.objectContaining returns any; the cast satisfies no-unsafe-assignment for this matcher.
         metadata: expect.objectContaining({ component: LayerEventComponent.CampaignBanners }) as object,
       }),
     )

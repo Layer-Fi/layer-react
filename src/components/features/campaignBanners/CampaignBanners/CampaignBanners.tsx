@@ -6,6 +6,7 @@ import { type BannerPlacement } from '@schemas/features/campaignBanners/bannerPl
 import { useEmitLayerEvent } from '@hooks/utils/events/useEmitLayerEvent'
 import { usePostDismissBanner } from '@api/businesses/[business-id]/banners/[banner-id]/dismiss/post'
 import { useGetBanners } from '@api/businesses/[business-id]/banners/get'
+import { ConditionalList } from '@components/utility/ConditionalList'
 import InvisibleDownload, { useInvisibleDownload } from '@components/utility/InvisibleDownload'
 import { Banner, BannerButton, type BannerProps } from '@ui/Banner/Banner'
 import { LinkButton } from '@ui/Button/LinkButton'
@@ -57,18 +58,27 @@ type CampaignBannersProps = {
 }
 
 export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
-  const { data: banners, isError } = useGetBanners({ placement })
+  const { data: banners, isLoading, isError } = useGetBanners({ placement })
   const { trigger: dismissBanner } = usePostDismissBanner()
   const { invisibleDownloadRef, triggerInvisibleDownload } = useInvisibleDownload()
   const emitLayerEvent = useEmitLayerEvent(LayerEventComponent.CampaignBanners)
 
-  if (isError || !banners?.length) {
-    return null
-  }
-
   return (
-    <VStack gap='sm'>
-      {banners.map(banner => (
+    <ConditionalList
+      list={banners ?? []}
+      isLoading={isLoading}
+      Loading={null}
+      isError={isError}
+      Error={null}
+      Empty={null}
+      Container={({ children }) => (
+        <VStack gap='sm'>
+          {children}
+          <InvisibleDownload ref={invisibleDownloadRef} />
+        </VStack>
+      )}
+    >
+      {({ item: banner }) => (
         <Banner
           key={banner.id}
           variant={BANNER_VARIANTS[banner.variant]}
@@ -97,8 +107,7 @@ export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
             void dismissBanner({ bannerId: banner.id })
           }}
         />
-      ))}
-      <InvisibleDownload ref={invisibleDownloadRef} />
-    </VStack>
+      )}
+    </ConditionalList>
   )
 }

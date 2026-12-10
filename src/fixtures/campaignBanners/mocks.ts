@@ -8,7 +8,7 @@ const baseBanner: Banner = {
   title: 'Your 2026 tax packet is ready',
   description: 'Your bookkeeper finished your 2026 books. Download your tax packet to share with your tax preparer.',
   actions: [
-    { type: BannerActionType.Download, label: 'Download', primary: true, url: 'https://example.com/tax-packet.pdf' },
+    { type: BannerActionType.Download, label: 'Download', primary: true, url: 'https://example.com/tax-packet.xlsx' },
     { type: BannerActionType.Link, label: 'Learn more', primary: false, url: 'https://www.layerfi.com' },
   ],
 }
