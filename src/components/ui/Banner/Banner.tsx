@@ -24,6 +24,7 @@ export const BANNER_CLASS_NAMES = {
   CONTENT: legacyClassNames('Layer__UI__Banner__Content'),
   DESCRIPTION: legacyClassNames('Layer__UI__Banner__Description'),
   ACTIONS: legacyClassNames('Layer__UI__Banner__Actions'),
+  DISMISS: 'Layer__UI__Banner__Dismiss',
 }
 
 export type BannerVariant = 'default' | 'info' | 'warning' | 'error' | 'success'
@@ -145,15 +146,21 @@ const Banner = forwardRef<HTMLDivElement, BannerProps>((
       <BannerContent title={title} description={description}>
         {children}
       </BannerContent>
-      {(slots?.Button || onDismiss) && (
+      {slots?.Button && (
         <HStack gap='sm' align='center' className={BANNER_CLASS_NAMES.ACTIONS}>
-          {slots?.Button}
-          {onDismiss && (
-            <Button variant='ghost' icon aria-label={t('ui:Banner.action.dismiss', 'Dismiss')} onPress={onDismiss}>
-              <X size={16} />
-            </Button>
-          )}
+          {slots.Button}
         </HStack>
+      )}
+      {onDismiss && (
+        <Button
+          variant='ghost'
+          icon
+          className={BANNER_CLASS_NAMES.DISMISS}
+          aria-label={t('ui:Banner.action.dismiss', 'Dismiss')}
+          onPress={onDismiss}
+        >
+          <X size={16} />
+        </Button>
       )}
     </HStack>
   )

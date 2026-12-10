@@ -1,5 +1,23 @@
+/* On narrow layouts the banner stacks; pin the close button to the top corner so it is not read as an action. */
+@mixin dismiss-in-corner {
+  .Layer__UI__Banner__IconContainer {
+    align-self: flex-start;
+  }
+
+  .Layer__UI__Banner__Dismiss {
+    position: absolute;
+    inset-block-start: var(--spacing-xs);
+    inset-inline-end: var(--spacing-xs);
+  }
+
+  &:has(.Layer__UI__Banner__Dismiss) .Layer__UI__Banner__Content {
+    padding-inline-end: var(--spacing-xl);
+  }
+}
+
 .Layer__UI__Banner {
   box-sizing: border-box;
+  position: relative;
   min-height: 56px;
   width: 100%;
   padding: var(--spacing-sm) var(--spacing-md);
@@ -54,10 +72,12 @@
       .Layer__UI__Banner__Actions {
         width: 100%;
 
-        .Layer__UI__Button:not([data-icon]) {
+        .Layer__UI__Button {
           inline-size: 100%;
         }
       }
+
+      @include dismiss-in-corner;
     }
   }
 }
@@ -94,5 +114,7 @@
   .Layer__UI__Banner {
     flex-direction: column;
     align-items: flex-start;
+
+    @include dismiss-in-corner;
   }
 }
