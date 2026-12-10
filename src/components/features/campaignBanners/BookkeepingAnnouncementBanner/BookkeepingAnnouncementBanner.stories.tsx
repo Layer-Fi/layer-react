@@ -5,19 +5,46 @@ import { BookkeepingAnnouncementBanner } from '@features/campaignBanners/Bookkee
 
 import { bannersInEveryPlacement, makeBanner } from '@fixtures/campaignBanners/mocks'
 import { get as getBanners } from '@msw/api/businesses/[business-id]/banners/get'
+import { handlers } from '@msw/handlers'
 
-const taxPacketBanner = makeBanner({
-  actions: [{ type: BannerActionType.Download, label: 'Download', primary: true, url: 'https://example.com/tax-packet.xlsx' }],
-})
-
-const testBanner = makeBanner({
-  id: '00000000-0000-4000-8000-000000000002',
-  templateKey: 'TEST_BANNER',
-  variant: BannerVariant.INFO,
-  title: 'Test banner',
-  description: 'This is a test banner from your bookkeeping team. You can dismiss it.',
-  actions: [{ type: BannerActionType.Link, label: 'Learn more', primary: true, url: 'https://www.layerfi.com' }],
-})
+const banners = [
+  makeBanner({
+    id: '00000000-0000-4000-8000-000000000001',
+    actions: [{ type: BannerActionType.Download, label: 'Download', primary: true, url: 'https://example.com/tax-packet.xlsx' }],
+  }),
+  makeBanner({
+    id: '00000000-0000-4000-8000-000000000002',
+    templateKey: 'TEST_BANNER',
+    variant: BannerVariant.INFO,
+    title: 'Test banner',
+    description: 'This is a test banner from your bookkeeping team. You can dismiss it.',
+    actions: [{ type: BannerActionType.Link, label: 'Learn more', primary: true, url: 'https://www.layerfi.com' }],
+  }),
+  makeBanner({
+    id: '00000000-0000-4000-8000-000000000003',
+    templateKey: null,
+    variant: BannerVariant.SUCCESS,
+    title: 'Your December books are closed',
+    description: 'Your profit and loss for December is ready to review.',
+    actions: [],
+  }),
+  makeBanner({
+    id: '00000000-0000-4000-8000-000000000004',
+    templateKey: null,
+    variant: BannerVariant.WARNING,
+    title: 'Upload your 1099s by January 31',
+    description: 'Your bookkeeper needs them to finish your 2026 tax packet.',
+    actions: [{ type: BannerActionType.Link, label: 'How to find them', primary: false, url: 'https://www.layerfi.com' }],
+  }),
+  makeBanner({
+    id: '00000000-0000-4000-8000-000000000005',
+    templateKey: null,
+    variant: BannerVariant.ERROR,
+    title: 'We could not reach your bank',
+    description: 'Some transactions may be missing until the connection is restored.',
+    actions: [],
+  }),
+]
 
 const meta: Meta<typeof BookkeepingAnnouncementBanner> = {
   title: 'Components/BookkeepingAnnouncementBanner',
@@ -33,7 +60,7 @@ export const Default: Story = {
   tags: ['public-api'],
   parameters: {
     msw: {
-      handlers: [getBanners.mock(bannersInEveryPlacement([taxPacketBanner, testBanner]))],
+      handlers: [getBanners.mock(bannersInEveryPlacement(banners)), ...handlers],
     },
   },
 }

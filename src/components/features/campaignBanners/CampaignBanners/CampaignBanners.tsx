@@ -72,42 +72,47 @@ export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
 
   return (
     <>
-      {/* Not ConditionalList: its empty state would unmount AnimatePresence before the last banner's exit plays. */}
-      <AnimatedPresenceList>
-        {(banners ?? []).map(banner => (
-          <AnimatedElement key={banner.id} variant='collapse' className='Layer__CampaignBanners__Item'>
-            <VStack pbs='lg'>
-              <Banner
-                variant={BANNER_VARIANTS[banner.variant]}
-                title={banner.title}
-                description={banner.description}
-                slots={{
-                  Button: banner.actions.map(action => (
-                    <CampaignBannerAction
-                      key={action.label}
-                      action={action}
-                      onPress={() => emitLayerEvent({
-                        type: LayerEventType.CampaignBannerActionClicked,
-                        version: 1,
-                        payload: { bannerId: banner.id, templateKey: banner.templateKey ?? null, placement, actionType: action.type },
-                      })}
-                      onDownload={url => triggerInvisibleDownload({ url })}
-                    />
-                  )),
-                }}
-                onDismiss={() => {
-                  emitLayerEvent({
-                    type: LayerEventType.CampaignBannerDismissed,
-                    version: 1,
-                    payload: { bannerId: banner.id, templateKey: banner.templateKey ?? null, placement },
-                  })
-                  void dismissBanner({ bannerId: banner.id })
-                }}
-              />
-            </VStack>
-          </AnimatedElement>
-        ))}
-      </AnimatedPresenceList>
+      {/*
+        Not ConditionalList: its empty state would unmount AnimatePresence before the last banner's exit plays.
+        Mount it once banners load, so they don't animate in.
+      */}
+      {banners && (
+        <AnimatedPresenceList>
+          {banners.map((banner, index) => (
+            <AnimatedElement key={banner.id} variant='expand' className='Layer__CampaignBanners__Item'>
+              <VStack pbs={index === 0 ? 'lg' : 'sm'}>
+                <Banner
+                  variant={BANNER_VARIANTS[banner.variant]}
+                  title={banner.title}
+                  description={banner.description}
+                  slots={{
+                    Button: banner.actions.map(action => (
+                      <CampaignBannerAction
+                        key={action.label}
+                        action={action}
+                        onPress={() => emitLayerEvent({
+                          type: LayerEventType.CampaignBannerActionClicked,
+                          version: 1,
+                          payload: { bannerId: banner.id, templateKey: banner.templateKey ?? null, placement, actionType: action.type },
+                        })}
+                        onDownload={url => triggerInvisibleDownload({ url })}
+                      />
+                    )),
+                  }}
+                  onDismiss={() => {
+                    emitLayerEvent({
+                      type: LayerEventType.CampaignBannerDismissed,
+                      version: 1,
+                      payload: { bannerId: banner.id, templateKey: banner.templateKey ?? null, placement },
+                    })
+                    void dismissBanner({ bannerId: banner.id })
+                  }}
+                />
+              </VStack>
+            </AnimatedElement>
+          ))}
+        </AnimatedPresenceList>
+      )}
       <InvisibleDownload ref={invisibleDownloadRef} />
     </>
   )
