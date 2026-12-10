@@ -5,6 +5,8 @@ import { type CallBooking, CallBookingType } from '@schemas/features/bookkeeping
 import { BookkeepingOverview } from '@views/BookkeepingOverview/BookkeepingOverview'
 
 import { makeBookkeepingConfiguration, makeBookkeepingStatus, makeCallBooking } from '@fixtures/bookkeeping/mocks'
+import { makeBanner } from '@fixtures/campaignBanners/mocks'
+import { get as getBanners } from '@msw/api/businesses/[business-id]/banners/get'
 import { get as getBookkeepingConfiguration } from '@msw/api/businesses/[business-id]/bookkeeping/config/get'
 import { get as getBookkeepingStatus } from '@msw/api/businesses/[business-id]/bookkeeping/status/get'
 import { get as getCallBookings } from '@msw/api/businesses/[business-id]/call-bookings/get'
@@ -104,6 +106,20 @@ export const ScheduledOnboardingCallCard: Story = {
   parameters: {
     msw: {
       handlers: onboardingCallCardHandlers([scheduledOnboardingCall]),
+    },
+  },
+}
+
+export const AnnouncementBanner: Story = {
+  tags: ['public-api'],
+  name: 'Announcement banner',
+  parameters: {
+    msw: {
+      handlers: [
+        getBanners.mock([makeBanner()]),
+        getBookkeepingStatus.mock(makeBookkeepingStatus({ status: BookkeepingStatus.ACTIVE })),
+        ...profitAndLossStoryHandlers,
+      ],
     },
   },
 }
