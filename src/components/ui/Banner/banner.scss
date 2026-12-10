@@ -9,7 +9,7 @@
   &:has(.Layer__UI__Banner__Dismiss) {
     .Layer__UI__Banner__IconContainer,
     .Layer__UI__Banner__Content {
-      margin-inline-end: calc(2rem + var(--spacing-md));
+      margin-inline-end: calc(2rem + var(--spacing-xs));
     }
   }
 }
