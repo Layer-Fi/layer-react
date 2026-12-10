@@ -44,6 +44,8 @@ export const BannerSchema = Schema.Struct({
   variant: createTransformedEnumSchema(Schema.Enums(BannerVariant), BannerVariant, BannerVariant.NEUTRAL),
   title: Schema.String,
   description: Schema.String,
+  // Plain strings, so a placement added to the API later doesn't fail older library versions.
+  placements: Schema.NullishOr(Schema.Array(Schema.String)),
   actions: KnownBannerActionsSchema,
 })
 

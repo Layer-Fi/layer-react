@@ -12,6 +12,7 @@ import { createInfiniteQueryHook } from '@hooks/utils/swr/createInfiniteQueryHoo
 import { LayerTestProvider, TEST_LAYER_ACCESS_TOKEN, TEST_LAYER_API_URL, TEST_LAYER_BUSINESS_ID } from '@testUtils/render/LayerTestProvider'
 import { renderHookWithAuth } from '@testUtils/render/renderHookWithAuth'
 import { getRequestOptions } from '@testUtils/requests/getRequestOptions'
+import { localeSetBefore } from '@testUtils/requests/localeSetBefore'
 
 const frCaWrapper = ({ children }: PropsWithChildren) => (
   <LayerTestProvider locale={SupportedLocale.frCA}>{children}</LayerTestProvider>
@@ -238,6 +239,6 @@ describe('createInfiniteQueryHook', () => {
     const { result } = await renderHookWithAuth(() => useNonLocalizedInfiniteQuery(), { wrapper: frCaWrapper })
     await waitFor(() => expect(result.current.data).toHaveLength(1))
 
-    expect(setLocaleHeader).not.toHaveBeenCalledWith(SupportedLocale.frCA)
+    expect(localeSetBefore(setLocaleHeader, nonLocalizedRequest)).not.toBe(SupportedLocale.frCA)
   })
 })

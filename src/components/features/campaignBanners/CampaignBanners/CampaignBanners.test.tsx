@@ -30,9 +30,9 @@ const renderCampaignBanners = (onEvent?: (event: LayerEvent) => void) => {
 }
 
 describe('CampaignBanners', () => {
-  it('requests banners for its placement and renders their actions', async () => {
+  it('requests every banner once and renders the actions of banners for its placement', async () => {
     const onRequest = vi.fn(({ request }: { request: Request }) => {
-      expect(new URL(request.url).searchParams.get('placement')).toBe(BannerPlacement.BOOKKEEPING_OVERVIEW)
+      expect(new URL(request.url).searchParams.has('placement')).toBe(false)
     })
     server.use(getBanners.mock([BANNER], { onRequest }))
 
@@ -47,6 +47,18 @@ describe('CampaignBanners', () => {
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     expect(onRequest).toHaveBeenCalled()
+  })
+
+  it('shows only banners for its placement', async () => {
+    const elsewhere = makeBanner({ id: '00000000-0000-4000-8000-000000000002', title: 'Invoices only', placements: [BannerPlacement.INVOICES] })
+    const here = makeBanner({ id: '00000000-0000-4000-8000-000000000003', title: 'Overview only', placements: [BannerPlacement.BOOKKEEPING_OVERVIEW] })
+    server.use(getBanners.mock([BANNER, elsewhere, here]))
+
+    renderCampaignBanners()
+
+    expect(await screen.findByRole('heading', { name: here.title })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: BANNER.title })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: elsewhere.title })).not.toBeInTheDocument()
   })
 
   it('removes a dismissed banner and emits an event', async () => {

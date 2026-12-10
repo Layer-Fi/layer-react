@@ -60,14 +60,15 @@ type CampaignBannersProps = {
 }
 
 export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
-  const { data: banners, isLoading, isError } = useGetBanners({ placement })
+  const { data: banners, isLoading, isError } = useGetBanners()
+  const bannersHere = banners?.filter(banner => banner.placements == null || banner.placements.includes(placement))
   const { trigger: dismissBanner } = usePostDismissBanner()
   const { invisibleDownloadRef, triggerInvisibleDownload } = useInvisibleDownload()
   const emitLayerEvent = useEmitLayerEvent(LayerEventComponent.CampaignBanners)
 
   return (
     <ConditionalList
-      list={banners ?? []}
+      list={bannersHere ?? []}
       isLoading={isLoading}
       Loading={null}
       isError={isError}

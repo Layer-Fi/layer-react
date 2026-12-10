@@ -11,6 +11,7 @@ import { createQueryHook } from '@hooks/utils/swr/createQueryHook'
 import { LayerTestProvider, TEST_LAYER_ACCESS_TOKEN, TEST_LAYER_API_URL, TEST_LAYER_BUSINESS_ID } from '@testUtils/render/LayerTestProvider'
 import { renderHookWithAuth } from '@testUtils/render/renderHookWithAuth'
 import { getRequestOptions } from '@testUtils/requests/getRequestOptions'
+import { localeSetBefore } from '@testUtils/requests/localeSetBefore'
 
 const frCaWrapper = ({ children }: PropsWithChildren) => (
   <LayerTestProvider locale={SupportedLocale.frCA}>{children}</LayerTestProvider>
@@ -241,6 +242,6 @@ describe('createQueryHook', () => {
     const { result } = await renderHookWithAuth(() => useNonLocalizedQuery(), { wrapper: frCaWrapper })
 
     await waitFor(() => expect(result.current.data).toEqual(RAW_WIDGET))
-    expect(setLocaleHeader).not.toHaveBeenCalledWith(SupportedLocale.frCA)
+    expect(localeSetBefore(setLocaleHeader, nonLocalizedRequest)).not.toBe(SupportedLocale.frCA)
   })
 })
