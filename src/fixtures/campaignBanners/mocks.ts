@@ -4,7 +4,7 @@ import { createFixtureFactory } from '@fixtures/utils/createFixtureFactory'
 
 const baseBanner: Banner = {
   id: '00000000-0000-4000-8000-000000000001',
-  variant: BannerVariant.SUCCESS,
+  variant: BannerVariant.NEUTRAL,
   title: 'Your 2026 tax packet is ready',
   description: 'Your bookkeeper finished your 2026 books. Download your tax packet to share with your tax preparer.',
   actions: [

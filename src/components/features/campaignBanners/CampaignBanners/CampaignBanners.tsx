@@ -13,9 +13,11 @@ import { LinkButton } from '@ui/Button/LinkButton'
 import { VStack } from '@ui/Stack/Stack'
 
 const BANNER_VARIANTS: Record<BannerVariant, BannerProps['variant']> = {
+  [BannerVariant.NEUTRAL]: 'default',
   [BannerVariant.INFO]: 'info',
-  [BannerVariant.WARNING]: 'warning',
   [BannerVariant.SUCCESS]: 'success',
+  [BannerVariant.WARNING]: 'warning',
+  [BannerVariant.ERROR]: 'error',
 }
 
 const ACTION_ICON_SIZE = 16

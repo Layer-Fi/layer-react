@@ -3,9 +3,11 @@ import { Schema } from 'effect'
 import { createTransformedEnumSchema } from '@schemas/common/utils'
 
 export enum BannerVariant {
+  NEUTRAL = 'NEUTRAL',
   INFO = 'INFO',
-  WARNING = 'WARNING',
   SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
+  ERROR = 'ERROR',
 }
 
 export enum BannerActionType {
@@ -39,7 +41,7 @@ const KnownBannerActionsSchema = Schema.transform(
 
 export const BannerSchema = Schema.Struct({
   id: Schema.UUID,
-  variant: createTransformedEnumSchema(Schema.Enums(BannerVariant), BannerVariant, BannerVariant.INFO),
+  variant: createTransformedEnumSchema(Schema.Enums(BannerVariant), BannerVariant, BannerVariant.NEUTRAL),
   title: Schema.String,
   description: Schema.String,
   actions: KnownBannerActionsSchema,

@@ -6,7 +6,7 @@ import { BannerActionType, BannerSchema, BannerVariant } from '@schemas/features
 const decodeBanner = Schema.decodeUnknownSync(BannerSchema)
 
 describe('BannerSchema', () => {
-  it('falls back to info for an unknown variant and drops unknown action types', () => {
+  it('falls back to neutral for an unknown variant and drops unknown action types', () => {
     const banner = decodeBanner({
       type: 'Banner',
       id: '00000000-0000-4000-8000-000000000001',
@@ -19,7 +19,7 @@ describe('BannerSchema', () => {
       ],
     })
 
-    expect(banner.variant).toBe(BannerVariant.INFO)
+    expect(banner.variant).toBe(BannerVariant.NEUTRAL)
     expect(banner.actions).toEqual([
       { type: BannerActionType.Link, label: 'Learn more', primary: false, url: 'https://www.layerfi.com' },
     ])
