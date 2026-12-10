@@ -168,11 +168,11 @@ export const LinkedAccountsLinkFinishedEventV1 = LayerEventEnvelope(
 )
 export const CampaignBannerActionClickedEventV1 = LayerEventEnvelope(
   LayerEventType.CampaignBannerActionClicked, 1,
-  { bannerId: Schema.String, placement: Schema.String, actionType: Schema.String },
+  { bannerId: Schema.String, templateKey: Schema.NullOr(Schema.String), placement: Schema.String, actionType: Schema.String },
 )
 export const CampaignBannerDismissedEventV1 = LayerEventEnvelope(
   LayerEventType.CampaignBannerDismissed, 1,
-  { bannerId: Schema.String, placement: Schema.String },
+  { bannerId: Schema.String, templateKey: Schema.NullOr(Schema.String), placement: Schema.String },
 )
 
 export const LayerEventSchema = Schema.Union(

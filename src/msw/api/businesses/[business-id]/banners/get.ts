@@ -1,17 +1,18 @@
 import { Schema } from 'effect'
 
-import { type Banner, BannerSchema } from '@schemas/features/campaignBanners/banner'
+import { type Banners, BannersSchema } from '@schemas/features/campaignBanners/banner'
 
+import { bannersInEveryPlacement } from '@fixtures/campaignBanners/mocks'
 import { bannerStore } from '@msw/api/businesses/[business-id]/banners/store'
 import { apiData } from '@msw/utils/apiResponse'
 import { createMockEndpoint } from '@msw/utils/createMockEndpoint'
 
-const encodeBanner = Schema.encodeSync(BannerSchema)
+const encodeBanners = Schema.encodeSync(BannersSchema)
 
-const toResponse = (banners: readonly Banner[]) => apiData(banners.map(banner => encodeBanner(banner)))
+const toResponse = (banners: Banners) => apiData(encodeBanners(banners))
 
-export const get = createMockEndpoint<readonly Banner[], ReturnType<typeof toResponse>>({
+export const get = createMockEndpoint<Banners, ReturnType<typeof toResponse>>({
   method: 'get',
   path: '*/v1/businesses/:businessId/banners',
-  resolve: ({ override: banners = bannerStore.all() }) => toResponse(banners),
+  resolve: ({ override = bannersInEveryPlacement(bannerStore.all()) }) => toResponse(override),
 })

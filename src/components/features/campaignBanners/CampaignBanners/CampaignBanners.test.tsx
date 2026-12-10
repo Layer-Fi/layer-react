@@ -7,7 +7,7 @@ import { type LayerEvent, LayerEventComponent, LayerEventType } from '@schemas/c
 import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 
-import { makeBanner } from '@fixtures/campaignBanners/mocks'
+import { bannersInEveryPlacement, makeBanner } from '@fixtures/campaignBanners/mocks'
 import { post as postDismissBanner } from '@msw/api/businesses/[business-id]/banners/[banner-id]/dismiss/post'
 import { get as getBanners } from '@msw/api/businesses/[business-id]/banners/get'
 import { bannerStore } from '@msw/api/businesses/[business-id]/banners/store'
@@ -30,11 +30,11 @@ const renderCampaignBanners = (onEvent?: (event: LayerEvent) => void) => {
 }
 
 describe('CampaignBanners', () => {
-  it('requests every banner once and renders the actions of banners for its placement', async () => {
+  it('requests the banners once and renders the actions of banners for its placement', async () => {
     const onRequest = vi.fn(({ request }: { request: Request }) => {
       expect(new URL(request.url).searchParams.has('placement')).toBe(false)
     })
-    server.use(getBanners.mock([BANNER], { onRequest }))
+    server.use(getBanners.mock(bannersInEveryPlacement([BANNER]), { onRequest }))
 
     renderCampaignBanners()
 
@@ -50,9 +50,15 @@ describe('CampaignBanners', () => {
   })
 
   it('shows only banners for its placement', async () => {
-    const elsewhere = makeBanner({ id: '00000000-0000-4000-8000-000000000002', title: 'Invoices only', placements: [BannerPlacement.INVOICES] })
-    const here = makeBanner({ id: '00000000-0000-4000-8000-000000000003', title: 'Overview only', placements: [BannerPlacement.BOOKKEEPING_OVERVIEW] })
-    server.use(getBanners.mock([BANNER, elsewhere, here]))
+    const elsewhere = makeBanner({ id: '00000000-0000-4000-8000-000000000002', title: 'Invoices only' })
+    const here = makeBanner({ id: '00000000-0000-4000-8000-000000000003', title: 'Overview only' })
+    server.use(getBanners.mock({
+      banners: { [BANNER.id]: BANNER, [elsewhere.id]: elsewhere, [here.id]: here },
+      byPlacement: {
+        [BannerPlacement.BOOKKEEPING_OVERVIEW]: [here.id, BANNER.id],
+        [BannerPlacement.INVOICES]: [elsewhere.id, BANNER.id],
+      },
+    }))
 
     renderCampaignBanners()
 
@@ -75,7 +81,7 @@ describe('CampaignBanners', () => {
     expect(onEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         type: LayerEventType.CampaignBannerDismissed,
-        payload: { bannerId: BANNER.id, placement: BannerPlacement.BOOKKEEPING_OVERVIEW },
+        payload: { bannerId: BANNER.id, templateKey: BANNER.templateKey, placement: BannerPlacement.BOOKKEEPING_OVERVIEW },
         // expect.objectContaining returns any; the cast satisfies no-unsafe-assignment for this matcher.
         metadata: expect.objectContaining({ component: LayerEventComponent.CampaignBanners }) as object,
       }),

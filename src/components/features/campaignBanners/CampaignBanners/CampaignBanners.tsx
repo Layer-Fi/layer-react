@@ -60,15 +60,16 @@ type CampaignBannersProps = {
 }
 
 export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
-  const { data: banners, isLoading, isError } = useGetBanners()
-  const bannersHere = banners?.filter(banner => banner.placements == null || banner.placements.includes(placement))
+  const { data, isLoading, isError } = useGetBanners()
+  // A dismissed banner leaves `banners` but stays in each placement's IDs, so skip IDs with no banner.
+  const banners = data && (data.byPlacement[placement] ?? []).flatMap(id => data.banners[id] ?? [])
   const { trigger: dismissBanner } = usePostDismissBanner()
   const { invisibleDownloadRef, triggerInvisibleDownload } = useInvisibleDownload()
   const emitLayerEvent = useEmitLayerEvent(LayerEventComponent.CampaignBanners)
 
   return (
     <ConditionalList
-      list={bannersHere ?? []}
+      list={banners ?? []}
       isLoading={isLoading}
       Loading={null}
       isError={isError}
@@ -95,7 +96,7 @@ export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
                 onPress={() => emitLayerEvent({
                   type: LayerEventType.CampaignBannerActionClicked,
                   version: 1,
-                  payload: { bannerId: banner.id, placement, actionType: action.type },
+                  payload: { bannerId: banner.id, templateKey: banner.templateKey ?? null, placement, actionType: action.type },
                 })}
                 onDownload={url => triggerInvisibleDownload({ url })}
               />
@@ -105,7 +106,7 @@ export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
             emitLayerEvent({
               type: LayerEventType.CampaignBannerDismissed,
               version: 1,
-              payload: { bannerId: banner.id, placement },
+              payload: { bannerId: banner.id, templateKey: banner.templateKey ?? null, placement },
             })
             void dismissBanner({ bannerId: banner.id })
           }}

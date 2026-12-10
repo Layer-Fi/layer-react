@@ -1,3 +1,5 @@
+import { omit } from 'lodash-es'
+
 import { post } from '@utils/shared/api/authenticatedHttp'
 import { createMutationHook } from '@hooks/utils/swr/createMutationHook'
 import { BANNERS_TAG_KEY, useBannersGlobalCacheActions } from '@api/businesses/[business-id]/banners/get'
@@ -22,7 +24,7 @@ export const usePostDismissBanner = createMutationHook({
 
     return (_data, { bannerId }) => {
       void patchBanners(
-        banners => banners?.filter(banner => banner.id !== bannerId),
+        banners => banners && { ...banners, banners: omit(banners.banners, bannerId) },
         { withRevalidate: false },
       )
     }
