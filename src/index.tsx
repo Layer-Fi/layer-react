@@ -41,7 +41,7 @@ export { GlobalMonthPicker } from './components/blocks/DatePickers/GlobalMonthPi
 export { MileageSummaryCard } from './components/features/mileage/MileageSummaryCard/MileageSummaryCard'
 
 /* --------------------- Banners -------------------------- */
-export { StandaloneBanners } from './components/features/campaignBanners/StandaloneBanners/StandaloneBanners'
+export { BookkeepingAnnouncementBanner } from './components/features/campaignBanners/BookkeepingAnnouncementBanner/BookkeepingAnnouncementBanner'
 
 /*
 ======================= Composite Views =======================
