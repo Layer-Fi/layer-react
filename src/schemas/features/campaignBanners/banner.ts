@@ -1,4 +1,4 @@
-import { Schema } from 'effect'
+import { pipe, Schema } from 'effect'
 
 import { createTransformedEnumSchema } from '@schemas/common/utils'
 
@@ -41,11 +41,26 @@ const KnownBannerActionsSchema = Schema.transform(
 
 export const BannerSchema = Schema.Struct({
   id: Schema.UUID,
+  templateKey: pipe(
+    Schema.propertySignature(Schema.NullishOr(Schema.String)),
+    Schema.fromKey('template_key'),
+  ),
   variant: createTransformedEnumSchema(Schema.Enums(BannerVariant), BannerVariant, BannerVariant.NEUTRAL),
   title: Schema.String,
   description: Schema.String,
   actions: KnownBannerActionsSchema,
 })
 
+/** Each live banner once, keyed by ID, and the banner IDs each placement shows, newest first. */
+export const BannersSchema = Schema.Struct({
+  banners: Schema.Record({ key: Schema.String, value: BannerSchema }),
+  // Keyed by plain strings, so a placement added to the API later doesn't fail older library versions.
+  byPlacement: pipe(
+    Schema.propertySignature(Schema.Record({ key: Schema.String, value: Schema.Array(Schema.String) })),
+    Schema.fromKey('by_placement'),
+  ),
+})
+
 export type BannerAction = typeof BannerActionSchema.Type
 export type Banner = typeof BannerSchema.Type
+export type Banners = typeof BannersSchema.Type

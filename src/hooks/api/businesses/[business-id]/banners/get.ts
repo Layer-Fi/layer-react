@@ -1,19 +1,15 @@
-import { Schema } from 'effect'
-
 import { UnwrappedDataResponseSchema } from '@schemas/common/utils'
-import { type Banner, BannerSchema } from '@schemas/features/campaignBanners/banner'
-import { type BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
+import { type Banners, BannersSchema } from '@schemas/features/campaignBanners/banner'
 import { getWithQuery } from '@utils/shared/api/getWithQuery'
 import { createQueryHook } from '@hooks/utils/swr/createQueryHook'
 import { createResourceGlobalCacheActions } from '@hooks/utils/swr/createResourceGlobalCacheActions'
 
 export const BANNERS_TAG_KEY = '#banners'
 
-const GetBannersResponseSchema = UnwrappedDataResponseSchema(Schema.Array(BannerSchema))
+const GetBannersResponseSchema = UnwrappedDataResponseSchema(BannersSchema)
 
 type GetBannersParams = {
   businessId: string
-  placement?: BannerPlacement
 }
 
 const getBanners = getWithQuery<
@@ -30,4 +26,4 @@ export const useGetBanners = createQueryHook({
   schema: GetBannersResponseSchema,
 })
 
-export const useBannersGlobalCacheActions = createResourceGlobalCacheActions<ReadonlyArray<Banner>>(BANNERS_TAG_KEY)
+export const useBannersGlobalCacheActions = createResourceGlobalCacheActions<Banners>(BANNERS_TAG_KEY)

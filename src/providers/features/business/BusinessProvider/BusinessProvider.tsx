@@ -20,6 +20,7 @@ import { useGetBusiness } from '@api/businesses/[business-id]/get'
 import { BankAccountsProvider } from '@providers/features/bankAccounts/BankAccountsContext/BankAccountsContext'
 import { BookkeepingPeriodsPoller } from '@providers/features/bookkeeping/BookkeepingPeriodsPoller/BookkeepingPeriodsPoller'
 import { BookkeepingStatusProvider } from '@providers/features/bookkeeping/BookkeepingStatusContext/BookkeepingStatusContext'
+import { CampaignBannersPrefetcher } from '@providers/features/business/CampaignBannersPrefetcher/CampaignBannersPrefetcher'
 
 const reducer: Reducer<LayerContextValues, LayerContextAction> = (
   state,
@@ -208,6 +209,7 @@ export const BusinessProvider = ({
     >
       <BookkeepingStatusProvider>
         <BookkeepingPeriodsPoller />
+        <CampaignBannersPrefetcher />
         <BankAccountsProvider>
           {children}
         </BankAccountsProvider>
