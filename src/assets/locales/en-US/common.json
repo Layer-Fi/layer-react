@@ -127,6 +127,7 @@
     "unsaved_changes_lost": "Any unsaved changes will be lost.",
     "value": "Value",
     "view_label": "View",
+    "waiting_for_your_input": "Waiting for your input",
     "yes": "Yes"
   },
   "state": {

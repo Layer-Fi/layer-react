@@ -20,6 +20,7 @@ import './summariesContent.scss'
 export type SummaryTileBreakdown = {
   categorized: number
   uncategorized: number
+  awaitingInput: number
 }
 
 export type SummaryTileConfig = {

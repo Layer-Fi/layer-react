@@ -13,3 +13,11 @@
 .Layer__ProfitAndLossChart__StripePattern[data-variant='expenses'] line {
   stroke: var(--bar-color-expenses);
 }
+
+.Layer__ProfitAndLossChart__StripePattern[data-variant='awaitingInput'] rect {
+  fill: var(--color-info-warning);
+}
+
+.Layer__ProfitAndLossChart__StripePattern[data-variant='awaitingInput'] line {
+  stroke: var(--color-info-warning);
+}

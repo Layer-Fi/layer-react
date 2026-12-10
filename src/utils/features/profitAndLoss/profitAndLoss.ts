@@ -17,35 +17,32 @@ const collectSubItems = (item: LineItem): PnlChartLineItem[] => {
   }))
 }
 
-export const collectExpensesItems = (data: ProfitAndLoss): PnlChartLineItem[] => {
-  const cogs = collectSubItems(data.costOfGoodsSold)
-  const expenses = collectSubItems(data.expenses)
-  const taxes = collectSubItems(data.taxes)
-
-  const expensesItems: PnlChartLineItem[] = [...cogs, ...expenses, ...taxes]
-
-  if (data.uncategorizedOutflows) {
-    expensesItems.push({
-      ...data.uncategorizedOutflows,
-      type: data.uncategorizedOutflows.displayName,
-    })
+/** The API's uncategorized total includes the amount awaiting the customer's input, so it is split out here. */
+const collectUncategorizedItems = (
+  uncategorized: LineItem | undefined,
+  awaitingInput: LineItem | undefined,
+): PnlChartLineItem[] => {
+  const remainingUncategorized = uncategorized && {
+    ...uncategorized,
+    value: uncategorized.value - (awaitingInput?.value ?? 0),
   }
 
-  return expensesItems
+  return [remainingUncategorized, awaitingInput]
+    .filter((item): item is LineItem => item !== undefined && item.value !== 0)
+    .map(item => ({ ...item, type: item.displayName }))
 }
 
-export const collectRevenueItems = (data: ProfitAndLoss): PnlChartLineItem[] => {
-  const revenueItems: PnlChartLineItem[] = collectSubItems(data.income)
+export const collectExpensesItems = (data: ProfitAndLoss): PnlChartLineItem[] => [
+  ...collectSubItems(data.costOfGoodsSold),
+  ...collectSubItems(data.expenses),
+  ...collectSubItems(data.taxes),
+  ...collectUncategorizedItems(data.uncategorizedOutflows, data.awaitingInputOutflows),
+]
 
-  if (data.uncategorizedInflows) {
-    revenueItems.push({
-      ...data.uncategorizedInflows,
-      type: data.uncategorizedInflows.displayName,
-    })
-  }
-
-  return revenueItems
-}
+export const collectRevenueItems = (data: ProfitAndLoss): PnlChartLineItem[] => [
+  ...collectSubItems(data.income),
+  ...collectUncategorizedItems(data.uncategorizedInflows, data.awaitingInputInflows),
+]
 
 const toMiniChartItem = (name: string, value: number): PnlChartLineItem => ({
   name,
@@ -61,10 +58,12 @@ const collectCashflowItems = (scope: Scope, data: ProfitAndLoss): PnlChartLineIt
 
   const categorized = isRevenue ? data.income.value : data.income.value - data.netProfit
   const uncategorized = (isRevenue ? data.uncategorizedInflows : data.uncategorizedOutflows)?.value ?? 0
+  const awaitingInput = (isRevenue ? data.awaitingInputInflows : data.awaitingInputOutflows)?.value ?? 0
 
   return [
     toMiniChartItem(scope, categorized),
-    toMiniChartItem(isRevenue ? 'UNCATEGORIZED_INFLOWS' : 'UNCATEGORIZED_OUTFLOWS', uncategorized),
+    toMiniChartItem(isRevenue ? 'UNCATEGORIZED_INFLOWS' : 'UNCATEGORIZED_OUTFLOWS', uncategorized - awaitingInput),
+    toMiniChartItem(isRevenue ? 'AWAITING_INPUT_INFLOWS' : 'AWAITING_INPUT_OUTFLOWS', awaitingInput),
   ]
 }
 

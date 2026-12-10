@@ -55,6 +55,9 @@ const summarizePnL = ({
     ? getLoadingValues(index, data)
     : { loadingBar: 0, loadingBarInverse: 0 }
 
+  const uncategorizedInflows = pnl.uncategorizedInflows - pnl.awaitingInputInflows
+  const uncategorizedOutflows = pnl.uncategorizedOutflows - pnl.awaitingInputOutflows
+
   return {
     name,
     year: pnl.year,
@@ -69,13 +72,17 @@ const summarizePnL = ({
 
     revenueBar: pnl.income > 0 ? pnl.income : 0,
     revenueBarInverse: pnl.income < 0 ? pnl.income : 0,
-    revenueUncategorizedBar: pnl.uncategorizedInflows > 0 ? pnl.uncategorizedInflows : 0,
-    revenueUncategorizedBarInverse: pnl.uncategorizedInflows < 0 ? pnl.uncategorizedInflows : 0,
+    revenueUncategorizedBar: uncategorizedInflows > 0 ? uncategorizedInflows : 0,
+    revenueUncategorizedBarInverse: uncategorizedInflows < 0 ? uncategorizedInflows : 0,
+    revenueAwaitingInputBar: pnl.awaitingInputInflows > 0 ? pnl.awaitingInputInflows : 0,
+    revenueAwaitingInputBarInverse: pnl.awaitingInputInflows < 0 ? pnl.awaitingInputInflows : 0,
 
     expensesBar: pnl.totalExpenses > 0 ? -pnl.totalExpenses : 0,
     expensesBarInverse: pnl.totalExpenses < 0 ? -pnl.totalExpenses : 0,
-    expensesUncategorizedBar: pnl.uncategorizedOutflows > 0 ? -pnl.uncategorizedOutflows : 0,
-    expensesUncategorizedBarInverse: pnl.uncategorizedOutflows < 0 ? -pnl.uncategorizedOutflows : 0,
+    expensesUncategorizedBar: uncategorizedOutflows > 0 ? -uncategorizedOutflows : 0,
+    expensesUncategorizedBarInverse: uncategorizedOutflows < 0 ? -uncategorizedOutflows : 0,
+    expensesAwaitingInputBar: pnl.awaitingInputOutflows > 0 ? -pnl.awaitingInputOutflows : 0,
+    expensesAwaitingInputBarInverse: pnl.awaitingInputOutflows < 0 ? -pnl.awaitingInputOutflows : 0,
 
     loadingBar,
     loadingBarInverse,
