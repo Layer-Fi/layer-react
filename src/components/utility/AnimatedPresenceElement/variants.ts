@@ -36,6 +36,16 @@ export const variants = {
     transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] as const },
   },
   expand,
+  dismiss: {
+    ...expand,
+    exit: {
+      ...expand.exit,
+      transition: {
+        height: expand.transition.height,
+        opacity: { duration: expand.transition.height.duration, ease: [0, 0, 0.58, 1] as const },
+      },
+    },
+  },
   collapse: {
     ...expand,
     animate: {

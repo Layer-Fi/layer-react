@@ -79,7 +79,7 @@ export const CampaignBanners = ({ placement }: CampaignBannersProps) => {
       {banners && (
         <AnimatedPresenceList>
           {banners.map((banner, index) => (
-            <AnimatedElement key={banner.id} variant='expand' className='Layer__CampaignBanners__Item'>
+            <AnimatedElement key={banner.id} variant='dismiss' className='Layer__CampaignBanners__Item'>
               <VStack pbs={index === 0 ? 'lg' : 'sm'} className='Layer__CampaignBanners__ItemSpacing'>
                 <Banner
                   variant={BANNER_VARIANTS[banner.variant]}
