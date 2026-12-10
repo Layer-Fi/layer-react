@@ -10,6 +10,7 @@ import { get as getAccountingConfiguration } from '@msw/api/businesses/[business
 import { get as getTaxBanner } from '@msw/api/businesses/[business-id]/tax-estimates/banner/get'
 import { get as getTaxProfile } from '@msw/api/businesses/[business-id]/tax-estimates/profile/get'
 import { handlers } from '@msw/handlers'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
 
 const enableTaxEstimates = getAccountingConfiguration.mock(
   makeAccountingConfiguration({ enableTaxEstimates: true }),
@@ -66,5 +67,12 @@ export const Onboarding: Story = {
         ...handlers,
       ],
     },
+  },
+}
+
+export const AnnouncementBanner: Story = {
+  name: 'Announcement banner',
+  parameters: {
+    msw: { handlers: [announcementBannerHandler, enableTaxEstimates, ...handlers] },
   },
 }

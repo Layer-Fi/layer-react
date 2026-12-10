@@ -12,6 +12,7 @@ import {
   type SummariesStoryArgs,
   summariesStoryDefaultArgs,
 } from '@testUtils/storybook/controls/summaries'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
 import { profitAndLossStoryHandlers, withOverviewStoryContext } from '@testUtils/storybook/decorators/profitAndLoss'
 
 type AccountingOverviewStoryArgs = SummariesStoryArgs
@@ -74,4 +75,11 @@ export const Default: Story = {
 
 export const CustomChartConfig: Story = {
   args: { chartConfig: CUSTOM_CHART_CONFIG },
+}
+
+export const AnnouncementBanner: Story = {
+  name: 'Announcement banner',
+  parameters: {
+    msw: { handlers: [announcementBannerHandler, ...profitAndLossStoryHandlers] },
+  },
 }

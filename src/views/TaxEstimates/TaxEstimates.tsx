@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { TaxEstimatesContextProvider, type TaxEstimatesContextProviderProps } from '@providers/features/taxEstimates/TaxEstimatesContext/TaxEstimatesContextProvider'
 import { TaxEstimatesRouteStoreProvider } from '@providers/features/taxEstimates/TaxEstimatesRouteStore/TaxEstimatesRouteStoreProvider'
 import { OnboardingStatus, useTaxEstimatesOnboardingStatus } from '@hooks/features/taxEstimates/useTaxEstimatesOnboardingStatus'
 import { View } from '@blocks/Layout/View/View'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { TaxEstimatesViewContent } from '@views/TaxEstimates/TaxEstimatesViewContent'
 import { TaxEstimatesViewHeader } from '@views/TaxEstimates/TaxEstimatesViewHeader'
 
@@ -30,7 +32,11 @@ const TaxEstimatesView = () => {
   )
 
   return (
-    <View title={t('common:label.tax_estimates', 'Tax estimates')} header={header}>
+    <View
+      notification={<CampaignBanners placement={BannerPlacement.TAX_ESTIMATES} />}
+      title={t('common:label.tax_estimates', 'Tax estimates')}
+      header={header}
+    >
       <TaxEstimatesViewContent />
     </View>
   )

@@ -15,6 +15,7 @@ import {
   type SummariesStoryArgs,
   summariesStoryDefaultArgs,
 } from '@testUtils/storybook/controls/summaries'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
 import { profitAndLossStoryHandlers, withOverviewStoryContext } from '@testUtils/storybook/decorators/profitAndLoss'
 
 const ONBOARDING_CALL_URL = 'https://calendly.com/layerfi/bookkeeping-onboarding'
@@ -104,6 +105,20 @@ export const ScheduledOnboardingCallCard: Story = {
   parameters: {
     msw: {
       handlers: onboardingCallCardHandlers([scheduledOnboardingCall]),
+    },
+  },
+}
+
+export const AnnouncementBanner: Story = {
+  tags: ['public-api'],
+  name: 'Announcement banner',
+  parameters: {
+    msw: {
+      handlers: [
+        announcementBannerHandler,
+        getBookkeepingStatus.mock(makeBookkeepingStatus({ status: BookkeepingStatus.ACTIVE })),
+        ...profitAndLossStoryHandlers,
+      ],
     },
   },
 }

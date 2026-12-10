@@ -10,6 +10,7 @@ import { makeTimeEntry } from '@fixtures/timeEntries/mocks'
 import { toTimeEntryService } from '@fixtures/timeEntries/toTimeEntryService'
 import { get as getActiveTimeTracker } from '@msw/api/businesses/[business-id]/time-tracking/tracker/active/get'
 import { handlers } from '@msw/handlers'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
 import { PinnedGlobalDateRange } from '@testUtils/storybook/decorators/PinnedGlobalDateRange'
 import { firstMatch } from '@testUtils/storybook/interactions/firstMatch'
 
@@ -135,5 +136,12 @@ export const ServicesDrawer: Story = {
     )
     await userEvent.click(await overlay.findByRole('menuitem', { name: /Services/ }))
     await overlay.findByRole('heading', { name: /Services/ }, { timeout: 10_000 })
+  },
+}
+
+export const AnnouncementBanner: Story = {
+  name: 'Announcement banner',
+  parameters: {
+    msw: { handlers: [announcementBannerHandler, ...handlers] },
   },
 }

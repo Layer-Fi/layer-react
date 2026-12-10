@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type ProfitAndLossChartConfig } from '@internal-types/features/profitAndLoss/profitAndLossChartConfig'
 import { type TagOption } from '@internal-types/features/tags/tag'
 import { type OnboardingStep } from '@internal-types/shared/layerContext'
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { getBankAccountNeedingReconnection } from '@utils/features/bankAccounts/refresh'
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
 import { useBankAccountsContext } from '@providers/features/bankAccounts/BankAccountsContext/BankAccountsContext'
@@ -16,6 +17,7 @@ import { Header } from '@blocks/Layout/Header/Header'
 import { HeaderCol } from '@blocks/Layout/Header/HeaderCol'
 import { HeaderRow } from '@blocks/Layout/Header/HeaderRow'
 import { View } from '@blocks/Layout/View/View'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { ProfitAndLoss } from '@features/profitAndLoss/ProfitAndLoss/ProfitAndLoss'
 import { type ProfitAndLossDetailedChartsStringOverrides } from '@features/profitAndLoss/ProfitAndLossDetailedCharts/ProfitAndLossDetailedCharts'
 import { ProfitAndLossHeader } from '@features/profitAndLoss/ProfitAndLossHeader/ProfitAndLossHeader'
@@ -121,6 +123,7 @@ const AccountingOverviewContent = ({
       tagFilter={profitAndLossTagFilter}
     >
       <View
+        notification={<CampaignBanners placement={BannerPlacement.ACCOUNTING_OVERVIEW} />}
         title={stringOverrides?.title || title || t('views:AccountingOverview.label.accounting_overview', 'Accounting overview')}
         viewClassName='Layer__AccountingOverview'
         showHeader={showTitle}

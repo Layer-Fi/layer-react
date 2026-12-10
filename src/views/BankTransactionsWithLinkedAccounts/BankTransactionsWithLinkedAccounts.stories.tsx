@@ -18,6 +18,7 @@ import {
   makeLinkedAccountsStoryControls,
 } from '@testUtils/storybook/controls/linkedAccounts'
 import { disconnectedBankAccounts } from '@testUtils/storybook/data/bankAccounts'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
 
 type BankTransactionsWithLinkedAccountsStoryArgs =
   SharedBankTransactionsArgs & SharedLinkedAccountsArgs & {
@@ -110,5 +111,12 @@ export const DisconnectedAccount: Story = {
   args: { showConnectionAlert: true },
   parameters: {
     msw: { handlers: [getBankAccounts.mock(disconnectedBankAccounts), ...handlers] },
+  },
+}
+
+export const AnnouncementBanner: Story = {
+  name: 'Announcement banner',
+  parameters: {
+    msw: { handlers: [announcementBannerHandler, ...handlers] },
   },
 }

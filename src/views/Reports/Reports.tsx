@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { TimeRangePickerConfig } from '@internal-types/features/reports/timeRangePickerConfig'
 import { type View as ViewType } from '@internal-types/shared/view'
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { translationKey } from '@utils/shared/i18n/translationKey'
 import { type LinkingMetadata } from '@providers/common/InAppLink/InAppLinkContext'
 import { useElementViewSize } from '@hooks/utils/size/useElementViewSize'
@@ -11,6 +12,7 @@ import { Container } from '@blocks/Layout/Container/Container'
 import { View } from '@blocks/Layout/View/View'
 import { BalanceSheet } from '@features/balanceSheet/BalanceSheet/BalanceSheet'
 import { type BalanceSheetStringOverrides } from '@features/balanceSheet/BalanceSheet/BalanceSheet'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { StatementOfCashFlow } from '@features/cashflowStatement/StatementOfCashFlow/StatementOfCashFlow'
 import { type StatementOfCashFlowStringOverrides } from '@features/cashflowStatement/StatementOfCashFlow/StatementOfCashFlow'
 import { ProfitAndLoss } from '@features/profitAndLoss/ProfitAndLoss/ProfitAndLoss'
@@ -110,7 +112,11 @@ export const Reports = ({
 
   return (
     <ReportsHeaderContextProvider value={reportsHeaderContextValue}>
-      <View title={resolvedTitle} showHeader={showTitle}>
+      <View
+        notification={<CampaignBanners placement={BannerPlacement.REPORTS} />}
+        title={resolvedTitle}
+        showHeader={showTitle}
+      >
         {!isMobileView && <ReportsToggle />}
         <Container name='reports' ref={containerRef}>
           <ProfitAndLoss asContainer={false}>

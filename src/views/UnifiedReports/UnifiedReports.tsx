@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { UnifiedReportsInitialState } from '@internal-types/features/unifiedReports/initialState'
 import type { UnifiedReportNavigationVariant } from '@internal-types/features/unifiedReports/navigationVariant'
+import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { createLegacyClassNames } from '@utils/shared/styles/legacyClassNames'
 import type { DateSelectionMode } from '@providers/global/GlobalDateStore/GlobalDateStoreProvider'
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
@@ -9,6 +10,7 @@ import { UnifiedReportStoreProvider } from '@providers/features/unifiedReports/U
 import { HStack, VStack } from '@ui/Stack/Stack'
 import { View } from '@blocks/Layout/View/View'
 import { ExpandableDataTableProvider } from '@blocks/Table/ExpandableDataTable/ExpandableDataTableProvider'
+import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
 import { UnifiedReportsNavigationSidebar } from '@features/unifiedReports/UnifiedReportsNavigationSidebar/UnifiedReportsNavigationSidebar'
 import { UnifiedReportTable } from '@features/unifiedReports/UnifiedReportTable/UnifiedReportTable'
 import { UnifiedReportTableHeader } from '@features/unifiedReports/UnifiedReportTableHeader/UnifiedReportTableHeader'
@@ -38,7 +40,12 @@ const UnifiedReportContent = ({
   const { isDesktop } = useSizeClass()
 
   return (
-    <View title={t('views:UnifiedReports.label.reports', 'Reports')} showHeader={showTitle} viewClassName={legacyClassNames('Layer__UnifiedReports')}>
+    <View
+      notification={<CampaignBanners placement={BannerPlacement.REPORTS} />}
+      title={t('views:UnifiedReports.label.reports', 'Reports')}
+      showHeader={showTitle}
+      viewClassName={legacyClassNames('Layer__UnifiedReports')}
+    >
       <HStack className={legacyClassNames('Layer__UnifiedReports__Body')}>
         {isDesktop && navigationVariant === 'sidebar' && (
           <VStack className={legacyClassNames('Layer__UnifiedReports__Sidebar')}>

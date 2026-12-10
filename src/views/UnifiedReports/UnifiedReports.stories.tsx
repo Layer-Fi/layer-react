@@ -6,6 +6,9 @@ import { type UnifiedReportNavigationVariant } from '@internal-types/features/un
 import { type DateSelectionMode } from '@utils/shared/date/dateRange'
 import { UnifiedReports } from '@views/UnifiedReports/UnifiedReports'
 
+import { handlers } from '@msw/handlers'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
+
 type UnifiedReportsStoryArgs = {
   navigationVariant: UnifiedReportNavigationVariant
   showTitle: boolean
@@ -79,5 +82,12 @@ export const MegaMenuOpen: Story = {
 
     await userEvent.click(await canvas.findByRole('button', { name: /Switch report/ }))
     await overlay.findByText('Cash Flow Statement', undefined, { timeout: 10_000 })
+  },
+}
+
+export const AnnouncementBanner: Story = {
+  name: 'Announcement banner',
+  parameters: {
+    msw: { handlers: [announcementBannerHandler, ...handlers] },
   },
 }

@@ -12,6 +12,7 @@ describe('public API', () => {
         "BalanceSheet",
         "BankTransactions",
         "BankTransactionsWithLinkedAccounts",
+        "BookkeepingAnnouncementBanner",
         "BookkeepingOverview",
         "ChartOfAccounts",
         "Direction",

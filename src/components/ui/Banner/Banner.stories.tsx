@@ -1,4 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
 
 import { Banner, BannerButton, type BannerVariant } from '@ui/Banner/Banner'
 
@@ -37,6 +38,13 @@ export const AllVariants: Story = {
       <Banner
         variant='info'
         title='Title only'
+      />
+      <Banner
+        variant='info'
+        title='Dismissible'
+        description='Shows a close button when onDismiss is set.'
+        slots={{ Button: <BannerButton>Action</BannerButton> }}
+        onDismiss={fn()}
       />
       <Banner
         variant='success'

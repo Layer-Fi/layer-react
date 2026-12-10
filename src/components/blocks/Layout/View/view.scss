@@ -18,8 +18,11 @@
 }
 
 .Layer__view-notifications {
-  :first-child {
-    border-top-left-radius: var(--border-radius-2xs);
-    border-top-right-radius: var(--border-radius-2xs);
+  box-sizing: border-box;
+  padding: var(--spacing-lg) var(--spacing-lg) 0;
+  container-type: inline-size;
+
+  &:empty {
+    display: none;
   }
 }

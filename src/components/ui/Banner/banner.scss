@@ -1,5 +1,33 @@
+/* Phones and narrow containers stack the banner; the close button pins to the top corner so it is not read as an action. */
+@mixin stacked {
+  flex-direction: column;
+  align-items: stretch;
+
+  .Layer__UI__Banner__Actions {
+    width: 100%;
+
+    .Layer__UI__Button:not(.Layer__UI__Banner__Dismiss) {
+      inline-size: 100%;
+    }
+  }
+
+  .Layer__UI__Banner__Dismiss {
+    position: absolute;
+    inset-block-start: var(--spacing-sm);
+    inset-inline-end: var(--spacing-md);
+  }
+
+  &:has(.Layer__UI__Banner__Dismiss) {
+    .Layer__UI__Banner__IconContainer,
+    .Layer__UI__Banner__Content {
+      margin-inline-end: calc(2.25rem + var(--spacing-xs));
+    }
+  }
+}
+
 .Layer__UI__Banner {
   box-sizing: border-box;
+  position: relative;
   min-height: 56px;
   width: 100%;
   padding: var(--spacing-sm) var(--spacing-md);
@@ -48,24 +76,16 @@
 
   @media (width <= 500px) {
     &.Layer__Stack {
-      flex-direction: column;
-      align-items: stretch;
-
-      .Layer__UI__Banner__Actions {
-        width: 100%;
-
-        .Layer__UI__Button {
-          inline-size: 100%;
-        }
-      }
+      @include stacked;
     }
   }
 }
 
 .Layer__UI__Banner__IconContainer {
+  box-sizing: border-box;
   flex-shrink: 0;
-  min-block-size: 2rem;
-  min-inline-size: 2rem;
+  block-size: 2.25rem;
+  min-inline-size: 2.25rem;
   border-radius: var(--border-radius-2xs);
   border: 1px solid var(--banner-icon-border);
   background-color: var(--banner-icon-bg);
@@ -91,8 +111,7 @@
 }
 
 @container (max-width: 560px) {
-  .Layer__UI__Banner {
-    flex-direction: column;
-    align-items: flex-start;
+  .Layer__UI__Banner.Layer__Stack {
+    @include stacked;
   }
 }
