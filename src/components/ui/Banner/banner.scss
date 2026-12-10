@@ -1,5 +1,16 @@
-/* On narrow layouts the banner stacks; pin the close button to the top corner so it is not read as an action. */
-@mixin dismiss-in-corner {
+/* Phones and narrow containers stack the banner; the close button pins to the top corner so it is not read as an action. */
+@mixin stacked {
+  flex-direction: column;
+  align-items: stretch;
+
+  .Layer__UI__Banner__Actions {
+    width: 100%;
+
+    .Layer__UI__Button:not(.Layer__UI__Banner__Dismiss) {
+      inline-size: 100%;
+    }
+  }
+
   .Layer__UI__Banner__Dismiss {
     position: absolute;
     inset-block-start: var(--spacing-sm);
@@ -65,18 +76,7 @@
 
   @media (width <= 500px) {
     &.Layer__Stack {
-      flex-direction: column;
-      align-items: stretch;
-
-      .Layer__UI__Banner__Actions {
-        width: 100%;
-
-        .Layer__UI__Button:not(.Layer__UI__Banner__Dismiss) {
-          inline-size: 100%;
-        }
-      }
-
-      @include dismiss-in-corner;
+      @include stacked;
     }
   }
 }
@@ -111,10 +111,7 @@
 }
 
 @container (max-width: 560px) {
-  .Layer__UI__Banner {
-    flex-direction: column;
-    align-items: flex-start;
-
-    @include dismiss-in-corner;
+  .Layer__UI__Banner.Layer__Stack {
+    @include stacked;
   }
 }
