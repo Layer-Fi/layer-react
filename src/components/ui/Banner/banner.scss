@@ -83,7 +83,7 @@
 
 .Layer__UI__Banner__IconContainer {
   flex-shrink: 0;
-  min-block-size: 2rem;
+  block-size: 2rem;
   min-inline-size: 2rem;
   border-radius: var(--border-radius-2xs);
   border: 1px solid var(--banner-icon-border);
