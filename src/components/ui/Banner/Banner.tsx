@@ -146,22 +146,21 @@ const Banner = forwardRef<HTMLDivElement, BannerProps>((
       <BannerContent title={title} description={description}>
         {children}
       </BannerContent>
-      {slots?.Button && (
-        <HStack gap='sm' align='center' className={BANNER_CLASS_NAMES.ACTIONS}>
-          {slots.Button}
+      {(slots?.Button || onDismiss) && (
+        <HStack gap='xs' align='center' className={BANNER_CLASS_NAMES.ACTIONS}>
+          {slots?.Button}
+          {onDismiss && (
+            <Button
+              variant='outlined'
+              icon
+              className={BANNER_CLASS_NAMES.DISMISS}
+              aria-label={t('ui:Banner.action.dismiss', 'Dismiss')}
+              onPress={onDismiss}
+            >
+              <X size={16} />
+            </Button>
+          )}
         </HStack>
-      )}
-      {onDismiss && (
-        <Button
-          variant='outlined'
-          icon
-          inset
-          className={BANNER_CLASS_NAMES.DISMISS}
-          aria-label={t('ui:Banner.action.dismiss', 'Dismiss')}
-          onPress={onDismiss}
-        >
-          <X size={16} />
-        </Button>
       )}
     </HStack>
   )
