@@ -110,6 +110,7 @@ const createStepSchema = <Option extends Schema.Schema.Any, Identity extends Sch
       prompt,
       accept: Schema.optionalWith(Schema.Array(Schema.String), { default: () => [], nullable: true }),
       multiple: optionalBoolean,
+      maxFiles: pipe(Schema.optional(Schema.NullishOr(Schema.Number)), Schema.fromKey('max_files')),
       documents: Schema.optionalWith(Schema.Array(AskFormDocumentSchema), { default: () => [], nullable: true }),
     }),
     Schema.Struct({
