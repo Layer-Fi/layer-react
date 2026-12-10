@@ -2,6 +2,9 @@ import { type Meta, type StoryObj } from '@storybook/react-vite'
 
 import { type GeneralLedgerProps, GeneralLedgerView } from '@views/GeneralLedger/GeneralLedger'
 
+import { handlers } from '@msw/handlers'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
+
 type GeneralLedgerStoryArgs = {
   showTitle: boolean
   showTags: boolean
@@ -91,4 +94,11 @@ type Story = StoryObj<GeneralLedgerStoryArgs>
 
 export const Default: Story = {
   tags: ['public-api', 'docs-screenshot'],
+}
+
+export const AnnouncementBanner: Story = {
+  name: 'Announcement banner',
+  parameters: {
+    msw: { handlers: [announcementBannerHandler, ...handlers] },
+  },
 }

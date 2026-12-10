@@ -8,6 +8,7 @@ import { makeAccountingConfiguration } from '@fixtures/accountingConfiguration/m
 import { invoices } from '@fixtures/generated/invoices.gen'
 import { get as getAccountingConfiguration } from '@msw/api/businesses/[business-id]/accounting-config/get'
 import { handlers } from '@msw/handlers'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
 import { findEntryRows } from '@testUtils/storybook/interactions/findEntryRows'
 
 const invoicesStoryHandlers = [
@@ -62,5 +63,12 @@ export const Detail: Story = {
 
     await userEvent.click(row)
     await canvas.findByText(`Invoice #${number}`, undefined, { timeout: 10_000 })
+  },
+}
+
+export const AnnouncementBanner: Story = {
+  name: 'Announcement banner',
+  parameters: {
+    msw: { handlers: [announcementBannerHandler, ...invoicesStoryHandlers] },
   },
 }

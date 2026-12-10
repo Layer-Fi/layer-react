@@ -5,8 +5,6 @@ import { type CallBooking, CallBookingType } from '@schemas/features/bookkeeping
 import { BookkeepingOverview } from '@views/BookkeepingOverview/BookkeepingOverview'
 
 import { makeBookkeepingConfiguration, makeBookkeepingStatus, makeCallBooking } from '@fixtures/bookkeeping/mocks'
-import { makeBanner } from '@fixtures/campaignBanners/mocks'
-import { get as getBanners } from '@msw/api/businesses/[business-id]/banners/get'
 import { get as getBookkeepingConfiguration } from '@msw/api/businesses/[business-id]/bookkeeping/config/get'
 import { get as getBookkeepingStatus } from '@msw/api/businesses/[business-id]/bookkeeping/status/get'
 import { get as getCallBookings } from '@msw/api/businesses/[business-id]/call-bookings/get'
@@ -17,6 +15,7 @@ import {
   type SummariesStoryArgs,
   summariesStoryDefaultArgs,
 } from '@testUtils/storybook/controls/summaries'
+import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
 import { profitAndLossStoryHandlers, withOverviewStoryContext } from '@testUtils/storybook/decorators/profitAndLoss'
 
 const ONBOARDING_CALL_URL = 'https://calendly.com/layerfi/bookkeeping-onboarding'
@@ -116,7 +115,7 @@ export const AnnouncementBanner: Story = {
   parameters: {
     msw: {
       handlers: [
-        getBanners.mock([makeBanner()]),
+        announcementBannerHandler,
         getBookkeepingStatus.mock(makeBookkeepingStatus({ status: BookkeepingStatus.ACTIVE })),
         ...profitAndLossStoryHandlers,
       ],
