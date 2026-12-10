@@ -2,14 +2,14 @@
 @mixin dismiss-in-corner {
   .Layer__UI__Banner__Dismiss {
     position: absolute;
-    inset-block-start: var(--spacing-xs);
-    inset-inline-end: var(--spacing-xs);
+    inset-block-start: var(--spacing-sm);
+    inset-inline-end: var(--spacing-md);
   }
 
   &:has(.Layer__UI__Banner__Dismiss) {
     .Layer__UI__Banner__IconContainer,
     .Layer__UI__Banner__Content {
-      margin-inline-end: var(--spacing-xl);
+      margin-inline-end: calc(2rem + var(--spacing-md));
     }
   }
 }

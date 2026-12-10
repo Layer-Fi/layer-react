@@ -155,6 +155,7 @@ const Banner = forwardRef<HTMLDivElement, BannerProps>((
         <Button
           variant='outlined'
           icon
+          inset
           className={BANNER_CLASS_NAMES.DISMISS}
           aria-label={t('ui:Banner.action.dismiss', 'Dismiss')}
           onPress={onDismiss}
