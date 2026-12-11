@@ -216,26 +216,28 @@ describe('UnifiedAskForm', () => {
   it('saves per-transaction answers as a draft and reopens on them', async () => {
     const task = counterpartyTask()
     const [period] = bookkeepingPeriodStore.all()
-    bookkeepingPeriodStore.save({ ...period!, tasks: [...period!.tasks, task] })
+    if (!period) throw new Error('Expected a bookkeeping period fixture')
+    bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
     const onSubmit = spyOnSubmit(task)
-    const { user, unmount } = renderItem(task)
+    const onTaskChange = vi.fn()
+    const user = userEvent.setup()
+    const { unmount } = render(<TasksTakeover tasks={[task]} taskId={task.id} onTaskChange={onTaskChange} />, { wrapper: LayerTestProvider })
 
     await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
-    await user.click(screen.getByRole('radio', { name: 'Office Expenses' }))
-
-    await waitFor(() => expect(findUnifiedAskFormTaskInStore(task.id)?.answers).toEqual({
-      category: { choice: 'mix' },
-      rows: { transactionAnswers: [{ transactionId: 'txn-1', answer: { choice: OFFICE } }] },
-    }))
-    expect(onSubmit).not.toHaveBeenCalled()
+    await user.click(within(await screen.findByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Something else' }))
+    await user.click(screen.getByRole('button', { name: /COSTCO GAS/ }))
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Office Expenses' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(onTaskChange).toHaveBeenCalledWith(null))
     unmount()
 
-    renderItem(findUnifiedAskFormTaskInStore(task.id)!)
+    expect(onSubmit).not.toHaveBeenCalled()
+    const draft = findUnifiedAskFormTaskInStore(task.id)
+    if (!draft) throw new Error('Expected the saved task fixture')
+    renderItem(draft)
 
     expect(screen.getByText('Can you share more about what each transaction was for below?')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /COSTCO WHSE.*Office Expenses/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /COSTCO GAS.*Office Expenses/ })).toBeInTheDocument()
     expect(screen.getByText('1 of 2 categorized')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
   })

@@ -1,6 +1,8 @@
 import { Schema } from 'effect'
 import { HttpResponse } from 'msw'
 
+import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
+import { isChoiceAnswer, isTextAnswer, isTransactionAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
 import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { UnifiedAskFormSubmissionSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
 import {
@@ -34,6 +36,19 @@ export const put = createMockEndpoint<UnifiedAskFormSubmissionResult, ReturnType
       // MSW sends a thrown Response as the mocked response.
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw HttpResponse.json(apiError(`No task found with ID ${taskId}`, { type: 'ResourceNotFound', errorEnum: 'SpecifiedIdNotFound' }), { status: 404 })
+    }
+
+    if (existing.status !== BusinessTaskStatus.Todo) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw HttpResponse.json(apiError('Task has already been answered', { type: 'Forbidden', errorEnum: 'BusinessTaskAlreadyCompleted' }), { status: 403 })
+    }
+
+    const { rows } = answers
+    if (!isTransactionAnswers(rows) || !rows.transactionAnswers.length || rows.transactionAnswers.some(({ answer }) => (
+      !isChoiceAnswer(answer) || (answer.choice === 'not_sure' ? !isTextAnswer(answer.followUp) || !answer.followUp.text.trim() : !!answer.followUp)
+    ))) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw HttpResponse.json(apiError('Per-transaction answers are required', { type: 'BadRequest' }), { status: 400 })
     }
 
     // Like the API, answer the choice that leads to the drafted page, so the task reopens on it.
