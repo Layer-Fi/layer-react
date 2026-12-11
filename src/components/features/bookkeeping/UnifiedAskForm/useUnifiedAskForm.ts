@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { revalidateLogic, useStore } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
@@ -13,6 +13,7 @@ import { usePostUnifiedAskFormResponse } from '@api/businesses/[business-id]/uni
 import { useAppForm } from '@blocks/Form/useForm'
 import { useTaskAlreadyAnsweredError } from '@features/bookkeeping/UnifiedAskForm/useTaskAlreadyAnsweredError'
 import { toAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
+import { isRowComplete } from '@features/bookkeeping/UnifiedAskForm/utils/completion'
 import { syncSheetRows, toFormValues, type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 import { isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
@@ -42,16 +43,24 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
     [pages, task.status],
   )
 
+  const draftWrite = useRef(Promise.resolve())
   const saveDraftAnswers = useDebounce((values: UnifiedAskFormValues) => {
-    const answers = toAnswers(draftPages, values, transactionIds)
+    const answers = toAnswers(draftPages, values, transactionIds, isRowComplete)
     if (form.state.isSubmitting || Object.keys(answers).length === 0) return
 
-    // A failed draft needs no retry: the next change saves the same rows again, and Submit posts every answer.
-    saveDraft({ taskId: task.id, answers }).catch(() => undefined)
+    // Each PUT replaces the whole draft. Wait for the previous write and skip superseded snapshots.
+    const write = draftWrite.current.then(async () => {
+      if (draftWrite.current === write) await saveDraft({ taskId: task.id, answers })
+    }).catch(() => undefined)
+    draftWrite.current = write
   })
 
   // A save that starts after unmount can outlive the SWR cache it writes to.
   useEffect(() => () => saveDraftAnswers.cancel(), [saveDraftAnswers])
+  const flushDraft = useCallback(() => {
+    saveDraftAnswers.flush()
+    return draftWrite.current
+  }, [saveDraftAnswers])
 
   const defaultValues = useMemo<UnifiedAskFormValues>(
     () => toFormValues(pages, task.answers ?? {}, transactionIds),
@@ -94,7 +103,7 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
     if (synced) form.setFieldValue('pages', synced.pages, { dontUpdateMeta: true })
   }, [form, pages, task.answers, transactionIds])
 
-  return useMemo(() => ({ form, isSubmitting }), [form, isSubmitting])
+  return useMemo(() => ({ form, isSubmitting, flushDraft }), [form, isSubmitting, flushDraft])
 }
 
 export type UnifiedAskFormApi = ReturnType<typeof useUnifiedAskForm>['form']
