@@ -26,6 +26,7 @@ import {
   textFollowUp,
   textStep,
 } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { bookkeepingPeriodStore, findUnifiedAskFormTaskInStore } from '@msw/api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/store'
 import { post as postAskFormNextPage } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/next-page/post'
 import { post as postUnifiedAskFormResponse } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/response/post'
 import { del as deleteUnifiedAskFormDocument } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/upload/[document-id]/delete'
@@ -210,6 +211,35 @@ describe('UnifiedAskForm', () => {
         },
       },
     })
+  })
+
+  it('saves per-transaction answers as a draft and reopens on them', async () => {
+    const task = counterpartyTask()
+    const [period] = bookkeepingPeriodStore.all()
+    if (!period) throw new Error('Expected a bookkeeping period fixture')
+    bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
+    const onSubmit = spyOnSubmit(task)
+    const onTaskChange = vi.fn()
+    const user = userEvent.setup()
+    const { unmount } = render(<TasksTakeover tasks={[task]} taskId={task.id} onTaskChange={onTaskChange} />, { wrapper: LayerTestProvider })
+
+    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
+    await user.click(within(await screen.findByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Something else' }))
+    await user.click(screen.getByRole('button', { name: /COSTCO GAS/ }))
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Office Expenses' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await waitFor(() => expect(onTaskChange).toHaveBeenCalledWith(null))
+    unmount()
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    const draft = findUnifiedAskFormTaskInStore(task.id)
+    if (!draft) throw new Error('Expected the saved task fixture')
+    renderItem(draft)
+
+    expect(screen.getByText('Can you share more about what each transaction was for below?')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /COSTCO GAS.*Office Expenses/ })).toBeInTheDocument()
+    expect(screen.getByText('1 of 2 categorized')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
   })
 
   it('goes back to the first page after a double press on Next', async () => {

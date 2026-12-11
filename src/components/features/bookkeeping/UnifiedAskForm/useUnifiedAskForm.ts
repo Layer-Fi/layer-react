@@ -1,16 +1,21 @@
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { revalidateLogic, useStore } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
+import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
 import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
 import { type UnifiedAskFormSubmissionResult } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmissionResult'
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { useLayerContext } from '@providers/global/LayerContext/LayerContext'
+import { useDebounce } from '@hooks/utils/debouncing/useDebounce'
+import { usePutUnifiedAskFormDraft } from '@api/businesses/[business-id]/unified-tasks/[task-id]/draft/put'
 import { usePostUnifiedAskFormResponse } from '@api/businesses/[business-id]/unified-tasks/[task-id]/response/post'
 import { useAppForm } from '@blocks/Form/useForm'
 import { useTaskAlreadyAnsweredError } from '@features/bookkeeping/UnifiedAskForm/useTaskAlreadyAnsweredError'
 import { toAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
+import { isRowComplete } from '@features/bookkeeping/UnifiedAskForm/utils/completion'
 import { syncSheetRows, toFormValues, type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
+import { isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
 export type UnifiedAskFormSubmitMeta = {
   pagesOnPath: ReadonlyArray<AskFormPage>
@@ -28,10 +33,34 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
   const { t } = useTranslation()
   const { addToast } = useLayerContext()
   const { trigger: submitResponse } = usePostUnifiedAskFormResponse()
+  const { trigger: saveDraft } = usePutUnifiedAskFormDraft()
   const { handleTaskAlreadyAnsweredError } = useTaskAlreadyAnsweredError()
 
   const { pages } = task.form
   const transactionIds = useMemo(() => task.transactions.map(({ id }) => id), [task.transactions])
+  const draftPages = useMemo(
+    () => (task.status === BusinessTaskStatus.Todo ? pages.filter(page => page.steps.some(isSheetStep)) : []),
+    [pages, task.status],
+  )
+
+  const draftWrite = useRef(Promise.resolve())
+  const saveDraftAnswers = useDebounce((values: UnifiedAskFormValues) => {
+    const answers = toAnswers(draftPages, values, transactionIds, isRowComplete)
+    if (form.state.isSubmitting || Object.keys(answers).length === 0) return
+
+    // Each PUT replaces the whole draft. Wait for the previous write and skip superseded snapshots.
+    const write = draftWrite.current.then(async () => {
+      if (draftWrite.current === write) await saveDraft({ taskId: task.id, answers })
+    }).catch(() => undefined)
+    draftWrite.current = write
+  })
+
+  // A save that starts after unmount can outlive the SWR cache it writes to.
+  useEffect(() => () => saveDraftAnswers.cancel(), [saveDraftAnswers])
+  const flushDraft = useCallback(() => {
+    saveDraftAnswers.flush()
+    return draftWrite.current
+  }, [saveDraftAnswers])
 
   const defaultValues = useMemo<UnifiedAskFormValues>(
     () => toFormValues(pages, task.answers ?? {}, transactionIds),
@@ -42,6 +71,8 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
     defaultValues,
     onSubmitMeta: NO_SUBMIT_PATH,
     validationLogic: revalidateLogic(),
+    // A field's own debounced listener is dropped when it unmounts, as a row editor does right after a pick.
+    listeners: { onChange: ({ formApi }) => saveDraftAnswers(formApi.state.values) },
     onSubmit: async ({ value, meta: { pagesOnPath, onSubmitted } }) => {
       try {
         const saved = await submitResponse({
@@ -72,7 +103,7 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
     if (synced) form.setFieldValue('pages', synced.pages, { dontUpdateMeta: true })
   }, [form, pages, task.answers, transactionIds])
 
-  return useMemo(() => ({ form, isSubmitting }), [form, isSubmitting])
+  return useMemo(() => ({ form, isSubmitting, flushDraft }), [form, isSubmitting, flushDraft])
 }
 
 export type UnifiedAskFormApi = ReturnType<typeof useUnifiedAskForm>['form']
