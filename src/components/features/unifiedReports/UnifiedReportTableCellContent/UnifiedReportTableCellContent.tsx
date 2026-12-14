@@ -1,19 +1,38 @@
+import { type ReactNode } from 'react'
+import { CircleAlert, CircleCheckBig, CloudDownload, RefreshCcw, TriangleAlert } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
 import type { ReportConfig } from '@schemas/features/unifiedReports/reportConfig'
 import {
+  isBadgeCellValue,
   isCurrencyCellValue,
   isDateCellValue,
   isDecimalCellValue,
+  isDownloadCellValue,
   isDurationCellValue,
   isEmptyCellValue,
+  UnifiedBadgeVariant,
   type UnifiedReportCell,
   type UnifiedReportColumn,
 } from '@schemas/features/unifiedReports/unifiedReport'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
+import { useSizeClass } from '@hooks/utils/size/useWindowSize'
 import { useOpenDetailReport } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
+import { Badge, BadgeSize, BadgeVariant } from '@ui/Badge/Badge'
 import { Button } from '@ui/Button/Button'
+import { LinkButton } from '@ui/Button/LinkButton'
 import { DurationSpan } from '@ui/Typography/DurationSpan'
 import { MoneySpan } from '@ui/Typography/MoneySpan'
 import { Span } from '@ui/Typography/Text'
+
+const BADGE_APPEARANCE: Record<UnifiedBadgeVariant, { variant: BadgeVariant, icon?: ReactNode }> = {
+  [UnifiedBadgeVariant.Default]: { variant: BadgeVariant.DEFAULT },
+  [UnifiedBadgeVariant.Info]: { variant: BadgeVariant.INFO, icon: <RefreshCcw size={12} /> },
+  [UnifiedBadgeVariant.Success]: { variant: BadgeVariant.SUCCESS, icon: <CircleCheckBig size={12} /> },
+  [UnifiedBadgeVariant.Warning]: { variant: BadgeVariant.WARNING, icon: <TriangleAlert size={12} /> },
+  [UnifiedBadgeVariant.Error]: { variant: BadgeVariant.ERROR, icon: <CircleAlert size={12} /> },
+  [UnifiedBadgeVariant.Neutral]: { variant: BadgeVariant.NEUTRAL },
+}
 
 type UnifiedReportTableCellContentProps = {
   cell: UnifiedReportCell | null | undefined
@@ -22,7 +41,9 @@ type UnifiedReportTableCellContentProps = {
 }
 
 export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: UnifiedReportTableCellContentProps) => {
+  const { t } = useTranslation()
   const { formatDate, formatNumber } = useIntlFormatter()
+  const { isDesktop } = useSizeClass()
   const openDetailReport = useOpenDetailReport()
 
   if (!cell) return
@@ -51,6 +72,26 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
         durationMinutes={cellValue.value}
         showLessThanOneMinuteForZero
       />
+    )
+  }
+  else if (isBadgeCellValue(cellValue)) {
+    const { variant, icon } = BADGE_APPEARANCE[cellValue.variant]
+    return <Badge size={BadgeSize.SMALL} variant={variant} icon={icon}>{cellValue.value}</Badge>
+  }
+  else if (isDownloadCellValue(cellValue)) {
+    const downloadLabel = t('common:action.download_label', 'Download')
+    return (
+      <LinkButton
+        variant='outlined'
+        inset
+        icon={!isDesktop}
+        aria-label={isDesktop ? undefined : downloadLabel}
+        href={cellValue.url}
+        download
+      >
+        {isDesktop && downloadLabel}
+        <CloudDownload size={16} />
+      </LinkButton>
     )
   }
   else if (isEmptyCellValue(cellValue)) {

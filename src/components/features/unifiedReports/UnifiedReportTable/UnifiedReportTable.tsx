@@ -36,17 +36,18 @@ export const UnifiedReportTable = () => {
     }
   }, [mutableRows, setExpanded])
 
+  const emptyState = data?.emptyState
   const UnifiedReportEmptyState = useCallback(() => {
     return (
       <DataState
         status={DataStateStatus.neutral}
         icon={<CircleCheckBig size={12} />}
-        title={t('unifiedReports:UnifiedReportTable.empty.no_rows_found', 'No line items found')}
-        description={t('unifiedReports:UnifiedReportTable.empty.report_has_no_rows', 'This report has no line items.')}
+        title={emptyState?.title ?? t('unifiedReports:UnifiedReportTable.empty.no_rows_found', 'No line items found')}
+        description={emptyState?.description ?? t('unifiedReports:UnifiedReportTable.empty.report_has_no_rows', 'This report has no line items.')}
         spacing
       />
     )
-  }, [t])
+  }, [t, emptyState])
 
   const onRowExpandToggle = useCallback(
     ({ rowKey, expanded }: { rowKey: string, expanded: boolean }) =>

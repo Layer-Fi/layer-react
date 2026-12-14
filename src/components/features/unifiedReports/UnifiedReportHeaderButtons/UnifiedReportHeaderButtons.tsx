@@ -2,6 +2,8 @@ import classNames from 'classnames'
 
 import { createLegacyClassNames } from '@utils/shared/styles/legacyClassNames'
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
+import { useActiveUnifiedReport } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
+import { useUnifiedReport } from '@hooks/features/reports/useUnifiedReport'
 import type { DefaultVariant } from '@components/utility/ResponsiveComponent'
 import { HStack } from '@ui/Stack/Stack'
 import { ExpandableDataTableToggleButton } from '@blocks/Table/ExpandableDataTable/ExpandableDataTableToggleButton'
@@ -22,6 +24,9 @@ export const UnifiedReportHeaderButtons = ({ variant }: UnifiedReportHeaderButto
   const { isDesktop } = useSizeClass()
   const resolvedVariant = variant ?? (isDesktop ? 'Desktop' : 'Mobile')
   const isMobile = resolvedVariant === 'Mobile'
+  const { report } = useActiveUnifiedReport()
+  const { data } = useUnifiedReport()
+  const hasNestedRows = data?.rows.some(row => row.rows?.length) ?? true
 
   return (
     <HStack
@@ -33,8 +38,8 @@ export const UnifiedReportHeaderButtons = ({ variant }: UnifiedReportHeaderButto
     >
       {isMobile && <UnifiedReportsMobileSelectionDrawer />}
       <HStack gap='xs'>
-        <ExpandableDataTableToggleButton icon={isMobile} />
-        <UnifiedReportDownloadButton icon={isMobile} />
+        {hasNestedRows && <ExpandableDataTableToggleButton icon={isMobile} />}
+        {report?.supportsExcelExport !== false && <UnifiedReportDownloadButton icon={isMobile} />}
       </HStack>
     </HStack>
   )

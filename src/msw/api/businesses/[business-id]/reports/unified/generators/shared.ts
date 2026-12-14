@@ -5,7 +5,7 @@ import { type SingleChartAccountType } from '@schemas/features/generalLedger/cha
 import { LedgerAccountType } from '@schemas/features/generalLedger/ledgerAccountType'
 import { LedgerEntryDirection } from '@schemas/features/generalLedger/ledgerEntryDirection'
 import { type ReportConfig, type ReportControl } from '@schemas/features/unifiedReports/reportConfig'
-import { type UnifiedReport, type UnifiedReportCell, type UnifiedReportColumn, type UnifiedReportRow } from '@schemas/features/unifiedReports/unifiedReport'
+import { type UnifiedBadgeVariant, type UnifiedReport, type UnifiedReportCell, type UnifiedReportColumn, type UnifiedReportRow } from '@schemas/features/unifiedReports/unifiedReport'
 
 import { type EntryFlow, type EntryStreamOptions } from '@fixtures/unifiedReports/deterministicAmounts'
 import { parseDateParam } from '@msw/utils/parseDateParam'
@@ -35,6 +35,10 @@ const COLUMN_HEADERS = {
   distance: { displayName: 'Distance', alignment: Alignment.Right },
   service: { displayName: 'Service', alignment: Alignment.Left },
   duration: { displayName: 'Duration', alignment: Alignment.Right },
+  tax_year: { displayName: 'Tax Year', alignment: Alignment.Left },
+  status: { displayName: 'Status', alignment: Alignment.Left },
+  as_of: { displayName: 'As Of', alignment: Alignment.Left },
+  download: { displayName: '', alignment: Alignment.Right },
 } as const
 
 export type ColumnHeaderKey = keyof typeof COLUMN_HEADERS
@@ -93,6 +97,10 @@ export const textCell = (value: string, options?: CellOptions) =>
   withOptions({ type: 'Text', value }, options)
 
 export const emptyCell = (options?: CellOptions) => withOptions({ type: 'Empty' }, options)
+
+export const downloadCell = (url: string) => withOptions({ type: 'Download', url })
+
+export const badgeCell = (value: string, variant: UnifiedBadgeVariant) => withOptions({ type: 'Badge', value, variant })
 
 export const textCellOrEmpty = (value: string | null | undefined, options?: CellOptions) =>
   value != null ? textCell(value, options) : emptyCell()
