@@ -8,5 +8,10 @@
     display: table-cell;
     min-width: 6rem;
     max-width: 16rem;
+
+    &[data-pinned='right'] {
+      width: 1px;
+      min-width: 0;
+    }
   }
 }
