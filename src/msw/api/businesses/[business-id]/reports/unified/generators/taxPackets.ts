@@ -26,7 +26,7 @@ const upcomingRow = (year: number): UnifiedReportRow => ({
   cells: {
     tax_year: textCell(String(year), { bold: true }),
     status: badgeCell('Books in progress', UnifiedBadgeVariant.Info),
-    as_of: textCell(`Your tax packet will be available in early ${year + 1} once your ${year} books are closed.`),
+    as_of: textCell(`Available in early ${year + 1}`),
     download: emptyCell(),
   },
 })
