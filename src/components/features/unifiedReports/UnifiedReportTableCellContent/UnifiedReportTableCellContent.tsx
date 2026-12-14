@@ -16,6 +16,7 @@ import {
   type UnifiedReportColumn,
 } from '@schemas/features/unifiedReports/unifiedReport'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
+import { useSizeClass } from '@hooks/utils/size/useWindowSize'
 import { useOpenDetailReport } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
 import { Badge, BadgeSize, BadgeVariant } from '@ui/Badge/Badge'
 import { Button } from '@ui/Button/Button'
@@ -42,6 +43,7 @@ type UnifiedReportTableCellContentProps = {
 export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: UnifiedReportTableCellContentProps) => {
   const { t } = useTranslation()
   const { formatDate, formatNumber } = useIntlFormatter()
+  const { isDesktop } = useSizeClass()
   const openDetailReport = useOpenDetailReport()
 
   if (!cell) return
@@ -77,9 +79,17 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
     return <Badge size={BadgeSize.SMALL} variant={variant} icon={icon}>{cellValue.value}</Badge>
   }
   else if (isDownloadCellValue(cellValue)) {
+    const downloadLabel = t('common:action.download_label', 'Download')
     return (
-      <LinkButton variant='outlined' inset href={cellValue.url} download>
-        {t('common:action.download_label', 'Download')}
+      <LinkButton
+        variant='outlined'
+        inset
+        icon={!isDesktop}
+        aria-label={isDesktop ? undefined : downloadLabel}
+        href={cellValue.url}
+        download
+      >
+        {isDesktop && downloadLabel}
         <CloudDownload size={16} />
       </LinkButton>
     )
