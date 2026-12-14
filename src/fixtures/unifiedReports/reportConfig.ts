@@ -6,6 +6,7 @@ const makeReport = (config: {
   displayName: string
   controls: readonly ReportControl[]
   isDefaultReport?: boolean
+  supportsExcelExport?: boolean
 }): ReportConfig => ({
   baseQueryParameters: {},
   ...config,
@@ -40,6 +41,13 @@ export const defaultReportGroups: readonly ReportGroup[] = [
         reportRoute: 'trial-balance',
         displayName: 'Trial Balance',
         controls: [ReportControl.Date, ReportControl.ReportingBasis],
+      }),
+      makeReport({
+        key: 'TAX_PACKETS',
+        reportRoute: 'tax-packets',
+        displayName: 'Tax Packets',
+        controls: [],
+        supportsExcelExport: false,
       }),
     ],
   },

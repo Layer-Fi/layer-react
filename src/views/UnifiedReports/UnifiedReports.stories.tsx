@@ -8,7 +8,6 @@ import { UnifiedReports } from '@views/UnifiedReports/UnifiedReports'
 import {
   emptyTaxPacketsHandler,
   preparingTaxPacketsHandler,
-  taxPacketsConfigHandler,
 } from '@views/UnifiedReports/UnifiedReports.storyData'
 
 import { handlers } from '@msw/handlers'
@@ -100,7 +99,7 @@ export const AnnouncementBanner: Story = {
 const taxPacketsStory = (extraHandlers: typeof handlers = []): Story => ({
   args: { initialState: { reportKey: 'TAX_PACKETS' } },
   parameters: {
-    msw: { handlers: [taxPacketsConfigHandler, ...extraHandlers, ...handlers] },
+    msw: { handlers: [...extraHandlers, ...handlers] },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
