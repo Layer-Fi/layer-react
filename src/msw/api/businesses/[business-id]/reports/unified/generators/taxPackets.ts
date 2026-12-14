@@ -1,3 +1,4 @@
+import { Pinning } from '@internal-types/utility/table'
 import { UnifiedBadgeVariant, type UnifiedReport, type UnifiedReportRow } from '@schemas/features/unifiedReports/unifiedReport'
 
 import { FIXTURE_YEAR } from '@fixtures/constants/fixtureYear'
@@ -15,7 +16,7 @@ const COLUMNS = [
   headerColumn('tax_year', { isRowHeader: true }),
   headerColumn('status'),
   headerColumn('as_of'),
-  headerColumn('download'),
+  headerColumn('download', { pinning: Pinning.Right }),
 ]
 
 const packetFile = (year: number) =>
