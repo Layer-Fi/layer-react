@@ -49,7 +49,7 @@ export const ReportConfigSchema = Schema.Struct({
   ),
   isDefaultReport: Schema.optional(Schema.Boolean).pipe(Schema.fromKey('is_default_report')),
   tagControl: Schema.optional(Schema.NullOr(TagControlSchema)).pipe(Schema.fromKey('tag_control')),
-  supportsExcelExport: Schema.optional(Schema.Boolean).pipe(Schema.fromKey('supports_excel_export')),
+  supportsExcelExport: Schema.optional(Schema.NullishOr(Schema.Boolean)).pipe(Schema.fromKey('supports_excel_export')),
 })
 export type ReportConfig = typeof ReportConfigSchema.Type
 

@@ -228,7 +228,7 @@ export const UnifiedReportSchema = Schema.Struct({
   ),
   columns: Schema.Array(UnifiedReportColumnSchema),
   rows: Schema.Array(UnifiedReportRowSchema),
-  emptyState: Schema.optional(Schema.NullOr(UnifiedReportEmptyStateSchema)).pipe(Schema.fromKey('empty_state')),
+  emptyState: Schema.optional(Schema.NullishOr(UnifiedReportEmptyStateSchema)).pipe(Schema.fromKey('empty_state')),
 })
 
 export type UnifiedReport = typeof UnifiedReportSchema.Type
