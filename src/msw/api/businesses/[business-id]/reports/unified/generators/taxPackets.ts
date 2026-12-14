@@ -42,26 +42,14 @@ const readyRow = (year: number, preparedOn: Date): UnifiedReportRow => ({
   },
 })
 
-export const taxPacketsReport = (rows: UnifiedReportRow[]): UnifiedReport => ({
-  ...unifiedReport(COLUMNS, rows),
+export const generateTaxPackets = (): UnifiedReport => ({
+  ...unifiedReport(COLUMNS, [
+    upcomingRow(FIXTURE_YEAR),
+    readyRow(FIXTURE_YEAR - 1, new Date(FIXTURE_YEAR, 2, 4)),
+    readyRow(FIXTURE_YEAR - 2, new Date(FIXTURE_YEAR - 1, 1, 20)),
+  ]),
   emptyState: {
     title: 'No tax packets yet',
     description: 'Tax packets your bookkeeper prepares will appear here.',
   },
 })
-
-export const preparingTaxPacketRow = (year: number): UnifiedReportRow => ({
-  rowKey: `tax_packet_${year}`,
-  cells: {
-    tax_year: textCell(String(year), { bold: true }),
-    status: badgeCell('Preparing', UnifiedBadgeVariant.Info),
-    as_of: emptyCell(),
-    download: emptyCell(),
-  },
-})
-
-export const generateTaxPackets = (): UnifiedReport => taxPacketsReport([
-  upcomingRow(FIXTURE_YEAR),
-  readyRow(FIXTURE_YEAR - 1, new Date(FIXTURE_YEAR, 2, 4)),
-  readyRow(FIXTURE_YEAR - 2, new Date(FIXTURE_YEAR - 1, 1, 20)),
-])
