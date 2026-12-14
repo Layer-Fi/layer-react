@@ -38,7 +38,7 @@ const COLUMN_HEADERS = {
   tax_year: { displayName: 'Tax Year', alignment: Alignment.Left },
   status: { displayName: 'Status', alignment: Alignment.Left },
   as_of: { displayName: 'As Of', alignment: Alignment.Left },
-  download: { displayName: 'Download', alignment: Alignment.Right },
+  download: { displayName: '', alignment: Alignment.Right },
 } as const
 
 export type ColumnHeaderKey = keyof typeof COLUMN_HEADERS
