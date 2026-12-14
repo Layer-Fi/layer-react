@@ -4,7 +4,6 @@ import type { EnumWithUnknownValues } from '@internal-types/utility/enumWithUnkn
 import { UnwrappedDataResponseSchema } from '@schemas/common/utils'
 import {
   type BookkeepingPeriod,
-  BookkeepingPeriodScale,
   BookkeepingPeriodsSchema,
   BookkeepingPeriodStatus,
 } from '@schemas/features/bookkeeping/bookkeepingPeriods'
@@ -42,10 +41,7 @@ const BookkeepingPeriodsResponseSchema = UnwrappedDataResponseSchema(Bookkeeping
 type GetBookkeepingPeriodsParams = {
   businessId: string
   formVersion?: number
-  scale?: string
 }
-
-const REQUESTED_PERIOD_SCALES = [BookkeepingPeriodScale.MONTHLY, BookkeepingPeriodScale.ANNUAL].join(',')
 
 const getBookkeepingPeriods = getWithQuery<
   typeof BookkeepingPeriodsResponseSchema.Encoded,
@@ -72,7 +68,7 @@ const useBookkeepingPeriodsQuery = createQueryHook({
   request: getBookkeepingPeriods,
   schema: BookkeepingPeriodsResponseSchema,
   // This route requires `form_version`; plain `/periods` ignores it and serves legacy tasks.
-  keyDefaults: { formVersion: UNIFIED_ASK_FORM_VERSION, scale: REQUESTED_PERIOD_SCALES },
+  keyDefaults: { formVersion: UNIFIED_ASK_FORM_VERSION },
   select: ({ periods }) =>
     periods
       .map(period => ({

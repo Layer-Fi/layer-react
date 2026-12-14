@@ -43,16 +43,14 @@ export const TasksYearsTabs = ({ isMobile }: TasksYearsTabsProps) => {
   const yearsList = useMemo(() => {
     return yearStatuses?.sort((a, b) => a.year - b.year)
       .map((y) => {
-        const openTasksCount = (y.unresolvedTasks ?? 0) + y.unresolvedYearEndTasks
-
         return {
           value: `${y.year}`,
           label: formatDate(new Date(y.year, 0, 1), DateFormat.Year),
-          badge: openTasksCount > 0
+          badge: !y.completed && y.unresolvedTasks
             ? (
               <TaskStatusBadge
-                status={BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER}
-                tasksCount={openTasksCount}
+                status={y.unresolvedTasks ? BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER : BookkeepingPeriodStatus.CLOSED_COMPLETE}
+                tasksCount={y.unresolvedTasks}
                 isMobile={isMobile}
               />
             )

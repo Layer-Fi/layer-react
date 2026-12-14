@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { getCompletedTasks, getIncompleteTasks } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
-import { useSelectedTasksPeriod } from '@hooks/features/bookkeeping/useSelectedTasksPeriod'
+import { useActiveBookkeepingPeriod } from '@hooks/features/bookkeeping/useActiveBookkeepingPeriod'
 import { TasksListDesktop } from '@features/bookkeeping/TasksList/TasksListDesktop'
 import { TasksListMobile } from '@features/bookkeeping/TasksList/TasksListMobile'
 
@@ -13,7 +13,7 @@ type TasksListProps = {
 }
 
 export const TasksList = ({ pageSize = 8, mobile }: TasksListProps) => {
-  const { period: activePeriod } = useSelectedTasksPeriod()
+  const { activePeriod } = useActiveBookkeepingPeriod()
 
   const sortedTasks = useMemo(() => {
     const tasksInPeriod = activePeriod?.tasks ?? []

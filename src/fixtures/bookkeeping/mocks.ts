@@ -1,15 +1,12 @@
 import { type BookkeepingConfiguration, BookkeepingStatus as ConfigurationBookkeepingStatus } from '@schemas/features/bookkeeping/bookkeepingConfiguration'
-import { type BookkeepingPeriod, BookkeepingPeriodScale, BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
+import { type BookkeepingPeriod, BookkeepingPeriodStatus } from '@schemas/features/bookkeeping/bookkeepingPeriods'
 import { BookkeepingStatus, type BookkeepingStatusData } from '@schemas/features/bookkeeping/bookkeepingStatus'
-import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { type CallBooking, CallBookingPurpose, CallBookingState, CallBookingType } from '@schemas/features/bookkeeping/callBooking'
-import { getIncompleteTasks } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
 import { pickCyclic } from '@utils/shared/array/pickCyclic'
 import { range } from '@utils/shared/array/range'
 
 import { PeriodIdSchema } from '@fixtures/bookkeeping/schema'
-import { makeSeededTasks, makeSeededYearEndTasks } from '@fixtures/bookkeeping/unifiedAskFormTasks/seeds'
-import { fixtureId } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { makeSeededTasks } from '@fixtures/bookkeeping/unifiedAskFormTasks/seeds'
 import { createFixtureFactory } from '@fixtures/utils/createFixtureFactory'
 import { createGenerator } from '@fixtures/utils/createGenerator'
 import { fromMonthIndex, toMonthIndex } from '@fixtures/utils/monthIndex'
@@ -90,27 +87,7 @@ const makeBookkeepingPeriod = (monthIndex: number, monthsAgo: number): Bookkeepi
     id: periodIdFor(monthIndex),
     month,
     year,
-    scale: BookkeepingPeriodScale.MONTHLY,
     status: periodStatusFor(monthsAgo, tasks.length),
-    tasks,
-  }
-}
-
-const annualPeriodStatusFor = (tasks: ReadonlyArray<UnifiedAskFormTask>) => {
-  if (getIncompleteTasks(tasks).length > 0) return BookkeepingPeriodStatus.IN_PROGRESS_AWAITING_CUSTOMER
-  if (tasks.length > 0) return BookkeepingPeriodStatus.CLOSED_COMPLETE
-  return BookkeepingPeriodStatus.NOT_STARTED
-}
-
-const makeAnnualBookkeepingPeriod = (year: number): BookkeepingPeriod => {
-  const tasks = makeSeededYearEndTasks(year)
-
-  return {
-    id: fixtureId(`9${year}`),
-    month: null,
-    year,
-    scale: BookkeepingPeriodScale.ANNUAL,
-    status: annualPeriodStatusFor(tasks),
     tasks,
   }
 }
@@ -120,8 +97,5 @@ export const makeBookkeepingPeriods = (startYear: number): BookkeepingPeriod[] =
   const start = toMonthIndex(startYear, 1)
   const end = toMonthIndex(now.getFullYear(), now.getMonth() + 1)
 
-  const monthlyPeriods = range(start, end).map(monthIndex => makeBookkeepingPeriod(monthIndex, end - monthIndex))
-  const annualPeriods = range(startYear, now.getFullYear()).map(makeAnnualBookkeepingPeriod)
-
-  return [...monthlyPeriods, ...annualPeriods]
+  return range(start, end).map(monthIndex => makeBookkeepingPeriod(monthIndex, end - monthIndex))
 }
