@@ -2,6 +2,7 @@ import {
   isCurrencyCellValue,
   isDateCellValue,
   isDecimalCellValue,
+  isDownloadCellValue,
   isDurationCellValue,
   isEmptyCellValue,
   type UnifiedReport,
@@ -31,7 +32,7 @@ const formatCellValue = (cell: UnifiedReportCell | null | undefined): string => 
   if (isDateCellValue(cellValue)) return isoDate(cellValue.value)
   if (isDecimalCellValue(cellValue)) return String(cellValue.value)
   if (isDurationCellValue(cellValue)) return String(cellValue.value)
-  if (isEmptyCellValue(cellValue)) return ''
+  if (isEmptyCellValue(cellValue) || isDownloadCellValue(cellValue)) return ''
 
   // The open-ended cell variant carries whatever the backend sent, so only render
   // what stringifies meaningfully.

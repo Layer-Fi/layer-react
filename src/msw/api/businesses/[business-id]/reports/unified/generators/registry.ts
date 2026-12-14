@@ -19,6 +19,7 @@ import {
 import { generateProfitAndLoss } from '@msw/api/businesses/[business-id]/reports/unified/generators/profitAndLoss'
 import { generateScheduleC } from '@msw/api/businesses/[business-id]/reports/unified/generators/scheduleC'
 import { unifiedReport } from '@msw/api/businesses/[business-id]/reports/unified/generators/shared'
+import { generateTaxPackets } from '@msw/api/businesses/[business-id]/reports/unified/generators/taxPackets'
 import { generateTimeTracking } from '@msw/api/businesses/[business-id]/reports/unified/generators/timeTracking'
 import { generateTrialBalance } from '@msw/api/businesses/[business-id]/reports/unified/generators/trialBalance'
 
@@ -42,6 +43,7 @@ export const unifiedReportGenerators: Readonly<Record<string, UnifiedReportGener
   'time-tracking': generateTimeTracking,
   'tax/schedule-c': generateScheduleC,
   'tax/schedule-c/lines': generateLineItemDetail,
+  'tax-packets': generateTaxPackets,
 }
 
 export const emptyReport = (): UnifiedReport => unifiedReport([], [])

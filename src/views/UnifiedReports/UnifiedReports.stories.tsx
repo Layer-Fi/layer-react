@@ -5,6 +5,11 @@ import { type UnifiedReportsInitialState } from '@internal-types/features/unifie
 import { type UnifiedReportNavigationVariant } from '@internal-types/features/unifiedReports/navigationVariant'
 import { type DateSelectionMode } from '@utils/shared/date/dateRange'
 import { UnifiedReports } from '@views/UnifiedReports/UnifiedReports'
+import {
+  emptyTaxPacketsHandler,
+  preparingTaxPacketsHandler,
+  taxPacketsConfigHandler,
+} from '@views/UnifiedReports/UnifiedReports.storyData'
 
 import { handlers } from '@msw/handlers'
 import { announcementBannerHandler } from '@testUtils/storybook/data/campaignBanners'
@@ -90,4 +95,31 @@ export const AnnouncementBanner: Story = {
   parameters: {
     msw: { handlers: [announcementBannerHandler, ...handlers] },
   },
+}
+
+const taxPacketsStory = (extraHandlers: typeof handlers = []): Story => ({
+  args: { initialState: { reportKey: 'TAX_PACKETS' } },
+  parameters: {
+    msw: { handlers: [taxPacketsConfigHandler, ...extraHandlers, ...handlers] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await canvas.findByRole('heading', { name: 'Tax Packets' }, { timeout: 10_000 })
+  },
+})
+
+export const TaxPackets: Story = {
+  name: 'Tax packets',
+  ...taxPacketsStory(),
+}
+
+export const TaxPacketsPreparing: Story = {
+  name: 'Tax packets: preparing',
+  ...taxPacketsStory([preparingTaxPacketsHandler]),
+}
+
+export const TaxPacketsEmpty: Story = {
+  name: 'Tax packets: empty',
+  ...taxPacketsStory([emptyTaxPacketsHandler]),
 }

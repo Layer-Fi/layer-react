@@ -7,6 +7,7 @@ import {
   UnifiedCellValueUnknownSchema,
 } from '@schemas/common/cellValue'
 import { TransformedAlignmentSchema, TransformedPinningSchema } from '@schemas/common/table'
+import { createTransformedEnumSchema } from '@schemas/common/utils'
 import { ReportingBasis } from '@schemas/features/business/accountingConfiguration'
 import { ReportConfigSchema } from '@schemas/features/unifiedReports/reportConfig'
 
@@ -94,6 +95,26 @@ const UnifiedCellValueDateSchema = Schema.Struct({
   value: Schema.Date,
 })
 
+export enum UnifiedBadgeVariant {
+  Default = 'DEFAULT',
+  Info = 'INFO',
+  Success = 'SUCCESS',
+  Warning = 'WARNING',
+  Error = 'ERROR',
+  Neutral = 'NEUTRAL',
+}
+
+const UnifiedCellValueBadgeSchema = Schema.Struct({
+  type: Schema.Literal('Badge'),
+  value: Schema.String,
+  variant: createTransformedEnumSchema(Schema.Enums(UnifiedBadgeVariant), UnifiedBadgeVariant, UnifiedBadgeVariant.Default),
+})
+
+const UnifiedCellValueDownloadSchema = Schema.Struct({
+  type: Schema.Literal('Download'),
+  url: Schema.String,
+})
+
 const UnifiedCellValueDurationSchema = Schema.Struct({
   type: Schema.Literal('Duration'),
   value: Schema.Number,
@@ -104,9 +125,11 @@ const UnifiedCellValueEmptySchema = Schema.Struct({
 })
 
 const UnifiedCellValueSchema = Schema.Union(
+  UnifiedCellValueBadgeSchema,
   UnifiedCellValueCurrencySchema,
   UnifiedCellValueDateSchema,
   UnifiedCellValueDecimalSchema,
+  UnifiedCellValueDownloadSchema,
   UnifiedCellValueDurationSchema,
   UnifiedCellValueEmptySchema,
   UnifiedCellValuePercentageSchema,
@@ -117,6 +140,8 @@ export type UnifiedCellValue = typeof UnifiedCellValueSchema.Type
 export type UnifiedCellValueCurrency = typeof UnifiedCellValueCurrencySchema.Type
 export type UnifiedCellValueDate = typeof UnifiedCellValueDateSchema.Type
 export type UnifiedCellValueDecimal = typeof UnifiedCellValueDecimalSchema.Type
+export type UnifiedCellValueBadge = typeof UnifiedCellValueBadgeSchema.Type
+export type UnifiedCellValueDownload = typeof UnifiedCellValueDownloadSchema.Type
 export type UnifiedCellValueDuration = typeof UnifiedCellValueDurationSchema.Type
 export type UnifiedCellValueEmpty = typeof UnifiedCellValueEmptySchema.Type
 export type UnifiedCellValuePercentage = typeof UnifiedCellValuePercentageSchema.Type
@@ -130,6 +155,12 @@ export const isDateCellValue = (value: UnifiedCellValue): value is UnifiedCellVa
 
 export const isDecimalCellValue = (value: UnifiedCellValue): value is UnifiedCellValueDecimal =>
   value.type === 'Decimal'
+
+export const isBadgeCellValue = (value: UnifiedCellValue): value is UnifiedCellValueBadge =>
+  value.type === 'Badge'
+
+export const isDownloadCellValue = (value: UnifiedCellValue): value is UnifiedCellValueDownload =>
+  value.type === 'Download'
 
 export const isDurationCellValue = (value: UnifiedCellValue): value is UnifiedCellValueDuration =>
   value.type === 'Duration'
@@ -185,6 +216,11 @@ export const UnifiedReportRowSchema = Schema.Struct({
   ),
 })
 
+const UnifiedReportEmptyStateSchema = Schema.Struct({
+  title: Schema.String,
+  description: Schema.String,
+})
+
 export const UnifiedReportSchema = Schema.Struct({
   businessId: pipe(
     Schema.propertySignature(Schema.UUID),
@@ -192,6 +228,7 @@ export const UnifiedReportSchema = Schema.Struct({
   ),
   columns: Schema.Array(UnifiedReportColumnSchema),
   rows: Schema.Array(UnifiedReportRowSchema),
+  emptyState: Schema.optional(Schema.NullOr(UnifiedReportEmptyStateSchema)).pipe(Schema.fromKey('empty_state')),
 })
 
 export type UnifiedReport = typeof UnifiedReportSchema.Type
