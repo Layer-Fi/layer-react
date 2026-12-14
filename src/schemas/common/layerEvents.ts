@@ -4,7 +4,6 @@ import { Schema } from 'effect'
 export const LayerEventType = {
   TaskMonthSelected: 'tasks.month_selected',
   TaskYearSelected: 'tasks.year_selected',
-  TaskYearEndSelected: 'tasks.year_end_selected',
   TaskClicked: 'tasks.task_clicked',
 
   BookkeepingScheduleCallClicked: 'bookkeeping.schedule_call_clicked',
@@ -84,10 +83,6 @@ export const TaskMonthSelectedEventV1 = LayerEventEnvelope(
 )
 export const TaskYearSelectedEventV1 = LayerEventEnvelope(
   LayerEventType.TaskYearSelected, 1,
-  { year: Schema.Number },
-)
-export const TaskYearEndSelectedEventV1 = LayerEventEnvelope(
-  LayerEventType.TaskYearEndSelected, 1,
   { year: Schema.Number },
 )
 export const TaskClickedEventV1 = LayerEventEnvelope(
@@ -178,7 +173,6 @@ export const CampaignBannerDismissedEventV1 = LayerEventEnvelope(
 export const LayerEventSchema = Schema.Union(
   TaskMonthSelectedEventV1,
   TaskYearSelectedEventV1,
-  TaskYearEndSelectedEventV1,
   TaskClickedEventV1,
   BookkeepingScheduleCallClickedEventV1,
   ProfitAndLossMonthSelectedEventV1,
