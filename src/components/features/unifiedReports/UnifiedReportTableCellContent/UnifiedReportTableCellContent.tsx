@@ -78,7 +78,7 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
   }
   else if (isDownloadCellValue(cellValue)) {
     return (
-      <LinkButton variant='outlined' href={cellValue.url} download>
+      <LinkButton variant='outlined' inset href={cellValue.url} download>
         {t('common:action.download_label', 'Download')}
         <CloudDownload size={16} />
       </LinkButton>
