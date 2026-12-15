@@ -13,7 +13,7 @@ import { useAppForm } from '@blocks/Form/useForm'
 import { useFormDraft } from '@blocks/Form/useFormDraft'
 import { useTaskAlreadyAnsweredError } from '@features/bookkeeping/UnifiedAskForm/useTaskAlreadyAnsweredError'
 import { toAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
-import { toDraftAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
+import { toTaskDraft } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
 import { syncSheetRows, toFormValues, type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 
 export type UnifiedAskFormSubmitMeta = {
@@ -73,10 +73,7 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
   const { flush: flushDraft } = useFormDraft({
     form,
     isEnabled: task.status === BusinessTaskStatus.Todo,
-    toDraft: (values) => {
-      const answers = toDraftAnswers(pages, values, transactionIds)
-      return answers && { taskId: task.id, answers }
-    },
+    toDraft: values => toTaskDraft(task.id, pages, values, transactionIds),
     save: saveDraft,
   })
 

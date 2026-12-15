@@ -14,11 +14,12 @@ const toFinishedRowsAnswer = (step: AskFormStepFields, stepValues: AskFormStepVa
 }
 
 /** What a draft can hold: the API keeps per-transaction rows only, and only finished ones. */
-export const toDraftAnswers = (
+export const toTaskDraft = (
+  taskId: string,
   pages: ReadonlyArray<AskFormPage>,
   values: UnifiedAskFormValues,
   transactionIds: ReadonlyArray<string>,
-): AskFormAnswers | null => {
+): { taskId: string, answers: AskFormAnswers } | null => {
   const answers: Record<string, AskFormAnswer> = {}
 
   for (const page of pages) {
@@ -29,7 +30,9 @@ export const toDraftAnswers = (
     }
   }
 
-  return Object.keys(answers).length > 0 ? answers : null
+  if (Object.keys(answers).length === 0) return null
+
+  return { taskId, answers }
 }
 
 /** The pages a draft already answers, from the entry page to the first one it leaves unfinished. */

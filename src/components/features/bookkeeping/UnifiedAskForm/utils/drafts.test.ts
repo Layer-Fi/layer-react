@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { type AskFormAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
-import { getDraftPath, toDraftAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
+import { getDraftPath, toTaskDraft } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
 import { toFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 import { indexPages } from '@features/bookkeeping/UnifiedAskForm/utils/pages'
 
@@ -9,6 +9,7 @@ import { makeCounterpartyAskForm } from '@fixtures/bookkeeping/unifiedAskFormTas
 import { ASK_FORM_STEP_IDS, COUNTERPARTY_ASK_FORM_VALUES } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 
 const OFFICE = 'acct_office'
+const TASK_ID = 'task-1'
 const TRANSACTION_IDS = ['txn-1', 'txn-2']
 
 const { pages, entryPageId } = makeCounterpartyAskForm([{ value: OFFICE, label: 'Office Expenses' }], {
@@ -28,22 +29,22 @@ const mixWith = (...transactionAnswers: ReturnType<typeof officeRow>[]): AskForm
   [ASK_FORM_STEP_IDS.rows]: { transactionAnswers },
 })
 
-describe('toDraftAnswers', () => {
+describe('toTaskDraft', () => {
   it('keeps only the finished per-transaction rows', () => {
-    const draft = toDraftAnswers(pages, valuesFor(mixWith(officeRow('txn-1'), unexplainedRow('txn-2'))), TRANSACTION_IDS)
+    const draft = toTaskDraft(TASK_ID, pages, valuesFor(mixWith(officeRow('txn-1'), unexplainedRow('txn-2'))), TRANSACTION_IDS)
 
-    expect(draft).toEqual({ [ASK_FORM_STEP_IDS.rows]: { transactionAnswers: [officeRow('txn-1')] } })
+    expect(draft).toEqual({ taskId: TASK_ID, answers: { [ASK_FORM_STEP_IDS.rows]: { transactionAnswers: [officeRow('txn-1')] } } })
   })
 
   it('has nothing to keep for a single category or for unfinished rows alone', () => {
-    expect(toDraftAnswers(pages, valuesFor({ [ASK_FORM_STEP_IDS.category]: { choice: OFFICE } }), TRANSACTION_IDS)).toBeNull()
-    expect(toDraftAnswers(pages, valuesFor(mixWith(unexplainedRow('txn-1'))), TRANSACTION_IDS)).toBeNull()
+    expect(toTaskDraft(TASK_ID, pages, valuesFor({ [ASK_FORM_STEP_IDS.category]: { choice: OFFICE } }), TRANSACTION_IDS)).toBeNull()
+    expect(toTaskDraft(TASK_ID, pages, valuesFor(mixWith(unexplainedRow('txn-1'))), TRANSACTION_IDS)).toBeNull()
   })
 
   it('leaves out rows for transactions no longer on the task', () => {
-    const draft = toDraftAnswers(pages, valuesFor(mixWith(officeRow('txn-1'), officeRow('txn-9'))), TRANSACTION_IDS)
+    const draft = toTaskDraft(TASK_ID, pages, valuesFor(mixWith(officeRow('txn-1'), officeRow('txn-9'))), TRANSACTION_IDS)
 
-    expect(draft).toEqual({ [ASK_FORM_STEP_IDS.rows]: { transactionAnswers: [officeRow('txn-1')] } })
+    expect(draft).toEqual({ taskId: TASK_ID, answers: { [ASK_FORM_STEP_IDS.rows]: { transactionAnswers: [officeRow('txn-1')] } } })
   })
 })
 

@@ -122,8 +122,8 @@ Sending the same draft twice is fine; the endpoint replaces the whole draft each
 const { flush: flushDraft } = useFormDraft({
   form,
   isEnabled: task.status === BusinessTaskStatus.Todo,
-  toDraft: values => toDraftAnswers(pages, values, transactionIds),
-  save: answers => saveDraft({ taskId: task.id, answers }),
+  toDraft: values => toTaskDraft(task.id, pages, values, transactionIds),
+  save: saveDraft,
 })
 ```
 
