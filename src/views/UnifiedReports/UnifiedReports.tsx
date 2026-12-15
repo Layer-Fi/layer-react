@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { UnifiedReportsInitialState } from '@internal-types/features/unifiedReports/initialState'
@@ -10,6 +10,7 @@ import { InAppLinkProvider, type LinkingMetadata } from '@providers/common/InApp
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
 import { UnifiedReportStoreProvider, useSelectedLedgerEntrySource } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
 import { HStack, VStack } from '@ui/Stack/Stack'
+import { Panel } from '@blocks/Layout/View/Panel/Panel'
 import { View } from '@blocks/Layout/View/View'
 import { ExpandableDataTableProvider } from '@blocks/Table/ExpandableDataTable/ExpandableDataTableProvider'
 import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
@@ -44,6 +45,7 @@ const UnifiedReportContent = ({
   const { t } = useTranslation()
   const { isDesktop } = useSizeClass()
   const { selectedLedgerEntrySource } = useSelectedLedgerEntrySource()
+  const contentRef = useRef<HTMLDivElement>(null)
 
   return (
     <View
@@ -58,15 +60,16 @@ const UnifiedReportContent = ({
             <UnifiedReportsNavigationSidebar />
           </VStack>
         )}
-        <VStack fluid className={legacyClassNames('Layer__UnifiedReports__Content')}>
-          {selectedLedgerEntrySource
-            ? <UnifiedReportLedgerEntrySourceDetail />
-            : (
-              <>
-                <UnifiedReportTableHeader navigationVariant={navigationVariant} />
-                <UnifiedReportTable />
-              </>
-            )}
+        <VStack fluid ref={contentRef} className={legacyClassNames('Layer__UnifiedReports__Content')}>
+          <Panel
+            sidebar={<UnifiedReportLedgerEntrySourceDetail />}
+            sidebarIsOpen={Boolean(selectedLedgerEntrySource)}
+            parentRef={contentRef}
+            fluidOverlay
+          >
+            <UnifiedReportTableHeader navigationVariant={navigationVariant} />
+            <UnifiedReportTable />
+          </Panel>
         </VStack>
       </HStack>
     </View>

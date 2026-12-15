@@ -120,4 +120,12 @@
       border-right: none;
     }
   }
+
+  .Layer__panel.Layer__panel--open .Layer__panel__sidebar.Layer__panel__sidebar--fluidOverlay {
+    justify-content: flex-start;
+
+    .Layer__panel__sidebar-content {
+      width: 100%;
+    }
+  }
 }

@@ -6,7 +6,7 @@ import { LedgerEntryDetailField } from '@blocks/LedgerEntry/LedgerEntryDetailFie
 import { LedgerEntryDetailSection } from '@blocks/LedgerEntry/LedgerEntryDetailSection/LedgerEntryDetailSection'
 import { LedgerEntrySourceDetailView } from '@blocks/LedgerEntry/LedgerEntrySourceDetailView/LedgerEntrySourceDetailView'
 import { LedgerEntrySourceLink } from '@blocks/LedgerEntry/LedgerEntrySourceLink/LedgerEntrySourceLink'
-import { UnifiedReportBreadcrumbHeader } from '@features/unifiedReports/UnifiedReportBreadcrumbHeader/UnifiedReportBreadcrumbHeader'
+import { JournalEntryDetailHeader } from '@features/generalLedger/JournalEntryDetailHeader/JournalEntryDetailHeader'
 
 export const UnifiedReportLedgerEntrySourceDetail = () => {
   const { t } = useTranslation()
@@ -16,7 +16,7 @@ export const UnifiedReportLedgerEntrySourceDetail = () => {
 
   return (
     <VStack>
-      <UnifiedReportBreadcrumbHeader subtitle={selectedLedgerEntrySource.displayDescription} onBack={closeLedgerEntrySource} />
+      <JournalEntryDetailHeader title={selectedLedgerEntrySource.displayDescription} onClose={closeLedgerEntrySource} />
       <VStack pi='lg' pb='lg'>
         <LedgerEntryDetailSection title={t('unifiedReports:UnifiedReportLedgerEntrySourceDetail.label.transaction_source', 'Transaction source')}>
           <LedgerEntryDetailField label={t('common:label.source', 'Source')}>
