@@ -50,6 +50,21 @@ const createLatestWinsQueue = <T>(send: (item: T) => Promise<unknown>) => {
   }
 }
 
+/** Touch, blur and validation also update the store; only a new values object counts as a change. */
+const subscribeToValues = <TValues>(store: DraftableFormStore<TValues>, listener: (values: TValues) => void) => {
+  let lastValues = store.state.values
+
+  const subscription = store.subscribe(() => {
+    const { values } = store.state
+    if (values === lastValues) return
+
+    lastValues = values
+    listener(values)
+  })
+
+  return () => subscription.unsubscribe()
+}
+
 /**
  * Saves a form's values whenever one changes: debounced, one request at a time with the newest
  * draft winning, and dropped once a submit starts. A host about to leave the form calls `flush`,
@@ -61,33 +76,14 @@ export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }
 
   const scheduleSave = useDebounce((values: TValues) => {
     const { isEnabled: isSavingEnabled, toDraft: valuesToDraft } = optionsRef.current
-    if (!isSavingEnabled) return
+    if (!isSavingEnabled || form.store.state.isSubmitting) return
 
     const draft = valuesToDraft(values)
     if (draft === null) queue.clear()
     else queue.push(draft)
   })
 
-  useEffect(() => {
-    let lastValues = form.store.state.values
-
-    const subscription = form.store.subscribe(() => {
-      const { values, isSubmitting } = form.store.state
-
-      if (isSubmitting) {
-        scheduleSave.cancel()
-        queue.clear()
-        return
-      }
-
-      // Touch, blur and validation also update the store; only a new values object is a change.
-      if (values === lastValues) return
-      lastValues = values
-      scheduleSave(values)
-    })
-
-    return () => subscription.unsubscribe()
-  }, [form, queue, scheduleSave])
+  useEffect(() => subscribeToValues(form.store, scheduleSave), [form, scheduleSave])
 
   // A save that was never flushed stays unsent; one already queued still goes out.
   useEffect(() => () => scheduleSave.cancel(), [scheduleSave])

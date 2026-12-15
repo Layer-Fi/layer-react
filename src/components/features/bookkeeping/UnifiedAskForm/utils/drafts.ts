@@ -7,8 +7,11 @@ import { type AskFormStepValues, type UnifiedAskFormValues } from '@features/boo
 import { getPageNext } from '@features/bookkeeping/UnifiedAskForm/utils/routing'
 import { type AskFormStepFields, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
-const toFinishedRowsAnswer = (step: AskFormStepFields, stepValues: AskFormStepValues, transactionIds: ReadonlyArray<string>) =>
-  toStepAnswer(step, { ...stepValues, rows: stepValues.rows.filter(row => isRowComplete(step, row)) }, transactionIds)
+const toFinishedRowsAnswer = (step: AskFormStepFields, stepValues: AskFormStepValues, transactionIds: ReadonlyArray<string>) => {
+  const rows = stepValues.rows.filter(row => isRowComplete(step, row))
+
+  return toStepAnswer(step, { ...stepValues, rows }, transactionIds)
+}
 
 /** What a draft can hold: the API keeps per-transaction rows only, and only finished ones. */
 export const toDraftAnswers = (
@@ -16,14 +19,17 @@ export const toDraftAnswers = (
   values: UnifiedAskFormValues,
   transactionIds: ReadonlyArray<string>,
 ): AskFormAnswers | null => {
-  const entries = pages.flatMap(page => page.steps.filter(isSheetStep).flatMap((step): [string, AskFormAnswer][] => {
-    const stepValues = values.pages[page.id]?.[step.id]
-    const answer = stepValues ? toFinishedRowsAnswer(step, stepValues, transactionIds) : null
+  const answers: Record<string, AskFormAnswer> = {}
 
-    return answer ? [[step.id, answer]] : []
-  }))
+  for (const page of pages) {
+    for (const step of page.steps.filter(isSheetStep)) {
+      const stepValues = values.pages[page.id]?.[step.id]
+      const answer = stepValues ? toFinishedRowsAnswer(step, stepValues, transactionIds) : null
+      if (answer) answers[step.id] = answer
+    }
+  }
 
-  return entries.length > 0 ? Object.fromEntries(entries) : null
+  return Object.keys(answers).length > 0 ? answers : null
 }
 
 /** The pages a draft already answers, from the entry page to the first one it leaves unfinished. */
@@ -34,12 +40,14 @@ export const getDraftPath = (
   transactionIds: ReadonlyArray<string>,
 ) => {
   const path: AskFormPage[] = []
+  let page = pagesById.get(entryPageId)
 
-  for (let page = pagesById.get(entryPageId); page && !path.includes(page);) {
+  while (page && !path.includes(page)) {
     path.push(page)
+    if (!isPageComplete(page, values, transactionIds)) break
+
     const next = getPageNext(page, values)
-    if (!isPageComplete(page, values, transactionIds) || next.kind !== AskFormNextKind.Page) break
-    page = pagesById.get(next.pageId)
+    page = next.kind === AskFormNextKind.Page ? pagesById.get(next.pageId) : undefined
   }
 
   return path
