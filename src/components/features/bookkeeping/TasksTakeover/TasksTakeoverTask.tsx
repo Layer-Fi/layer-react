@@ -42,7 +42,8 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
   const navigation = useUnifiedAskFormNavigation({ task, form })
   const isPending = isSubmitting || navigation.routing === 'loading'
   const leaveTask = useCallback((id: string | null) => {
-    void flushDraft().then(() => onTaskChange(id))
+    flushDraft()
+    onTaskChange(id)
   }, [flushDraft, onTaskChange])
 
   const slots = useMemo(() => ({

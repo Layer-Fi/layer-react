@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { isEqual } from 'lodash-es'
+import { useCallback, useEffect, useMemo } from 'react'
 
 import { useDebounce } from '@hooks/utils/debouncing/useDebounce'
 import { useLatestRef } from '@hooks/utils/react/useLatestRef'
@@ -17,77 +16,82 @@ type UseFormDraftProps<TValues, TDraft> = {
   save: (draft: TDraft) => Promise<unknown>
 }
 
-/**
- * Saves a form's values as they change: debounced, only when the draft differs from the one last
- * sent, one request at a time with the newest draft winning, and dropped once a submit starts.
- * The draft the form opened with counts as already sent. `flush` saves a pending draft right away
- * and resolves once every queued save has settled, for a host about to leave the form.
- */
-export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }: UseFormDraftProps<TValues, TDraft>) => {
-  const isEnabledRef = useLatestRef(isEnabled)
-  const toDraftRef = useLatestRef(toDraft)
-  const saveRef = useLatestRef(save)
+/** Sends one item at a time; while one is in flight only the newest waiting item is kept. */
+const createLatestWinsQueue = <T>(send: (item: T) => Promise<unknown>) => {
+  let pending: T | null = null
+  let inFlight: Promise<void> | null = null
 
-  const lastSent = useRef<TDraft | null>(toDraft(form.store.state.values))
-  const pending = useRef<TDraft | null>(null)
-  const inFlight = useRef<Promise<void> | null>(null)
-
-  const drain = useCallback(async () => {
-    while (pending.current !== null) {
-      const draft = pending.current
-      const previous = lastSent.current
-      pending.current = null
-      lastSent.current = draft
+  const drain = async () => {
+    while (pending !== null) {
+      const item = pending
+      pending = null
 
       try {
-        await saveRef.current(draft)
+        await send(item)
       }
       catch {
-        lastSent.current = previous
+        // Best effort; the next push sends again.
       }
     }
-  }, [saveRef])
+  }
+
+  return {
+    push: (item: T) => {
+      pending = item
+      inFlight ??= drain().finally(() => {
+        inFlight = null
+      })
+    },
+    clear: () => {
+      pending = null
+    },
+  }
+}
+
+/**
+ * Saves a form's values whenever one changes: debounced, one request at a time with the newest
+ * draft winning, and dropped once a submit starts. A host about to leave the form calls `flush`,
+ * which sends a pending draft right away instead of after the debounce.
+ */
+export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }: UseFormDraftProps<TValues, TDraft>) => {
+  const optionsRef = useLatestRef({ isEnabled, toDraft, save })
+  const queue = useMemo(() => createLatestWinsQueue<TDraft>(draft => optionsRef.current.save(draft)), [optionsRef])
 
   const scheduleSave = useDebounce((values: TValues) => {
-    if (!isEnabledRef.current) return
+    const { isEnabled: isSavingEnabled, toDraft: valuesToDraft } = optionsRef.current
+    if (!isSavingEnabled) return
 
-    const draft = toDraftRef.current(values)
-    if (draft === null || isEqual(draft, lastSent.current)) {
-      pending.current = null
-      return
-    }
-
-    pending.current = draft
-    inFlight.current ??= drain().finally(() => {
-      inFlight.current = null
-    })
+    const draft = valuesToDraft(values)
+    if (draft === null) queue.clear()
+    else queue.push(draft)
   })
 
   useEffect(() => {
+    let lastValues = form.store.state.values
+
     const subscription = form.store.subscribe(() => {
       const { values, isSubmitting } = form.store.state
 
       if (isSubmitting) {
         scheduleSave.cancel()
-        pending.current = null
+        queue.clear()
         return
       }
 
+      // Touch, blur and validation also update the store; only a new values object is a change.
+      if (values === lastValues) return
+      lastValues = values
       scheduleSave(values)
     })
 
     return () => subscription.unsubscribe()
-  }, [form, scheduleSave])
+  }, [form, queue, scheduleSave])
 
-  // A save started after unmount can outlive the providers it depends on.
-  useEffect(() => () => {
-    scheduleSave.cancel()
-    pending.current = null
-  }, [scheduleSave])
+  // A save that was never flushed stays unsent; one already queued still goes out.
+  useEffect(() => () => scheduleSave.cancel(), [scheduleSave])
 
   const flush = useCallback(() => {
     scheduleSave.flush()
-    return inFlight.current ?? Promise.resolve()
   }, [scheduleSave])
 
   return useMemo(() => ({ flush }), [flush])

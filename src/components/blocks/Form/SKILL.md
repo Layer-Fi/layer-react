@@ -112,10 +112,10 @@ validator gates that step, and `onGroupSubmit` moves to the next one. `useStepNa
 ## Drafts
 
 A form whose answers should outlive the page saves them with `useFormDraft` (`@blocks/Form/useFormDraft`).
-It watches `form.store`, so it also sees values set from outside a field, and it owns the saving:
-debounce, skip a draft equal to the last one sent, one request in flight with the newest draft
-winning, and drop a pending draft once `handleSubmit` starts. The values the form opened with count
-as already saved, so reopening a draft sends nothing.
+It watches `form.store` for a new values object, so it also sees values set from outside a field
+while ignoring touch, blur and validation updates, and it owns the saving: debounce, one request
+in flight with the newest draft winning, and drop a pending draft once `handleSubmit` starts.
+Sending the same draft twice is fine; the endpoint replaces the whole draft each time.
 
 ```ts
 const { flush: flushDraft } = useFormDraft({
@@ -130,10 +130,10 @@ const { flush: flushDraft } = useFormDraft({
 with the feature, since only the feature knows what its endpoint accepts. The hook never reports
 failures: a draft is best effort, and the final submit is what the customer sees succeed or fail.
 
-The host calls `flush()` before it leaves the form (close, skip, pick another) and waits for it
-before navigating. The hook deliberately does not save on unmount: SWR tears its cache down in the
-provider's own cleanup, which runs before a child's, so a request started from the form's unmount
-runs against a torn-down cache whenever the provider goes with it.
+The host calls `flush()` before it leaves the form (close, skip, pick another) and navigates
+straight away; the save finishes on its own. The hook deliberately does not save on unmount: SWR
+tears its cache down in the provider's own cleanup, which runs before a child's, so a request
+started from the form's unmount runs against a torn-down cache whenever the provider goes with it.
 
 Reopening a draft partway through is a navigation question: derive the resume path from the default
 values and pass it to `useStepNavigation` (see `getDraftPath` in `UnifiedAskForm/utils/drafts.ts`).

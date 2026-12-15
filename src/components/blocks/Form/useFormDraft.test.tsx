@@ -37,7 +37,7 @@ describe('useFormDraft', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  it('sends one draft for a burst of changes, and none when the draft is unchanged', async () => {
+  it('sends one draft for a burst of changes, and none until something changes', async () => {
     const save = vi.fn(() => Promise.resolve())
     const { result } = renderDraftedForm({ save })
 
@@ -52,7 +52,7 @@ describe('useFormDraft', () => {
     expect(save).toHaveBeenCalledTimes(1)
     expect(save).toHaveBeenCalledWith({ name: 'Ada L' })
 
-    act(() => result.current.form.setFieldValue('note', 'not part of the draft'))
+    act(() => result.current.form.setFieldMeta('name', meta => ({ ...meta, isTouched: true, isBlurred: true })))
     await settle(1000)
     expect(save).toHaveBeenCalledTimes(1)
   })
@@ -94,31 +94,29 @@ describe('useFormDraft', () => {
     expect(save).not.toHaveBeenCalled()
   })
 
-  it('flushes a pending draft right away and resolves once every queued save has settled', async () => {
+  it('flushes a pending draft right away, after the one in flight if there is one', async () => {
     const first = deferred<void>()
     const save = vi.fn<(draft: Draft) => Promise<void>>().mockReturnValueOnce(first.promise).mockResolvedValue(undefined)
     const { result } = renderDraftedForm({ save })
 
     act(() => result.current.form.setFieldValue('name', 'Ada L'))
-    await settle(1000)
-    act(() => result.current.form.setFieldValue('name', 'Ada Lov'))
-
-    let settled = false
-    const flushed = result.current.flush().then(() => {
-      settled = true
-    })
+    act(() => result.current.flush())
     expect(save).toHaveBeenCalledTimes(1)
-    expect(settled).toBe(false)
+    expect(save).toHaveBeenCalledWith({ name: 'Ada L' })
+
+    act(() => result.current.form.setFieldValue('name', 'Ada Lov'))
+    act(() => result.current.flush())
+    expect(save).toHaveBeenCalledTimes(1)
 
     await act(async () => {
       first.resolve()
-      await flushed
+      await first.promise
     })
     expect(save).toHaveBeenCalledTimes(2)
     expect(save).toHaveBeenLastCalledWith({ name: 'Ada Lov' })
   })
 
-  it('drops a pending draft when the form unmounts instead of saving into a torn-down tree', () => {
+  it('drops a draft that was never flushed when the form unmounts', () => {
     const save = vi.fn(() => Promise.resolve())
     const { result, unmount } = renderDraftedForm({ save })
 
@@ -128,20 +126,17 @@ describe('useFormDraft', () => {
     expect(save).not.toHaveBeenCalled()
   })
 
-  it('treats a failed save as unsent, so the same draft goes out again', async () => {
+  it('sends again after a failed save once something changes', async () => {
     const save = vi.fn<(draft: Draft) => Promise<void>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined)
     const { result } = renderDraftedForm({ save })
 
     act(() => result.current.form.setFieldValue('name', 'Ada L'))
     await settle(1000)
-    expect(save).toHaveBeenCalledTimes(1)
+    act(() => result.current.form.setFieldValue('name', 'Ada Lo'))
+    await settle(1000)
 
-    act(() => result.current.form.setFieldValue('name', 'Ada'))
-    await settle(1000)
-    act(() => result.current.form.setFieldValue('name', 'Ada L'))
-    await settle(1000)
     expect(save).toHaveBeenCalledTimes(2)
-    expect(save).toHaveBeenLastCalledWith({ name: 'Ada L' })
+    expect(save).toHaveBeenLastCalledWith({ name: 'Ada Lo' })
   })
 
   it('saves nothing while disabled or while there is nothing to keep', async () => {

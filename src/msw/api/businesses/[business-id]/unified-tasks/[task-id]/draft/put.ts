@@ -2,7 +2,8 @@ import { Schema } from 'effect'
 import { HttpResponse } from 'msw'
 
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
-import { type AskFormRowAnswer, isChoiceAnswer, isTextAnswer, isTransactionAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
+import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
+import { type AskFormAnswers, type AskFormRowAnswer, isChoiceAnswer, isTextAnswer, isTransactionAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
 import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { UnifiedAskFormSubmissionSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
 import {
@@ -22,6 +23,19 @@ import { decodeRequestBody, readRequestJson } from '@msw/utils/request'
 const encodeResult = Schema.encodeSync(UnifiedAskFormSubmissionResultSchema)
 
 const toResponse = (result: UnifiedAskFormSubmissionResult) => apiData(encodeResult(result))
+
+// Like the API, answer the choice that leads to a drafted page, so the task reopens on it.
+const toEntryAnswers = (pages: ReadonlyArray<AskFormPage>, answers: AskFormAnswers): AskFormAnswers => {
+  const draftedPageIds = new Set(pages
+    .filter(({ steps }) => steps.some(({ id }) => id in answers))
+    .map(({ id }) => id))
+
+  return Object.fromEntries(pages
+    .flatMap(({ steps }) => steps)
+    .flatMap(step => ('options' in step ? step.options : [])
+      .filter(({ next }) => next?.kind === AskFormNextKind.Page && draftedPageIds.has(next.pageId))
+      .map(({ value }) => [step.id, { choice: value }])))
+}
 
 // Like the API: a row needs a choice, and "not sure" needs its note while other choices take none.
 const isFinishedRowAnswer = (answer: AskFormRowAnswer) =>
@@ -56,16 +70,7 @@ export const put = createMockEndpoint<UnifiedAskFormSubmissionResult | undefined
       throw HttpResponse.json(apiError('Per-transaction answers are required', { type: 'BadRequest' }), { status: 400 })
     }
 
-    // Like the API, answer the choice that leads to the drafted page, so the task reopens on it.
-    const { pages } = existing.form
-    const draftedPageIds = new Set(pages
-      .filter(({ steps }) => steps.some(({ id }) => id in answers))
-      .map(({ id }) => id))
-    const entryAnswers = Object.fromEntries(pages
-      .flatMap(({ steps }) => steps)
-      .flatMap(step => ('options' in step ? step.options : [])
-        .filter(({ next }) => next?.kind === AskFormNextKind.Page && draftedPageIds.has(next.pageId))
-        .map(({ value }) => [step.id, { choice: value }])))
+    const entryAnswers = toEntryAnswers(existing.form.pages, answers)
     const task = patchUnifiedAskFormTaskInStore(taskId, task => ({ ...task, answers: { ...entryAnswers, ...answers } })) ?? existing
 
     return toResponse({ task, categorized: false })

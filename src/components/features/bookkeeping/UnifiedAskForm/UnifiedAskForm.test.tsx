@@ -89,7 +89,9 @@ const seedTaskInPeriods = (task: UnifiedAskFormTask) => {
   bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
 }
 
-const DEBOUNCE_SETTLED_MS = 700
+const officeDraftFor = (...transactionIds: string[]) => ({
+  body: { answers: { rows: { transaction_answers: transactionIds.map(transaction_id => ({ transaction_id, answer: { choice: OFFICE } })) } } },
+})
 
 const itemiseTransactions = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
@@ -241,13 +243,12 @@ describe('UnifiedAskForm', () => {
     await user.click(screen.getByRole('button', { name: /COSTCO GAS/ }))
     await user.click(within(screen.getByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Office Expenses' }))
     await user.click(screen.getByRole('button', { name: 'Close' }))
-    await waitFor(() => expect(onTaskChange).toHaveBeenCalledWith(null))
+    expect(onTaskChange).toHaveBeenCalledWith(null)
     unmount()
 
+    await waitFor(() => expect(findUnifiedAskFormTaskInStore(task.id)?.answers?.rows).toBeDefined())
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining({
-      body: { answers: { rows: { transaction_answers: [{ transaction_id: 'txn-2', answer: { choice: OFFICE } }] } } },
-    }))
+    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining(officeDraftFor('txn-2')))
     const draft = findUnifiedAskFormTaskInStore(task.id)
     if (!draft) throw new Error('Expected the saved task fixture')
     renderItem(draft)
@@ -258,7 +259,7 @@ describe('UnifiedAskForm', () => {
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
   })
 
-  it('keeps the draft when a refetch links another transaction, without saving it again', async () => {
+  it('keeps the finished rows in the draft when a refetch links another transaction', async () => {
     const task = counterpartyTask()
     seedTaskInPeriods(task)
     const onDraft = spyOnEndpoint(putUnifiedAskFormDraft)
@@ -270,10 +271,10 @@ describe('UnifiedAskForm', () => {
 
     const linked = { id: 'txn-3', date: new Date('2025-02-25T00:00:00.000Z'), amount: -1999, description: 'COSTCO PHARMACY', accountName: null, accountMask: null }
     rerender(itemFor({ ...task, transactions: [...TRANSACTIONS, linked] }))
-    await new Promise(resolve => setTimeout(resolve, DEBOUNCE_SETTLED_MS))
 
     expect(screen.getByText('1 of 3 categorized')).toBeInTheDocument()
-    expect(onDraft).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(2))
+    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining(officeDraftFor('txn-1')))
   })
 
   it('goes back to the first page after a double press on Next', async () => {

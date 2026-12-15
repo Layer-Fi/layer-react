@@ -3,9 +3,12 @@ import { type AskFormAnswer, type AskFormAnswers } from '@schemas/features/bookk
 import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { toStepAnswer } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
 import { isPageComplete, isRowComplete } from '@features/bookkeeping/UnifiedAskForm/utils/completion'
-import { type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
+import { type AskFormStepValues, type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 import { getPageNext } from '@features/bookkeeping/UnifiedAskForm/utils/routing'
-import { isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
+import { type AskFormStepFields, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
+
+const toFinishedRowsAnswer = (step: AskFormStepFields, stepValues: AskFormStepValues, transactionIds: ReadonlyArray<string>) =>
+  toStepAnswer(step, { ...stepValues, rows: stepValues.rows.filter(row => isRowComplete(step, row)) }, transactionIds)
 
 /** What a draft can hold: the API keeps per-transaction rows only, and only finished ones. */
 export const toDraftAnswers = (
@@ -15,10 +18,7 @@ export const toDraftAnswers = (
 ): AskFormAnswers | null => {
   const entries = pages.flatMap(page => page.steps.filter(isSheetStep).flatMap((step): [string, AskFormAnswer][] => {
     const stepValues = values.pages[page.id]?.[step.id]
-    if (!stepValues) return []
-
-    const rows = stepValues.rows.filter(row => isRowComplete(step, row))
-    const answer = toStepAnswer(step, { ...stepValues, rows }, transactionIds)
+    const answer = stepValues ? toFinishedRowsAnswer(step, stepValues, transactionIds) : null
 
     return answer ? [[step.id, answer]] : []
   }))
