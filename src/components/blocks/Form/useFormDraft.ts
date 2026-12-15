@@ -4,7 +4,7 @@ import { useDebounce } from '@hooks/utils/debouncing/useDebounce'
 import { useLatestRef } from '@hooks/utils/react/useLatestRef'
 
 type DraftableFormStore<TValues> = {
-  state: { values: TValues, isSubmitting: boolean }
+  state: { values: TValues, isDirty: boolean, isSubmitting: boolean }
   subscribe: (listener: () => void) => { unsubscribe: () => void }
 }
 
@@ -50,25 +50,30 @@ const createLatestWinsQueue = <T>(send: (item: T) => Promise<unknown>) => {
   }
 }
 
-/** Touch, blur and validation also update the store; only a new values object counts as a change. */
-const subscribeToValues = <TValues>(store: DraftableFormStore<TValues>, listener: (values: TValues) => void) => {
-  let lastValues = store.state.values
+/** Calls `listener` when `select` picks a new value out of the store; other store updates are ignored. */
+const subscribeTo = <TState, TSelected>(
+  store: { state: TState, subscribe: (listener: () => void) => { unsubscribe: () => void } },
+  select: (state: TState) => TSelected,
+  listener: (selected: TSelected) => void,
+) => {
+  let last = select(store.state)
 
   const subscription = store.subscribe(() => {
-    const { values } = store.state
-    if (values === lastValues) return
+    const next = select(store.state)
+    if (next === last) return
 
-    lastValues = values
-    listener(values)
+    last = next
+    listener(next)
   })
 
   return () => subscription.unsubscribe()
 }
 
 /**
- * Saves a form's values whenever one changes: debounced, one request at a time with the newest
- * draft winning, and dropped once a submit starts. A host about to leave the form calls `flush`,
- * which sends a pending draft right away instead of after the debounce.
+ * Saves the form's values as the customer edits them: debounced, one request at a time with the
+ * newest draft winning, never while a submit runs, and never for values the customer did not change
+ * (a reset or a refetch of an untouched form). A host about to leave the form calls `flush`, which
+ * sends a pending draft right away instead of after the debounce.
  */
 export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }: UseFormDraftProps<TValues, TDraft>) => {
   const optionsRef = useLatestRef({ isEnabled, toDraft, save })
@@ -76,14 +81,16 @@ export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }
 
   const scheduleSave = useDebounce((values: TValues) => {
     const { isEnabled: isSavingEnabled, toDraft: valuesToDraft } = optionsRef.current
-    if (!isSavingEnabled || form.store.state.isSubmitting) return
+    const { isDirty, isSubmitting } = form.store.state
+    if (!isSavingEnabled || !isDirty || isSubmitting) return
 
     const draft = valuesToDraft(values)
     if (draft === null) queue.clear()
     else queue.push(draft)
   })
 
-  useEffect(() => subscribeToValues(form.store, scheduleSave), [form, scheduleSave])
+  // Touch, blur and validation also update the store; only a new values object is a change.
+  useEffect(() => subscribeTo(form.store, state => state.values, scheduleSave), [form, scheduleSave])
 
   // A save that was never flushed stays unsent; one already queued still goes out.
   useEffect(() => () => scheduleSave.cancel(), [scheduleSave])

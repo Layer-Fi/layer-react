@@ -114,7 +114,8 @@ validator gates that step, and `onGroupSubmit` moves to the next one. `useStepNa
 A form whose answers should outlive the page saves them with `useFormDraft` (`@blocks/Form/useFormDraft`).
 It watches `form.store` for a new values object, so it also sees values set from outside a field
 while ignoring touch, blur and validation updates, and it owns the saving: debounce, one request
-in flight with the newest draft winning, and drop a pending draft once `handleSubmit` starts.
+in flight with the newest draft winning, nothing while a submit runs, and nothing for a form the
+customer has not touched (`isDirty`), which is what makes a reset or a reopened draft send nothing.
 Sending the same draft twice is fine; the endpoint replaces the whole draft each time.
 
 ```ts

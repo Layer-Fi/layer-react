@@ -94,6 +94,23 @@ describe('useFormDraft', () => {
     expect(save).not.toHaveBeenCalled()
   })
 
+  it('does not draft a change the submit itself makes, such as a reset', async () => {
+    const save = vi.fn(() => Promise.resolve())
+    const { result } = renderHook(() => {
+      const form = useAppForm<Values>({
+        defaultValues: { name: 'Ada', note: '' },
+        onSubmit: ({ formApi }) => formApi.reset({ name: 'Ada L', note: '' }),
+      })
+      useFormDraft({ form, isEnabled: true, toDraft, save })
+      return form
+    })
+
+    await act(() => result.current.handleSubmit())
+    await settle(1000)
+
+    expect(save).not.toHaveBeenCalled()
+  })
+
   it('flushes a pending draft right away, after the one in flight if there is one', async () => {
     const first = deferred<void>()
     const save = vi.fn<(draft: Draft) => Promise<void>>().mockReturnValueOnce(first.promise).mockResolvedValue(undefined)

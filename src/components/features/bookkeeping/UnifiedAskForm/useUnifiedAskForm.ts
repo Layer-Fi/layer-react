@@ -69,11 +69,15 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
     },
   })
 
+  // The draft names its task so one still queued when the takeover moves on cannot land on the next task.
   const { flush: flushDraft } = useFormDraft({
     form,
     isEnabled: task.status === BusinessTaskStatus.Todo,
-    toDraft: values => toDraftAnswers(pages, values, transactionIds),
-    save: answers => saveDraft({ taskId: task.id, answers }),
+    toDraft: (values) => {
+      const answers = toDraftAnswers(pages, values, transactionIds)
+      return answers && { taskId: task.id, answers }
+    },
+    save: saveDraft,
   })
 
   const isSubmitting = useStore(form.store, state => state.isSubmitting)
