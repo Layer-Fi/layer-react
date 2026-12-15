@@ -32,25 +32,34 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
   const nextTaskId = findNextIncompleteTask(tasks, task.id)?.id ?? null
   const position = tasks.findIndex(({ id }) => id === task.id)
   const [isListOpen, setIsListOpen] = useState(false)
+  const [isLeaving, setIsLeaving] = useState(false)
 
   const onSaved = useCallback(({ categorized }: UnifiedAskFormSubmissionResult) => {
     if (categorized) eventCallbacks?.onTransactionCategorized?.()
     onTaskChange(nextTaskId)
   }, [eventCallbacks, nextTaskId, onTaskChange])
 
-  const { form, isSubmitting } = useUnifiedAskForm({ task, onSaved })
+  const { form, isSubmitting, flushDraft } = useUnifiedAskForm({ task, onSaved })
   const navigation = useUnifiedAskFormNavigation({ task, form })
-  const isPending = isSubmitting || navigation.routing === 'loading'
+  const isPending = isLeaving || isSubmitting || navigation.routing === 'loading'
+  const leaveTask = useCallback((id: string | null) => {
+    if (isPending || id === task.id) return
+    setIsLeaving(true)
+    void flushDraft().then((saved) => {
+      if (saved) onTaskChange(id)
+      setIsLeaving(false)
+    })
+  }, [flushDraft, isPending, onTaskChange, task.id])
 
   const slots = useMemo(() => ({
     FooterAction: nextTaskId
       ? (
-        <Button variant='outlined' isDisabled={isPending} onPress={() => onTaskChange(nextTaskId)}>
+        <Button variant='outlined' isDisabled={isPending} onPress={() => leaveTask(nextTaskId)}>
           {t('bookkeeping:TasksTakeover.TasksTakeoverTask.action.skip', 'Skip')}
         </Button>
       )
       : null,
-  }), [isPending, nextTaskId, onTaskChange, t])
+  }), [isPending, leaveTask, nextTaskId, t])
 
   return (
     <VStack className='Layer__TasksTakeover'>
@@ -73,17 +82,22 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
           </HStack>
         </Button>
         <HStack className='Layer__TasksTakeover__HeaderSide' justify='end'>
-          <CloseButton isDisabled={isPending} onPress={() => onTaskChange(null)} />
+          <CloseButton isDisabled={isPending} onPress={() => leaveTask(null)} />
         </HStack>
       </HStack>
-      <VStack className='Layer__TasksTakeover__Body' gap='md' pbs='lg'>
+      <VStack
+        className='Layer__TasksTakeover__Body'
+        gap='md'
+        pbs='lg'
+        ref={(body) => { body?.toggleAttribute('inert', isLeaving) }}
+      >
         <VStack pi='md' gap='3xs'>
           <Heading size='sm'>{task.title}</Heading>
           {task.subtitle && <P size='md' variant='subtle'>{task.subtitle}</P>}
         </VStack>
         <UnifiedAskForm task={task} form={form} navigation={navigation} isExpanded presentation='takeover' slots={slots} />
       </VStack>
-      <TasksTakeoverTaskList tasks={tasks} isOpen={isListOpen} onOpenChange={setIsListOpen} onTaskChange={onTaskChange} />
+      <TasksTakeoverTaskList tasks={tasks} isOpen={isListOpen} onOpenChange={setIsListOpen} onTaskChange={leaveTask} />
     </VStack>
   )
 }

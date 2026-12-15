@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { isCompletedTask, isIncompleteTask } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
@@ -17,6 +17,16 @@ type TasksListDesktopProps = {
 export const TasksListDesktop = ({ tasks, pageSize }: TasksListDesktopProps) => {
   const taskListItemRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const requestAnimationFrameRef = useRef<number | null>(null)
+  const draftFlushes = useRef(new Set<() => Promise<boolean>>())
+  const [isChangingPage, setIsChangingPage] = useState(false)
+
+  const registerDraftFlush = useCallback((flush: () => Promise<boolean>) => {
+    const flushes = draftFlushes.current
+    flushes.add(flush)
+    return () => {
+      flushes.delete(flush)
+    }
+  }, [])
 
   // A completing task briefly renders twice under one id; ignoring null keeps the exiting row from erasing the new one.
   const setItemRef = useCallback((id: string) => (el: HTMLDivElement | null) => {
@@ -52,11 +62,19 @@ export const TasksListDesktop = ({ tasks, pageSize }: TasksListDesktopProps) => 
   }, [])
 
   const { onPageChange, pageItems, pageIndex } = usePaginatedList({ data: tasks, pageSize })
+  const changePage = (page: number) => {
+    if (isChangingPage || page === pageIndex + 1) return
+    setIsChangingPage(true)
+    void Promise.all(Array.from(draftFlushes.current, flush => flush())).then((saved) => {
+      if (saved.every(Boolean)) onPageChange(page)
+      setIsChangingPage(false)
+    })
+  }
 
   const indexFirstIncomplete = pageItems.findIndex(task => isIncompleteTask(task))
 
   return (
-    <VStack className='Layer__tasks-list'>
+    <VStack className='Layer__tasks-list' ref={(list) => { list?.toggleAttribute('inert', isChangingPage) }}>
       <AnimatedPresenceList key={pageIndex}>
         {pageItems.map((task, index) => (
           <TasksListItem
@@ -66,6 +84,7 @@ export const TasksListDesktop = ({ tasks, pageSize }: TasksListDesktopProps) => 
             task={task}
             defaultOpen={index === indexFirstIncomplete}
             onExpandTask={onExpandTask(task.id)}
+            registerDraftFlush={registerDraftFlush}
           />
         ))}
       </AnimatedPresenceList>
@@ -74,7 +93,7 @@ export const TasksListDesktop = ({ tasks, pageSize }: TasksListDesktopProps) => 
           currentPage={pageIndex + 1}
           totalCount={tasks.length}
           pageSize={pageSize}
-          onPageChange={onPageChange}
+          onPageChange={changePage}
         />
       )}
     </VStack>
