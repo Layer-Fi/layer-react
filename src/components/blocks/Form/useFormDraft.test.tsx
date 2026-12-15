@@ -9,10 +9,12 @@ type Draft = { name: string }
 
 const toDraft = ({ name }: Values): Draft | null => (name.trim() ? { name } : null)
 
+const keepSubmitting = () => new Promise<void>(() => {})
+
 const useDraftedForm = ({ save, isEnabled = true }: { save: (draft: Draft) => Promise<unknown>, isEnabled?: boolean }) => {
   const form = useAppForm<Values>({
     defaultValues: { name: 'Ada', note: '' },
-    onSubmit: () => new Promise<void>(() => {}),
+    onSubmit: keepSubmitting,
   })
   const { flush } = useFormDraft({ form, isEnabled, toDraft, save })
 

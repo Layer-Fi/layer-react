@@ -91,6 +91,12 @@ const seedTaskInPeriods = (task: UnifiedAskFormTask) => {
 
 const DEBOUNCE_SETTLED_MS = 700
 
+const itemiseTransactions = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+}
+
 const connectAccountResolving = (isConnected: boolean) => ({ addConnection: vi.fn(() => Promise.resolve(isConnected)) })
 
 const connectOnlyTask = () => makeUnifiedAskFormTask({
@@ -201,9 +207,7 @@ describe('UnifiedAskForm', () => {
     await user.click(screen.getByRole('button', { name: 'Back' }))
     await waitFor(() => expect(screen.queryByText(/Should we assume/)).not.toBeInTheDocument())
 
-    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+    await itemiseTransactions(user)
 
     await user.click(screen.getByRole('radio', { name: 'Office Expenses' }))
     await user.click(screen.getByRole('radio', { name: 'Business Meals' }))
@@ -260,9 +264,7 @@ describe('UnifiedAskForm', () => {
     const onDraft = spyOnEndpoint(putUnifiedAskFormDraft)
     const { user, rerender } = renderItem(task)
 
-    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+    await itemiseTransactions(user)
     await user.click(screen.getByRole('radio', { name: 'Office Expenses' }))
     await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1))
 
@@ -293,9 +295,7 @@ describe('UnifiedAskForm', () => {
     spyOnSubmit(task)
     const { user } = renderItem(task)
 
-    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+    await itemiseTransactions(user)
 
     await user.click(screen.getByRole('radio', { name: 'Something else' }))
     await user.type(screen.getByRole('textbox'), 'Bulk paper towels for the office')

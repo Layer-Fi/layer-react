@@ -32,25 +32,20 @@ export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }
   const pending = useRef<TDraft | null>(null)
   const inFlight = useRef<Promise<void> | null>(null)
 
-  const sendPending = useCallback(function send(): Promise<void> {
-    const draft = pending.current
-    if (draft === null) return Promise.resolve()
+  const drain = useCallback(async () => {
+    while (pending.current !== null) {
+      const draft = pending.current
+      const previous = lastSent.current
+      pending.current = null
+      lastSent.current = draft
 
-    const previous = lastSent.current
-    pending.current = null
-    lastSent.current = draft
-
-    const write = saveRef.current(draft)
-      .catch(() => {
+      try {
+        await saveRef.current(draft)
+      }
+      catch {
         lastSent.current = previous
-      })
-      .then(() => {
-        inFlight.current = null
-        return send()
-      })
-    inFlight.current = write
-
-    return write
+      }
+    }
   }, [saveRef])
 
   const scheduleSave = useDebounce((values: TValues) => {
@@ -63,7 +58,9 @@ export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }
     }
 
     pending.current = draft
-    if (!inFlight.current) void sendPending()
+    inFlight.current ??= drain().finally(() => {
+      inFlight.current = null
+    })
   })
 
   useEffect(() => {
@@ -82,7 +79,7 @@ export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }
     return () => subscription.unsubscribe()
   }, [form, scheduleSave])
 
-  // A save started after unmount would run against SWR state the provider may already have torn down.
+  // A save started after unmount can outlive the providers it depends on.
   useEffect(() => () => {
     scheduleSave.cancel()
     pending.current = null

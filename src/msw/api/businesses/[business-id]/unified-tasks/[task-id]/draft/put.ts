@@ -2,7 +2,7 @@ import { Schema } from 'effect'
 import { HttpResponse } from 'msw'
 
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
-import { isChoiceAnswer, isTextAnswer, isTransactionAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
+import { type AskFormRowAnswer, isChoiceAnswer, isTextAnswer, isTransactionAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
 import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { UnifiedAskFormSubmissionSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
 import {
@@ -10,6 +10,7 @@ import {
   UnifiedAskFormSubmissionResultSchema,
 } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmissionResult'
 
+import { ASK_FORM_STEP_IDS, COUNTERPARTY_ASK_FORM_VALUES } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 import {
   findUnifiedAskFormTaskInStore,
   patchUnifiedAskFormTaskInStore,
@@ -21,6 +22,12 @@ import { decodeRequestBody, readRequestJson } from '@msw/utils/request'
 const encodeResult = Schema.encodeSync(UnifiedAskFormSubmissionResultSchema)
 
 const toResponse = (result: UnifiedAskFormSubmissionResult) => apiData(encodeResult(result))
+
+// Like the API: a row needs a choice, and "not sure" needs its note while other choices take none.
+const isFinishedRowAnswer = (answer: AskFormRowAnswer) =>
+  isChoiceAnswer(answer) && (answer.choice === COUNTERPARTY_ASK_FORM_VALUES.notSure
+    ? isTextAnswer(answer.followUp) && answer.followUp.text.trim() !== ''
+    : !answer.followUp)
 
 export const put = createMockEndpoint<UnifiedAskFormSubmissionResult | undefined, ReturnType<typeof toResponse>>({
   method: 'put',
@@ -43,10 +50,8 @@ export const put = createMockEndpoint<UnifiedAskFormSubmissionResult | undefined
       throw HttpResponse.json(apiError('Task has already been answered', { type: 'Forbidden', errorEnum: 'BusinessTaskAlreadyCompleted' }), { status: 403 })
     }
 
-    const { rows } = answers
-    if (!isTransactionAnswers(rows) || !rows.transactionAnswers.length || rows.transactionAnswers.some(({ answer }) => (
-      !isChoiceAnswer(answer) || (answer.choice === 'not_sure' ? !isTextAnswer(answer.followUp) || !answer.followUp.text.trim() : !!answer.followUp)
-    ))) {
+    const rows = answers[ASK_FORM_STEP_IDS.rows]
+    if (!isTransactionAnswers(rows) || !rows.transactionAnswers.length || !rows.transactionAnswers.every(({ answer }) => isFinishedRowAnswer(answer))) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw HttpResponse.json(apiError('Per-transaction answers are required', { type: 'BadRequest' }), { status: 400 })
     }
