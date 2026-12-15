@@ -91,3 +91,25 @@ export const AnnouncementBanner: Story = {
     msw: { handlers: [announcementBannerHandler, ...handlers] },
   },
 }
+
+export const LedgerEntrySourceDetail: Story = {
+  render: args => (
+    <UnifiedReports
+      {...args}
+      renderInAppLink={({ entityName }) => <a href='https://layerfi.com' target='_blank' rel='noreferrer'>{entityName}</a>}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    const [lineItemAmount] = await canvas.findAllByRole('button', { name: /\$/ }, { timeout: 10_000 })
+    if (!lineItemAmount) throw new Error('the report has no drillable line item')
+    await userEvent.click(lineItemAmount)
+
+    const [entryType] = await canvas.findAllByRole('button', { name: 'Journal Entry' }, { timeout: 10_000 })
+    if (!entryType) throw new Error('the drill-down has no journal entry line')
+    await userEvent.click(entryType)
+
+    await canvas.findByText('Transaction source')
+  },
+}

@@ -4,6 +4,7 @@ import { createStore, type StoreApi, useStore } from 'zustand'
 
 import type { UnifiedReportsInitialState } from '@internal-types/features/unifiedReports/initialState'
 import { LayerEventComponent, LayerEventType } from '@schemas/common/layerEvents'
+import { type LedgerEntrySourceType } from '@schemas/features/generalLedger/ledgerEntrySource'
 import { isActiveTagValueDefinition, type TagValueDefinition } from '@schemas/features/tags/tagValueDefinition'
 import {
   type ReportConfig,
@@ -32,6 +33,8 @@ type UnifiedReportStoreActions = {
   setBaseReport: (report: ReportConfig) => void
   openDetailReport: (params: DetailReportConfig) => void
   closeDetailReport: () => void
+  openLedgerEntrySource: (source: LedgerEntrySourceType) => void
+  closeLedgerEntrySource: () => void
   setGroupBy: (groupBy: DateGroupBy | null) => void
   setReportingBasis: (reportingBasis: UnifiedReportReportingBasis | null) => void
   setSelectedTagValues: (selectedTagValues: ReadonlyArray<TagValueDefinition>) => void
@@ -40,6 +43,7 @@ type UnifiedReportStoreActions = {
 type UnifiedReportStoreShape = {
   baseReport: ReportConfig | null
   detailReportConfig: DetailReportConfig | null
+  selectedLedgerEntrySource: LedgerEntrySourceType | null
   groupBy: DateGroupBy | null
   reportingBasis: UnifiedReportReportingBasis | null
   selectedTagValues: ReadonlyArray<TagValueDefinition>
@@ -56,6 +60,7 @@ const UnifiedReportStoreContext = createContext(
   createStore<UnifiedReportStoreShape>(() => ({
     baseReport: null,
     detailReportConfig: null,
+    selectedLedgerEntrySource: null,
     groupBy: DateGroupBy.AllTime,
     reportingBasis: null,
     selectedTagValues: [],
@@ -64,6 +69,8 @@ const UnifiedReportStoreContext = createContext(
       setBaseReport: () => {},
       openDetailReport: () => {},
       closeDetailReport: () => {},
+      openLedgerEntrySource: () => {},
+      closeLedgerEntrySource: () => {},
       setGroupBy: () => {},
       setReportingBasis: () => {},
       setSelectedTagValues: () => {},
@@ -132,6 +139,23 @@ export function useDetailUnifiedReport() {
 export function useOpenDetailReport() {
   const store = useContext(UnifiedReportStoreContext)
   return useStore(store, state => state.actions.openDetailReport)
+}
+
+export function useOpenLedgerEntrySource() {
+  const store = useContext(UnifiedReportStoreContext)
+  return useStore(store, state => state.actions.openLedgerEntrySource)
+}
+
+export function useSelectedLedgerEntrySource() {
+  const store = useContext(UnifiedReportStoreContext)
+
+  const selectedLedgerEntrySource = useStore(store, state => state.selectedLedgerEntrySource)
+  const closeLedgerEntrySource = useStore(store, state => state.actions.closeLedgerEntrySource)
+
+  return useMemo(
+    () => ({ selectedLedgerEntrySource, closeLedgerEntrySource }),
+    [selectedLedgerEntrySource, closeLedgerEntrySource],
+  )
 }
 
 export function useUnifiedReportGroupByParam() {
@@ -249,6 +273,7 @@ const createUnifiedReportStore = (dateSelectionMode: DateSelectionMode) =>
   createStore<UnifiedReportStoreShape>(set => ({
     baseReport: null,
     detailReportConfig: null,
+    selectedLedgerEntrySource: null,
     groupBy: DateGroupBy.AllTime,
     reportingBasis: null,
     selectedTagValues: [],
@@ -258,11 +283,14 @@ const createUnifiedReportStore = (dateSelectionMode: DateSelectionMode) =>
         set({
           baseReport,
           detailReportConfig: null,
+          selectedLedgerEntrySource: null,
           reportingBasis: getInitialReportingBasis(baseReport),
           selectedTagValues: baseReport.tagControl?.initialSelectedTags.filter(isActiveTagValueDefinition) ?? [],
         }),
-      openDetailReport: (detailReportConfig: DetailReportConfig) => set({ detailReportConfig }),
-      closeDetailReport: () => set({ detailReportConfig: null }),
+      openDetailReport: (detailReportConfig: DetailReportConfig) => set({ detailReportConfig, selectedLedgerEntrySource: null }),
+      closeDetailReport: () => set({ detailReportConfig: null, selectedLedgerEntrySource: null }),
+      openLedgerEntrySource: (selectedLedgerEntrySource: LedgerEntrySourceType) => set({ selectedLedgerEntrySource }),
+      closeLedgerEntrySource: () => set({ selectedLedgerEntrySource: null }),
       setGroupBy: (groupBy: DateGroupBy | null) => set({ groupBy }),
       setReportingBasis: (reportingBasis: UnifiedReportReportingBasis | null) => set({ reportingBasis }),
       setSelectedTagValues: (selectedTagValues: ReadonlyArray<TagValueDefinition>) =>
