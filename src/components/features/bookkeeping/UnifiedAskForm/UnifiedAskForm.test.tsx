@@ -26,6 +26,8 @@ import {
   textFollowUp,
   textStep,
 } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { bookkeepingPeriodStore, findUnifiedAskFormTaskInStore } from '@msw/api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/store'
+import { put as putUnifiedAskFormDraft } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/draft/put'
 import { post as postAskFormNextPage } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/next-page/post'
 import { post as postUnifiedAskFormResponse } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/response/post'
 import { del as deleteUnifiedAskFormDocument } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/upload/[document-id]/delete'
@@ -70,15 +72,32 @@ const lockedKindTask = (answer: AskFormChoiceAnswer) => makeUnifiedAskFormTask({
   }])),
 })
 
+const itemFor = (task: UnifiedAskFormTask, linkedAccounts?: Partial<LinkedAccountsContextType>) => (
+  <LinkedAccountsContext.Provider value={makeLinkedAccountsContext(linkedAccounts)}>
+    <TasksListItem task={task} defaultOpen />
+  </LinkedAccountsContext.Provider>
+)
+
 const renderItem = (task: UnifiedAskFormTask, linkedAccounts?: Partial<LinkedAccountsContextType>) => ({
   user: userEvent.setup(),
-  ...render(
-    <LinkedAccountsContext.Provider value={makeLinkedAccountsContext(linkedAccounts)}>
-      <TasksListItem task={task} defaultOpen />
-    </LinkedAccountsContext.Provider>,
-    { wrapper: LayerTestProvider },
-  ),
+  ...render(itemFor(task, linkedAccounts), { wrapper: LayerTestProvider }),
 })
+
+const seedTaskInPeriods = (task: UnifiedAskFormTask) => {
+  const [period] = bookkeepingPeriodStore.all()
+  if (!period) throw new Error('Expected a bookkeeping period fixture')
+  bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
+}
+
+const officeDraftFor = (...transactionIds: string[]) => ({
+  body: { answers: { rows: { transaction_answers: transactionIds.map(transaction_id => ({ transaction_id, answer: { choice: OFFICE } })) } } },
+})
+
+const itemiseTransactions = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+}
 
 const connectAccountResolving = (isConnected: boolean) => ({ addConnection: vi.fn(() => Promise.resolve(isConnected)) })
 
@@ -190,9 +209,7 @@ describe('UnifiedAskForm', () => {
     await user.click(screen.getByRole('button', { name: 'Back' }))
     await waitFor(() => expect(screen.queryByText(/Should we assume/)).not.toBeInTheDocument())
 
-    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+    await itemiseTransactions(user)
 
     await user.click(screen.getByRole('radio', { name: 'Office Expenses' }))
     await user.click(screen.getByRole('radio', { name: 'Business Meals' }))
@@ -210,6 +227,54 @@ describe('UnifiedAskForm', () => {
         },
       },
     })
+  })
+
+  it('saves the finished per-transaction answers as a draft when the customer leaves, and reopens on them', async () => {
+    const task = counterpartyTask()
+    seedTaskInPeriods(task)
+    const onSubmit = spyOnSubmit(task)
+    const onDraft = spyOnEndpoint(putUnifiedAskFormDraft)
+    const onTaskChange = vi.fn()
+    const user = userEvent.setup()
+    const { unmount } = render(<TasksTakeover tasks={[task]} taskId={task.id} onTaskChange={onTaskChange} />, { wrapper: LayerTestProvider })
+
+    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
+    await user.click(within(await screen.findByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Something else' }))
+    await user.click(screen.getByRole('button', { name: /COSTCO GAS/ }))
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Office Expenses' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onTaskChange).toHaveBeenCalledWith(null)
+    unmount()
+
+    await waitFor(() => expect(findUnifiedAskFormTaskInStore(task.id)?.answers?.rows).toBeDefined())
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining(officeDraftFor('txn-2')))
+    const draft = findUnifiedAskFormTaskInStore(task.id)
+    if (!draft) throw new Error('Expected the saved task fixture')
+    renderItem(draft)
+
+    expect(screen.getByText('Can you share more about what each transaction was for below?')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /COSTCO GAS.*Office Expenses/ })).toBeInTheDocument()
+    expect(screen.getByText('1 of 2 categorized')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
+  })
+
+  it('keeps the finished rows in the draft when a refetch links another transaction', async () => {
+    const task = counterpartyTask()
+    seedTaskInPeriods(task)
+    const onDraft = spyOnEndpoint(putUnifiedAskFormDraft)
+    const { user, rerender } = renderItem(task)
+
+    await itemiseTransactions(user)
+    await user.click(screen.getByRole('radio', { name: 'Office Expenses' }))
+    await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1))
+
+    const linked = { id: 'txn-3', date: new Date('2025-02-25T00:00:00.000Z'), amount: -1999, description: 'COSTCO PHARMACY', accountName: null, accountMask: null }
+    rerender(itemFor({ ...task, transactions: [...TRANSACTIONS, linked] }))
+
+    expect(screen.getByText('1 of 3 categorized')).toBeInTheDocument()
+    await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(2))
+    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining(officeDraftFor('txn-1')))
   })
 
   it('goes back to the first page after a double press on Next', async () => {
@@ -231,9 +296,7 @@ describe('UnifiedAskForm', () => {
     spyOnSubmit(task)
     const { user } = renderItem(task)
 
-    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+    await itemiseTransactions(user)
 
     await user.click(screen.getByRole('radio', { name: 'Something else' }))
     await user.type(screen.getByRole('textbox'), 'Bulk paper towels for the office')

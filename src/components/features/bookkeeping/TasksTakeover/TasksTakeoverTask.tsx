@@ -38,19 +38,23 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
     onTaskChange(nextTaskId)
   }, [eventCallbacks, nextTaskId, onTaskChange])
 
-  const { form, isSubmitting } = useUnifiedAskForm({ task, onSaved })
+  const { form, isSubmitting, flushDraft } = useUnifiedAskForm({ task, onSaved })
   const navigation = useUnifiedAskFormNavigation({ task, form })
   const isPending = isSubmitting || navigation.routing === 'loading'
+  const changeTask = useCallback((id: string | null) => {
+    flushDraft()
+    onTaskChange(id)
+  }, [flushDraft, onTaskChange])
 
   const slots = useMemo(() => ({
     FooterAction: nextTaskId
       ? (
-        <Button variant='outlined' isDisabled={isPending} onPress={() => onTaskChange(nextTaskId)}>
+        <Button variant='outlined' isDisabled={isPending} onPress={() => changeTask(nextTaskId)}>
           {t('bookkeeping:TasksTakeover.TasksTakeoverTask.action.skip', 'Skip')}
         </Button>
       )
       : null,
-  }), [isPending, nextTaskId, onTaskChange, t])
+  }), [isPending, changeTask, nextTaskId, t])
 
   return (
     <VStack className='Layer__TasksTakeover'>
@@ -73,7 +77,7 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
           </HStack>
         </Button>
         <HStack className='Layer__TasksTakeover__HeaderSide' justify='end'>
-          <CloseButton isDisabled={isPending} onPress={() => onTaskChange(null)} />
+          <CloseButton isDisabled={isPending} onPress={() => changeTask(null)} />
         </HStack>
       </HStack>
       <VStack className='Layer__TasksTakeover__Body' gap='md' pbs='lg'>
@@ -83,7 +87,7 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
         </VStack>
         <UnifiedAskForm task={task} form={form} navigation={navigation} isExpanded presentation='takeover' slots={slots} />
       </VStack>
-      <TasksTakeoverTaskList tasks={tasks} isOpen={isListOpen} onOpenChange={setIsListOpen} onTaskChange={onTaskChange} />
+      <TasksTakeoverTaskList tasks={tasks} isOpen={isListOpen} onOpenChange={setIsListOpen} onTaskChange={changeTask} />
     </VStack>
   )
 }
