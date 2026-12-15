@@ -32,6 +32,7 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
   const nextTaskId = findNextIncompleteTask(tasks, task.id)?.id ?? null
   const position = tasks.findIndex(({ id }) => id === task.id)
   const [isListOpen, setIsListOpen] = useState(false)
+  const [isLeaving, setIsLeaving] = useState(false)
 
   const onSaved = useCallback(({ categorized }: UnifiedAskFormSubmissionResult) => {
     if (categorized) eventCallbacks?.onTransactionCategorized?.()
@@ -40,10 +41,15 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
 
   const { form, isSubmitting, flushDraft } = useUnifiedAskForm({ task, onSaved })
   const navigation = useUnifiedAskFormNavigation({ task, form })
-  const isPending = isSubmitting || navigation.routing === 'loading'
+  const isPending = isLeaving || isSubmitting || navigation.routing === 'loading'
   const leaveTask = useCallback((id: string | null) => {
-    void flushDraft().then(() => onTaskChange(id))
-  }, [flushDraft, onTaskChange])
+    if (isPending || id === task.id) return
+    setIsLeaving(true)
+    void flushDraft().then((saved) => {
+      if (saved) onTaskChange(id)
+      setIsLeaving(false)
+    })
+  }, [flushDraft, isPending, onTaskChange, task.id])
 
   const slots = useMemo(() => ({
     FooterAction: nextTaskId
@@ -79,7 +85,12 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
           <CloseButton isDisabled={isPending} onPress={() => leaveTask(null)} />
         </HStack>
       </HStack>
-      <VStack className='Layer__TasksTakeover__Body' gap='md' pbs='lg'>
+      <VStack
+        className='Layer__TasksTakeover__Body'
+        gap='md'
+        pbs='lg'
+        ref={(body) => { body?.toggleAttribute('inert', isLeaving) }}
+      >
         <VStack pi='md' gap='3xs'>
           <Heading size='sm'>{task.title}</Heading>
           {task.subtitle && <P size='md' variant='subtle'>{task.subtitle}</P>}

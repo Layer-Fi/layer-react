@@ -1,4 +1,4 @@
-import { forwardRef, useCallback } from 'react'
+import { forwardRef, useCallback, useEffect } from 'react'
 import classNames from 'classnames'
 
 import { type UnifiedAskFormSubmissionResult } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmissionResult'
@@ -16,9 +16,10 @@ type TasksListItemProps = {
   task: UnifiedAskFormTask
   defaultOpen: boolean
   onExpandTask?: (isOpen: boolean) => void
+  registerDraftFlush?: (flush: () => Promise<boolean>) => () => void
 }
 
-export const TasksListItem = forwardRef<HTMLDivElement, TasksListItemProps>(({ task, defaultOpen, onExpandTask }, ref) => {
+export const TasksListItem = forwardRef<HTMLDivElement, TasksListItemProps>(({ task, defaultOpen, onExpandTask, registerDraftFlush }, ref) => {
   const { eventCallbacks } = useLayerContext()
   const { isOpen, toggle, close } = useTasksListItemOpenState({ taskId: task.id, defaultOpen, onExpandTask })
 
@@ -27,8 +28,9 @@ export const TasksListItem = forwardRef<HTMLDivElement, TasksListItemProps>(({ t
     close()
   }, [close, eventCallbacks])
 
-  const { form, isSubmitting } = useUnifiedAskForm({ task, onSaved })
+  const { form, isSubmitting, flushDraft } = useUnifiedAskForm({ task, onSaved })
   const navigation = useUnifiedAskFormNavigation({ task, form })
+  useEffect(() => registerDraftFlush?.(flushDraft), [registerDraftFlush, flushDraft])
 
   const bodyClassName = classNames(
     'Layer__tasks-list-item__body',

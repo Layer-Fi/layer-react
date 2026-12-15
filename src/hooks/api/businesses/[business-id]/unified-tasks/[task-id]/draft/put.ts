@@ -1,12 +1,10 @@
 import { Schema } from 'effect'
 
 import { UnwrappedDataResponseSchema } from '@schemas/common/utils'
+import { isUnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTask'
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
 import { type AskFormAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
-import {
-  type UnifiedAskFormSubmissionEncoded,
-  UnifiedAskFormSubmissionSchema,
-} from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
+import { UnifiedAskFormDraftSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
 import {
   type UnifiedAskFormSubmissionResult,
   UnifiedAskFormSubmissionResultSchema,
@@ -15,18 +13,18 @@ import { UNIFIED_ASK_FORM_VERSION } from '@schemas/features/bookkeeping/business
 import { put } from '@utils/shared/api/authenticatedHttp'
 import { toDefinedSearchParameters } from '@utils/shared/request/toDefinedSearchParameters'
 import { createMutationHook } from '@hooks/utils/swr/createMutationHook'
-import { replaceTaskInPeriods, useBookkeepingPeriodsGlobalCacheActions } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
+import { useBookkeepingPeriodsGlobalCacheActions } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
 
 const UNIFIED_ASK_FORM_DRAFT_TAG_KEY = '#unified-ask-form-draft'
 
 const PutUnifiedAskFormDraftReturnSchema = UnwrappedDataResponseSchema(UnifiedAskFormSubmissionResultSchema)
 
-const encodeDraft = Schema.encodeSync(UnifiedAskFormSubmissionSchema)
+const encodeDraft = Schema.encodeSync(UnifiedAskFormDraftSchema)
 const draftQuery = toDefinedSearchParameters({ formVersion: UNIFIED_ASK_FORM_VERSION }).toString()
 
 const putUnifiedAskFormDraft = put<
   typeof PutUnifiedAskFormDraftReturnSchema.Encoded,
-  UnifiedAskFormSubmissionEncoded,
+  typeof UnifiedAskFormDraftSchema.Encoded,
   { businessId: string, taskId: string }
 >(
   ({ businessId, taskId }) =>
@@ -49,10 +47,14 @@ export const usePutUnifiedAskFormDraft = createMutationHook({
 
     // A draft that resolves after Submit must not reopen the submitted task.
     return async ({ task }: UnifiedAskFormSubmissionResult) => {
-      await patchBookkeepingPeriods((periods) => {
-        const cached = periods?.flatMap(({ tasks }) => tasks).find(({ id }) => id === task.id)
-        return cached?.status === BusinessTaskStatus.Todo ? replaceTaskInPeriods(task)(periods) : periods
-      })
+      await patchBookkeepingPeriods(periods => periods?.map(period => ({
+        ...period,
+        tasks: period.tasks.map(cached => (
+          cached.id === task.id && cached.status === BusinessTaskStatus.Todo && isUnifiedAskFormTask(cached)
+            ? { ...cached, answers: task.answers }
+            : cached
+        )),
+      })))
     }
   },
 })

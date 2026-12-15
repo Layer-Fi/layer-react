@@ -4,7 +4,8 @@ import { HttpResponse } from 'msw'
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
 import { isChoiceAnswer, isTextAnswer, isTransactionAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
 import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
-import { UnifiedAskFormSubmissionSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
+import { AskFormCategoryScope, AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
+import { UnifiedAskFormDraftSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
 import {
   type UnifiedAskFormSubmissionResult,
   UnifiedAskFormSubmissionResultSchema,
@@ -28,7 +29,7 @@ export const put = createMockEndpoint<UnifiedAskFormSubmissionResult, ReturnType
   resolve: async ({ override, request, params }) => {
     if (override) return toResponse(override)
 
-    const { answers } = decodeRequestBody(UnifiedAskFormSubmissionSchema, await readRequestJson(request))
+    const { answers } = decodeRequestBody(UnifiedAskFormDraftSchema, await readRequestJson(request))
     const taskId = String(params.taskId)
     const existing = findUnifiedAskFormTaskInStore(taskId)
 
@@ -43,16 +44,25 @@ export const put = createMockEndpoint<UnifiedAskFormSubmissionResult, ReturnType
       throw HttpResponse.json(apiError('Task has already been answered', { type: 'Forbidden', errorEnum: 'BusinessTaskAlreadyCompleted' }), { status: 403 })
     }
 
-    const { rows } = answers
-    if (!isTransactionAnswers(rows) || !rows.transactionAnswers.length || rows.transactionAnswers.some(({ answer }) => (
-      !isChoiceAnswer(answer) || (answer.choice === 'not_sure' ? !isTextAnswer(answer.followUp) || !answer.followUp.text.trim() : !!answer.followUp)
+    const { entryPageId, pages } = existing.form
+    if (pages.find(({ id }) => id === entryPageId)?.next.kind === AskFormNextKind.Server || !pages.some(({ steps }) => (
+      steps.some(step => step.type === AskFormStepType.Category && step.scope === AskFormCategoryScope.EachTransaction)
     ))) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw HttpResponse.json(apiError('This task does not support drafts', { type: 'BadRequest' }), { status: 400 })
+    }
+
+    const isClear = Object.keys(answers).length === 0
+    const { rows } = answers
+    const hasValidRows = isTransactionAnswers(rows) && rows.transactionAnswers.length > 0 && rows.transactionAnswers.every(({ answer }) => (
+      isChoiceAnswer(answer) && (answer.choice === 'not_sure' ? isTextAnswer(answer.followUp) && !!answer.followUp.text.trim() : !answer.followUp)
+    ))
+    if (!isClear && !hasValidRows) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw HttpResponse.json(apiError('Per-transaction answers are required', { type: 'BadRequest' }), { status: 400 })
     }
 
     // Like the API, answer the choice that leads to the drafted page, so the task reopens on it.
-    const { pages } = existing.form
     const draftedPageIds = new Set(pages
       .filter(({ steps }) => steps.some(({ id }) => id in answers))
       .map(({ id }) => id))
@@ -61,7 +71,7 @@ export const put = createMockEndpoint<UnifiedAskFormSubmissionResult, ReturnType
       .flatMap(step => ('options' in step ? step.options : [])
         .filter(({ next }) => next?.kind === AskFormNextKind.Page && draftedPageIds.has(next.pageId))
         .map(({ value }) => [step.id, { choice: value }])))
-    const task = patchUnifiedAskFormTaskInStore(taskId, task => ({ ...task, answers: { ...entryAnswers, ...answers } })) ?? existing
+    const task = patchUnifiedAskFormTaskInStore(taskId, task => ({ ...task, answers: isClear ? null : { ...entryAnswers, ...answers } })) ?? existing
 
     return toResponse({ task, categorized: false })
   },

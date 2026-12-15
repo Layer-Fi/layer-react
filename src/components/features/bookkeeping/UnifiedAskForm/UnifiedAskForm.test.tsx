@@ -2,15 +2,19 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { BookkeepingStatus } from '@schemas/features/bookkeeping/bookkeepingStatus'
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
 import { type AskFormChoiceAnswer } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
 import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { AskFormChecklistRequirement, AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { AskFormResolutionKind, type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
+import { useGetBookkeepingPeriods } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
 import { LinkedAccountsContext, type LinkedAccountsContextType } from '@providers/features/linkedAccounts/LinkedAccounts/LinkedAccountsContext'
+import { TasksListDesktop } from '@features/bookkeeping/TasksList/TasksListDesktop'
 import { TasksListItem } from '@features/bookkeeping/TasksListItem/TasksListItem'
 import { TasksTakeover } from '@features/bookkeeping/TasksTakeover/TasksTakeover'
 
+import { makeBookkeepingStatus } from '@fixtures/bookkeeping/mocks'
 import { makeAccountMaskAskForm } from '@fixtures/bookkeeping/unifiedAskFormTasks/accountMask'
 import { makeConfirmationAskForm } from '@fixtures/bookkeeping/unifiedAskFormTasks/confirmation'
 import { makeCounterpartyAskForm } from '@fixtures/bookkeeping/unifiedAskFormTasks/counterparty'
@@ -27,6 +31,8 @@ import {
   textStep,
 } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 import { bookkeepingPeriodStore, findUnifiedAskFormTaskInStore } from '@msw/api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/store'
+import { get as getBookkeepingStatus } from '@msw/api/businesses/[business-id]/bookkeeping/status/get'
+import { put as putAskFormDraft } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/draft/put'
 import { post as postAskFormNextPage } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/next-page/post'
 import { post as postUnifiedAskFormResponse } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/response/post'
 import { del as deleteUnifiedAskFormDocument } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/upload/[document-id]/delete'
@@ -86,6 +92,18 @@ const connectAccountResolving = (isConnected: boolean) => ({ addConnection: vi.f
 const connectOnlyTask = () => makeUnifiedAskFormTask({
   form: singlePageForm(page('connect', [connectAccountStep('connect', 'Connect this account.')])),
 })
+
+const seedTasks = (...tasks: UnifiedAskFormTask[]) => {
+  const [period] = bookkeepingPeriodStore.all()
+  if (!period) throw new Error('Expected a bookkeeping period fixture')
+  bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, ...tasks] })
+}
+
+const DraftTaskPages = ({ ids }: { ids: string[] }) => {
+  const { data } = useGetBookkeepingPeriods()
+  const tasks = data?.flatMap(period => period.tasks).filter(task => ids.includes(task.id)) ?? []
+  return <TasksListDesktop tasks={tasks} pageSize={1} />
+}
 
 const uploadFile = async (user: ReturnType<typeof userEvent.setup>, container: HTMLElement, fileName: string) => {
   const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]')
@@ -213,12 +231,11 @@ describe('UnifiedAskForm', () => {
     })
   })
 
-  it('saves per-transaction answers as a draft and reopens on them', async () => {
+  it('keeps the task open on a failed draft save and reopens on the answers after retry', async () => {
     const task = counterpartyTask()
-    const [period] = bookkeepingPeriodStore.all()
-    if (!period) throw new Error('Expected a bookkeeping period fixture')
-    bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
+    seedTasks(task)
     const onSubmit = spyOnSubmit(task)
+    server.use(putAskFormDraft.mockError({}))
     const onTaskChange = vi.fn()
     const user = userEvent.setup()
     const { unmount } = render(<TasksTakeover tasks={[task]} taskId={task.id} onTaskChange={onTaskChange} />, { wrapper: LayerTestProvider })
@@ -227,6 +244,11 @@ describe('UnifiedAskForm', () => {
     await user.click(within(await screen.findByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Something else' }))
     await user.click(screen.getByRole('button', { name: /COSTCO GAS/ }))
     await user.click(within(screen.getByRole('radiogroup', { name: 'Options' })).getByRole('radio', { name: 'Office Expenses' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(await screen.findByText('We couldn’t save your progress. Please try again.')).toBeInTheDocument()
+    expect(onTaskChange).not.toHaveBeenCalled()
+
+    server.use(putAskFormDraft.handler)
     await user.click(screen.getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(onTaskChange).toHaveBeenCalledWith(null))
     unmount()
@@ -240,6 +262,56 @@ describe('UnifiedAskForm', () => {
     expect(screen.getByRole('button', { name: /COSTCO GAS.*Office Expenses/ })).toBeInTheDocument()
     expect(screen.getByText('1 of 2 categorized')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
+  })
+
+  it('saves before paging away and does not restore a cleared last answer', async () => {
+    const task = counterpartyTask()
+    const nextTask = connectOnlyTask()
+    seedTasks(task, nextTask)
+    server.use(getBookkeepingStatus.mock(makeBookkeepingStatus({ status: BookkeepingStatus.ACTIVE })))
+    const user = userEvent.setup()
+    render(<DraftTaskPages ids={[task.id, nextTask.id]} />, { wrapper: LayerTestProvider })
+
+    await user.click(await screen.findByRole('radio', { name: 'It\'s a mix or it varies' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(await screen.findByRole('radio', { name: 'Office Expenses' }))
+    await user.click(screen.getByRole('button', { name: 'Go to next page' }))
+    expect(await screen.findByText('Connect this account.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Go to previous page' }))
+    await user.click(await screen.findByRole('button', { name: /COSTCO WHSE.*Office Expenses/ }))
+    await user.click(screen.getByRole('radio', { name: 'Something else' }))
+    await user.click(screen.getByRole('button', { name: 'Go to next page' }))
+    expect(await screen.findByText('Connect this account.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Go to previous page' }))
+
+    expect(await screen.findByText('You spent $836.45 at Costco. What were these for?')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'It\'s a mix or it varies' })).not.toBeChecked()
+  })
+
+  it('saves the last answer as a draft after final submission fails', async () => {
+    const task = counterpartyTask()
+    seedTasks(task)
+    server.use(postUnifiedAskFormResponse.mockError({}))
+    const { user, unmount } = renderItem(task)
+
+    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(await screen.findByRole('radio', { name: 'Office Expenses' }))
+    await user.click(screen.getByRole('radio', { name: 'Business Meals' }))
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(await screen.findByText('We couldn’t save that answer. Please try again.')).toBeInTheDocument()
+
+    await waitFor(() => expect(findUnifiedAskFormTaskInStore(task.id)?.answers?.rows).toEqual({
+      transactionAnswers: [
+        { transactionId: 'txn-1', answer: { choice: OFFICE } },
+        { transactionId: 'txn-2', answer: { choice: MEALS } },
+      ],
+    }))
+    const draft = findUnifiedAskFormTaskInStore(task.id)
+    if (!draft) throw new Error('Expected the saved task fixture')
+    unmount()
+    renderItem(draft)
+    expect(screen.getByRole('button', { name: /COSTCO GAS.*Business Meals/ })).toBeInTheDocument()
   })
 
   it('goes back to the first page after a double press on Next', async () => {
