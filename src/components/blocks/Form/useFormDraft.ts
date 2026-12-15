@@ -19,9 +19,11 @@ type UseFormDraftProps<TValues, TDraft> = {
 /** Sends one item at a time; while one is in flight only the newest waiting item is kept. */
 const createLatestWinsQueue = <T>(send: (item: T) => Promise<unknown>) => {
   let pending: T | null = null
-  let inFlight: Promise<void> | null = null
+  let isDraining = false
 
   const drain = async () => {
+    isDraining = true
+
     while (pending !== null) {
       const item = pending
       pending = null
@@ -33,14 +35,14 @@ const createLatestWinsQueue = <T>(send: (item: T) => Promise<unknown>) => {
         // Best effort; the next push sends again.
       }
     }
+
+    isDraining = false
   }
 
   return {
     push: (item: T) => {
       pending = item
-      inFlight ??= drain().finally(() => {
-        inFlight = null
-      })
+      if (!isDraining) void drain()
     },
     clear: () => {
       pending = null
