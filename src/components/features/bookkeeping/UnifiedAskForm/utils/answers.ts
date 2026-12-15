@@ -41,7 +41,6 @@ export const toStepAnswer = (
   step: AskFormStepFields,
   values: AskFormStepValues,
   transactionIds: ReadonlyArray<string>,
-  includeRow?: (step: AskFormStepFields, row: AskFormAnswerValues) => boolean,
 ): AskFormAnswer | null => {
   // The primary button is the only way off an ACTION page, so an action on the path has been done.
   if (step.type === AskFormStepType.Action) return { completed: true }
@@ -52,7 +51,7 @@ export const toStepAnswer = (
 
   if (isSheetStep(step)) {
     const transactionAnswers = values.rows.flatMap(({ transactionId, ...row }) => {
-      const answer = transactionIds.includes(transactionId) && (includeRow?.(step, row) ?? true) ? toRowAnswer(step, row) : null
+      const answer = transactionIds.includes(transactionId) ? toRowAnswer(step, row) : null
       return answer ? [{ transactionId, answer }] : []
     })
 
@@ -66,10 +65,9 @@ export const toAnswers = (
   pages: ReadonlyArray<AskFormPage>,
   values: UnifiedAskFormValues,
   transactionIds: ReadonlyArray<string>,
-  includeRow?: Parameters<typeof toStepAnswer>[3],
 ): AskFormAnswers => Object.fromEntries(pages.flatMap(page => page.steps.flatMap((step) => {
   const stepValues = values.pages[page.id]?.[step.id]
-  const answer = stepValues ? toStepAnswer(step, stepValues, transactionIds, includeRow) : null
+  const answer = stepValues ? toStepAnswer(step, stepValues, transactionIds) : null
 
   return answer ? [[step.id, answer]] : []
 })))

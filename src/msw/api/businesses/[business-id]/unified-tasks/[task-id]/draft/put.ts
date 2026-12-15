@@ -22,7 +22,7 @@ const encodeResult = Schema.encodeSync(UnifiedAskFormSubmissionResultSchema)
 
 const toResponse = (result: UnifiedAskFormSubmissionResult) => apiData(encodeResult(result))
 
-export const put = createMockEndpoint<UnifiedAskFormSubmissionResult, ReturnType<typeof toResponse>>({
+export const put = createMockEndpoint<UnifiedAskFormSubmissionResult | undefined, ReturnType<typeof toResponse>>({
   method: 'put',
   path: '*/v1/businesses/:businessId/unified-tasks/:taskId/draft',
   resolve: async ({ override, request, params }) => {

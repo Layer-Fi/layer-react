@@ -109,6 +109,35 @@ validator gates that step, and `onGroupSubmit` moves to the next one. `useStepNa
 `withFieldGroup` components, so one step binds to any path whose value has its shape. Reference:
 `UnifiedAskFormPage`, `UnifiedAskFormStep` and `useUnifiedAskFormNavigation`.
 
+## Drafts
+
+A form whose answers should outlive the page saves them with `useFormDraft` (`@blocks/Form/useFormDraft`).
+It watches `form.store`, so it also sees values set from outside a field, and it owns the saving:
+debounce, skip a draft equal to the last one sent, one request in flight with the newest draft
+winning, and drop a pending draft once `handleSubmit` starts. The values the form opened with count
+as already saved, so reopening a draft sends nothing.
+
+```ts
+const { flush: flushDraft } = useFormDraft({
+  form,
+  isEnabled: task.status === BusinessTaskStatus.Todo,
+  toDraft: values => toDraftAnswers(pages, values, transactionIds),
+  save: answers => saveDraft({ taskId: task.id, answers }),
+})
+```
+
+`toDraft` decides what is worth keeping and returns `null` while there is nothing yet; it belongs
+with the feature, since only the feature knows what its endpoint accepts. The hook never reports
+failures: a draft is best effort, and the final submit is what the customer sees succeed or fail.
+
+The host calls `flush()` before it leaves the form (close, skip, pick another) and waits for it
+before navigating. The hook deliberately does not save on unmount: SWR tears its cache down in the
+provider's own cleanup, which runs before a child's, so a request started from the form's unmount
+runs against a torn-down cache whenever the provider goes with it.
+
+Reopening a draft partway through is a navigation question: derive the resume path from the default
+values and pass it to `useStepNavigation` (see `getDraftPath` in `UnifiedAskForm/utils/drafts.ts`).
+
 ## Validation
 
 Per-field validators go in the `validators` prop, keyed by trigger (`onChange`, `onBlur`,

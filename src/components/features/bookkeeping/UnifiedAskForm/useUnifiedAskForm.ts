@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { revalidateLogic, useStore } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
@@ -7,15 +7,14 @@ import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/un
 import { type UnifiedAskFormSubmissionResult } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmissionResult'
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { useLayerContext } from '@providers/global/LayerContext/LayerContext'
-import { useDebounce } from '@hooks/utils/debouncing/useDebounce'
 import { usePutUnifiedAskFormDraft } from '@api/businesses/[business-id]/unified-tasks/[task-id]/draft/put'
 import { usePostUnifiedAskFormResponse } from '@api/businesses/[business-id]/unified-tasks/[task-id]/response/post'
 import { useAppForm } from '@blocks/Form/useForm'
+import { useFormDraft } from '@blocks/Form/useFormDraft'
 import { useTaskAlreadyAnsweredError } from '@features/bookkeeping/UnifiedAskForm/useTaskAlreadyAnsweredError'
 import { toAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
-import { isRowComplete } from '@features/bookkeeping/UnifiedAskForm/utils/completion'
+import { toDraftAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
 import { syncSheetRows, toFormValues, type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
-import { isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
 export type UnifiedAskFormSubmitMeta = {
   pagesOnPath: ReadonlyArray<AskFormPage>
@@ -38,29 +37,6 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
 
   const { pages } = task.form
   const transactionIds = useMemo(() => task.transactions.map(({ id }) => id), [task.transactions])
-  const draftPages = useMemo(
-    () => (task.status === BusinessTaskStatus.Todo ? pages.filter(page => page.steps.some(isSheetStep)) : []),
-    [pages, task.status],
-  )
-
-  const draftWrite = useRef(Promise.resolve())
-  const saveDraftAnswers = useDebounce((values: UnifiedAskFormValues) => {
-    const answers = toAnswers(draftPages, values, transactionIds, isRowComplete)
-    if (form.state.isSubmitting || Object.keys(answers).length === 0) return
-
-    // Each PUT replaces the whole draft. Wait for the previous write and skip superseded snapshots.
-    const write = draftWrite.current.then(async () => {
-      if (draftWrite.current === write) await saveDraft({ taskId: task.id, answers })
-    }).catch(() => undefined)
-    draftWrite.current = write
-  })
-
-  // A save that starts after unmount can outlive the SWR cache it writes to.
-  useEffect(() => () => saveDraftAnswers.cancel(), [saveDraftAnswers])
-  const flushDraft = useCallback(() => {
-    saveDraftAnswers.flush()
-    return draftWrite.current
-  }, [saveDraftAnswers])
 
   const defaultValues = useMemo<UnifiedAskFormValues>(
     () => toFormValues(pages, task.answers ?? {}, transactionIds),
@@ -71,8 +47,6 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
     defaultValues,
     onSubmitMeta: NO_SUBMIT_PATH,
     validationLogic: revalidateLogic(),
-    // A field's own debounced listener is dropped when it unmounts, as a row editor does right after a pick.
-    listeners: { onChange: ({ formApi }) => saveDraftAnswers(formApi.state.values) },
     onSubmit: async ({ value, meta: { pagesOnPath, onSubmitted } }) => {
       try {
         const saved = await submitResponse({
@@ -93,6 +67,13 @@ export const useUnifiedAskForm = ({ task, onSaved }: UseUnifiedAskFormProps) => 
         })
       }
     },
+  })
+
+  const { flush: flushDraft } = useFormDraft({
+    form,
+    isEnabled: task.status === BusinessTaskStatus.Todo,
+    toDraft: values => toDraftAnswers(pages, values, transactionIds),
+    save: answers => saveDraft({ taskId: task.id, answers }),
   })
 
   const isSubmitting = useStore(form.store, state => state.isSubmitting)

@@ -10,8 +10,9 @@ import { useNextPageRouting } from '@features/bookkeeping/UnifiedAskForm/useNext
 import { type UnifiedAskFormApi } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskForm'
 import { toAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
 import { findFirstIncompletePage, getPageProblem } from '@features/bookkeeping/UnifiedAskForm/utils/completion'
+import { getDraftPath } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
 import { type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
-import { getDraftPath, getVisitedPages, indexPages, toPageView } from '@features/bookkeeping/UnifiedAskForm/utils/pages'
+import { getVisitedPages, indexPages, toPageView } from '@features/bookkeeping/UnifiedAskForm/utils/pages'
 import { getPageNext } from '@features/bookkeeping/UnifiedAskForm/utils/routing'
 
 type UseUnifiedAskFormNavigationProps = {
@@ -30,7 +31,7 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
 
   const entryView = useMemo(() => toPageView(entryPageId), [entryPageId])
   const steps = useStepNavigation(entryView, () => (
-    task.status === BusinessTaskStatus.Todo && task.answers
+    task.status === BusinessTaskStatus.Todo
       ? getDraftPath(entryPageId, pagesById, form.state.values, transactionIds).map(({ id }) => toPageView(id))
       : []
   ))

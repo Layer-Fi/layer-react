@@ -27,6 +27,7 @@ import {
   textStep,
 } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 import { bookkeepingPeriodStore, findUnifiedAskFormTaskInStore } from '@msw/api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/store'
+import { put as putUnifiedAskFormDraft } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/draft/put'
 import { post as postAskFormNextPage } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/next-page/post'
 import { post as postUnifiedAskFormResponse } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/response/post'
 import { del as deleteUnifiedAskFormDocument } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/upload/[document-id]/delete'
@@ -71,15 +72,24 @@ const lockedKindTask = (answer: AskFormChoiceAnswer) => makeUnifiedAskFormTask({
   }])),
 })
 
+const itemFor = (task: UnifiedAskFormTask, linkedAccounts?: Partial<LinkedAccountsContextType>) => (
+  <LinkedAccountsContext.Provider value={makeLinkedAccountsContext(linkedAccounts)}>
+    <TasksListItem task={task} defaultOpen />
+  </LinkedAccountsContext.Provider>
+)
+
 const renderItem = (task: UnifiedAskFormTask, linkedAccounts?: Partial<LinkedAccountsContextType>) => ({
   user: userEvent.setup(),
-  ...render(
-    <LinkedAccountsContext.Provider value={makeLinkedAccountsContext(linkedAccounts)}>
-      <TasksListItem task={task} defaultOpen />
-    </LinkedAccountsContext.Provider>,
-    { wrapper: LayerTestProvider },
-  ),
+  ...render(itemFor(task, linkedAccounts), { wrapper: LayerTestProvider }),
 })
+
+const seedTaskInPeriods = (task: UnifiedAskFormTask) => {
+  const [period] = bookkeepingPeriodStore.all()
+  if (!period) throw new Error('Expected a bookkeeping period fixture')
+  bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
+}
+
+const DEBOUNCE_SETTLED_MS = 700
 
 const connectAccountResolving = (isConnected: boolean) => ({ addConnection: vi.fn(() => Promise.resolve(isConnected)) })
 
@@ -213,12 +223,11 @@ describe('UnifiedAskForm', () => {
     })
   })
 
-  it('saves per-transaction answers as a draft and reopens on them', async () => {
+  it('saves the finished per-transaction answers as a draft when the customer leaves, and reopens on them', async () => {
     const task = counterpartyTask()
-    const [period] = bookkeepingPeriodStore.all()
-    if (!period) throw new Error('Expected a bookkeeping period fixture')
-    bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
+    seedTaskInPeriods(task)
     const onSubmit = spyOnSubmit(task)
+    const onDraft = spyOnEndpoint(putUnifiedAskFormDraft)
     const onTaskChange = vi.fn()
     const user = userEvent.setup()
     const { unmount } = render(<TasksTakeover tasks={[task]} taskId={task.id} onTaskChange={onTaskChange} />, { wrapper: LayerTestProvider })
@@ -232,6 +241,9 @@ describe('UnifiedAskForm', () => {
     unmount()
 
     expect(onSubmit).not.toHaveBeenCalled()
+    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining({
+      body: { answers: { rows: { transaction_answers: [{ transaction_id: 'txn-2', answer: { choice: OFFICE } }] } } },
+    }))
     const draft = findUnifiedAskFormTaskInStore(task.id)
     if (!draft) throw new Error('Expected the saved task fixture')
     renderItem(draft)
@@ -240,6 +252,26 @@ describe('UnifiedAskForm', () => {
     expect(screen.getByRole('button', { name: /COSTCO GAS.*Office Expenses/ })).toBeInTheDocument()
     expect(screen.getByText('1 of 2 categorized')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
+  })
+
+  it('keeps the draft when a refetch links another transaction, without saving it again', async () => {
+    const task = counterpartyTask()
+    seedTaskInPeriods(task)
+    const onDraft = spyOnEndpoint(putUnifiedAskFormDraft)
+    const { user, rerender } = renderItem(task)
+
+    await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(screen.queryByText(/What were these for/)).not.toBeInTheDocument())
+    await user.click(screen.getByRole('radio', { name: 'Office Expenses' }))
+    await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1))
+
+    const linked = { id: 'txn-3', date: new Date('2025-02-25T00:00:00.000Z'), amount: -1999, description: 'COSTCO PHARMACY', accountName: null, accountMask: null }
+    rerender(itemFor({ ...task, transactions: [...TRANSACTIONS, linked] }))
+    await new Promise(resolve => setTimeout(resolve, DEBOUNCE_SETTLED_MS))
+
+    expect(screen.getByText('1 of 3 categorized')).toBeInTheDocument()
+    expect(onDraft).toHaveBeenCalledTimes(1)
   })
 
   it('goes back to the first page after a double press on Next', async () => {
