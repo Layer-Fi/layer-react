@@ -1,17 +1,26 @@
 import { Schema } from 'effect'
 
+import { AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { type AskFormUploadResult, AskFormUploadResultSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormUpload'
 
+import { findUnifiedAskFormTaskInStore } from '@msw/api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/store'
 import { findUnifiedTaskDocuments, saveUnifiedTaskDocuments } from '@msw/api/businesses/[business-id]/unified-tasks/[task-id]/upload/store'
 import { apiData } from '@msw/utils/apiResponse'
 import { createMockEndpoint } from '@msw/utils/createMockEndpoint'
 import { assertRequest, readRequestFiles } from '@msw/utils/request'
 
-const MAX_FILES_PER_UPLOAD = 10
+const DEFAULT_MAX_TASK_UPLOAD_FILES = 100
 
 const encodeResult = Schema.encodeSync(AskFormUploadResultSchema)
 
 const toResponse = (result: AskFormUploadResult) => apiData(encodeResult(result))
+
+const getTaskMaxFiles = (taskId: string) => {
+  const uploadStep = findUnifiedAskFormTaskInStore(taskId)?.form.pages
+    .flatMap(({ steps }) => steps)
+    .find(step => step.type === AskFormStepType.Upload)
+  return uploadStep?.maxFiles ?? DEFAULT_MAX_TASK_UPLOAD_FILES
+}
 
 export const post = createMockEndpoint<AskFormUploadResult, ReturnType<typeof toResponse>>({
   method: 'post',
@@ -19,12 +28,14 @@ export const post = createMockEndpoint<AskFormUploadResult, ReturnType<typeof to
   resolve: async ({ override, request, params }) => {
     if (override) return toResponse(override)
 
-    const files = await readRequestFiles(request)
-    assertRequest(files.length <= MAX_FILES_PER_UPLOAD, `Too many files uploaded. Only ${MAX_FILES_PER_UPLOAD} allowed`)
-
     const taskId = String(params.taskId)
+    const maxFiles = getTaskMaxFiles(taskId)
+    const existing = findUnifiedTaskDocuments(taskId)
+    const files = await readRequestFiles(request)
+    assertRequest(existing.length + files.length <= maxFiles, `Too many files uploaded. Only ${maxFiles} allowed`)
+
     const documents = files.map(file => ({ id: crypto.randomUUID(), fileName: file.name }))
-    saveUnifiedTaskDocuments(taskId, [...findUnifiedTaskDocuments(taskId), ...documents])
+    saveUnifiedTaskDocuments(taskId, [...existing, ...documents])
 
     return toResponse({ documents })
   },
