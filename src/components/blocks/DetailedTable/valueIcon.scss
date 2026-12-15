@@ -5,3 +5,11 @@
 .Layer__charts__dots-pattern-legend__bg {
   fill: var(--color-base-100);
 }
+
+.Layer__ValueIcon__StripeBackground {
+  fill: var(--color-info-warning);
+}
+
+.Layer__ValueIcon__Stripe {
+  stroke: var(--color-info-warning);
+}

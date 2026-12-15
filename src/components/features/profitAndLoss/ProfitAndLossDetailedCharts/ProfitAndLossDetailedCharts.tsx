@@ -18,7 +18,7 @@ import { DetailedTable, type DetailedTableStringOverrides } from '@blocks/Detail
 import { ProfitAndLossDetailedChartsHeader } from '@features/profitAndLoss/ProfitAndLossDetailedCharts/ProfitAndLossDetailedChartsHeader'
 import { ProfitAndLossDetailReportModal } from '@features/profitAndLoss/ProfitAndLossDetailedCharts/ProfitAndLossDetailReportModal'
 import { usePnlDetailedTableRows } from '@features/profitAndLoss/ProfitAndLossDetailedCharts/usePnlDetailedTableRows'
-import { isLineItemUncategorized, mapTypesToColors } from '@features/profitAndLoss/ProfitAndLossDetailedCharts/utils'
+import { isLineItemAwaitingInput, isLineItemUncategorized, mapTypesToColors } from '@features/profitAndLoss/ProfitAndLossDetailedCharts/utils'
 import type { ProfitAndLossDetailReportStringOverrides } from '@features/profitAndLoss/ProfitAndLossDetailReport/ProfitAndLossDetailReport'
 import { resolveProfitAndLossChartPalette } from '@features/profitAndLoss/utils'
 
@@ -151,8 +151,12 @@ export const ProfitAndLossDetailedCharts = ({
   )
 
   const fallbackFillSelector: FallbackFillSelector<PnlChartLineItem> = useCallback(
-    (item: PnlChartLineItem) => isLineItemUncategorized(item),
-    [],
+    (item: PnlChartLineItem) => {
+      if (isLineItemAwaitingInput(item)) return 'stripes'
+      if (isLineItemUncategorized(item) && !uncategorizedOverride) return 'dots'
+      return undefined
+    },
+    [uncategorizedOverride],
   )
 
   const chartInteractionProps = useMemo(() => ({
@@ -168,10 +172,9 @@ export const ProfitAndLossDetailedCharts = ({
   const stylingProps = useMemo(() => ({
     colorSelector,
     fallbackFillSelector,
-    fallbackFillColor: uncategorizedOverride,
     innerRadius,
     outerRadius,
-  }), [colorSelector, fallbackFillSelector, uncategorizedOverride, innerRadius, outerRadius])
+  }), [colorSelector, fallbackFillSelector, innerRadius, outerRadius])
 
   const sortedTableData = useMemo(() => {
     if (sortParams.sortBy === sortByField && sortParams.sortOrder === sortOrder) {

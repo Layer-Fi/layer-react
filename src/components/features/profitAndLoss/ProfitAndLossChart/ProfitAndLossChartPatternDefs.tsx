@@ -4,7 +4,7 @@ import { toDataProperties } from '@utils/shared/styles/toDataProperties'
 
 import './profitAndLossChartPatternDefs.scss'
 
-export type StripePatternVariant = 'income' | 'expenses'
+export type StripePatternVariant = 'income' | 'expenses' | 'awaitingInput'
 
 type StripePatterns = {
   ids: Record<StripePatternVariant, string>
@@ -21,6 +21,7 @@ export const useStripePatterns = (): StripePatterns => {
     const ids = {
       income: `layer-bar-stripe-pattern-income-${suffix}`,
       expenses: `layer-bar-stripe-pattern-expenses-${suffix}`,
+      awaitingInput: `layer-bar-stripe-pattern-awaiting-input-${suffix}`,
     }
 
     return {
@@ -28,6 +29,7 @@ export const useStripePatterns = (): StripePatterns => {
       fills: {
         income: `url(#${ids.income})`,
         expenses: `url(#${ids.expenses})`,
+        awaitingInput: `url(#${ids.awaitingInput})`,
       },
     }
   }, [instanceId])
@@ -54,5 +56,6 @@ export const ProfitAndLossChartPatternDefs = ({ ids }: { ids: StripePatterns['id
   <defs>
     <StripePattern id={ids.income} variant='income' />
     <StripePattern id={ids.expenses} variant='expenses' />
+    <StripePattern id={ids.awaitingInput} variant='awaitingInput' />
   </defs>
 )

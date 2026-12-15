@@ -38,6 +38,8 @@ const EMPTY_PROFIT_AND_LOSS: ProfitAndLoss = {
   otherOutflows: null,
   uncategorizedOutflows: undefined,
   uncategorizedInflows: undefined,
+  awaitingInputOutflows: undefined,
+  awaitingInputInflows: undefined,
   personalExpenses: null,
 }
 
@@ -96,16 +98,19 @@ export function useProfitAndLossSummariesMiniChartData({
 
   const breakdown = useMemo(() => {
     const categorizedRevenue = effectiveData.income.value
-    const uncategorizedRevenue = effectiveData.uncategorizedInflows?.value ?? 0
+    const awaitingInputRevenue = effectiveData.awaitingInputInflows?.value ?? 0
+    const uncategorizedRevenue = (effectiveData.uncategorizedInflows?.value ?? 0) - awaitingInputRevenue
     const categorizedExpenses = effectiveData.income.value - effectiveData.netProfit
-    const uncategorizedExpenses = effectiveData.uncategorizedOutflows?.value ?? 0
+    const awaitingInputExpenses = effectiveData.awaitingInputOutflows?.value ?? 0
+    const uncategorizedExpenses = (effectiveData.uncategorizedOutflows?.value ?? 0) - awaitingInputExpenses
 
     return {
-      revenue: { categorized: categorizedRevenue, uncategorized: uncategorizedRevenue },
-      expenses: { categorized: categorizedExpenses, uncategorized: uncategorizedExpenses },
+      revenue: { categorized: categorizedRevenue, uncategorized: uncategorizedRevenue, awaitingInput: awaitingInputRevenue },
+      expenses: { categorized: categorizedExpenses, uncategorized: uncategorizedExpenses, awaitingInput: awaitingInputExpenses },
       net: {
         categorized: effectiveData.netProfit,
         uncategorized: uncategorizedRevenue - uncategorizedExpenses,
+        awaitingInput: awaitingInputRevenue - awaitingInputExpenses,
       },
     }
   }, [effectiveData])

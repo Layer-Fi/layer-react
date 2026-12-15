@@ -14,11 +14,15 @@ export interface ChartDataPoint {
   revenueBarInverse: number
   revenueUncategorizedBar: number
   revenueUncategorizedBarInverse: number
+  revenueAwaitingInputBar: number
+  revenueAwaitingInputBarInverse: number
 
   expensesBar: number
   expensesBarInverse: number
   expensesUncategorizedBar: number
   expensesUncategorizedBarInverse: number
+  expensesAwaitingInputBar: number
+  expensesAwaitingInputBarInverse: number
 
   loadingBar: number
   loadingBarInverse: number

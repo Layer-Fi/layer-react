@@ -18,6 +18,12 @@ const PROFIT_AND_LOSS_BAR_CONFIG: BarConfig[] = [
     className: 'Layer__profit-and-loss-chart__bar--loading',
   },
   {
+    dataKey: 'expensesAwaitingInputBarInverse',
+    xAxisId: 'revenue',
+    stripeVariant: 'awaitingInput',
+    className: 'Layer__profit-and-loss-chart__bar--expenses-awaiting-input',
+  },
+  {
     dataKey: 'expensesUncategorizedBarInverse',
     xAxisId: 'revenue',
     stripeVariant: 'expenses',
@@ -40,11 +46,23 @@ const PROFIT_AND_LOSS_BAR_CONFIG: BarConfig[] = [
     stripeVariant: 'income',
     className: 'Layer__profit-and-loss-chart__bar--income-uncategorized',
   },
+  {
+    dataKey: 'revenueAwaitingInputBar',
+    xAxisId: 'revenue',
+    stripeVariant: 'awaitingInput',
+    className: 'Layer__profit-and-loss-chart__bar--income-awaiting-input',
+  },
   // Expenses xAxisId - stacks downward (negative values)
   {
     dataKey: 'loadingBarInverse',
     xAxisId: 'expenses',
     className: 'Layer__profit-and-loss-chart__bar--loading',
+  },
+  {
+    dataKey: 'revenueAwaitingInputBarInverse',
+    xAxisId: 'expenses',
+    stripeVariant: 'awaitingInput',
+    className: 'Layer__profit-and-loss-chart__bar--income-awaiting-input',
   },
   {
     dataKey: 'revenueUncategorizedBarInverse',
@@ -67,6 +85,12 @@ const PROFIT_AND_LOSS_BAR_CONFIG: BarConfig[] = [
     xAxisId: 'expenses',
     stripeVariant: 'expenses',
     className: 'Layer__profit-and-loss-chart__bar--expenses-uncategorized',
+  },
+  {
+    dataKey: 'expensesAwaitingInputBar',
+    xAxisId: 'expenses',
+    stripeVariant: 'awaitingInput',
+    className: 'Layer__profit-and-loss-chart__bar--expenses-awaiting-input',
   },
 ]
 

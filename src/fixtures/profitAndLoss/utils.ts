@@ -15,6 +15,8 @@ export const EMPTY_SUMMARY: Omit<ProfitAndLossSummary, 'year' | 'month'> = {
   totalExpenses: 0,
   uncategorizedInflows: 0,
   uncategorizedOutflows: 0,
+  awaitingInputInflows: 0,
+  awaitingInputOutflows: 0,
   uncategorizedTransactions: 0,
   categorizedTransactions: 0,
 }
@@ -61,6 +63,8 @@ export const sumSummaries = (summaries: ProfitAndLossSummary[]) =>
       totalExpenses: acc.totalExpenses + summary.totalExpenses,
       uncategorizedInflows: acc.uncategorizedInflows + summary.uncategorizedInflows,
       uncategorizedOutflows: acc.uncategorizedOutflows + summary.uncategorizedOutflows,
+      awaitingInputInflows: acc.awaitingInputInflows + summary.awaitingInputInflows,
+      awaitingInputOutflows: acc.awaitingInputOutflows + summary.awaitingInputOutflows,
       uncategorizedTransactions: acc.uncategorizedTransactions + summary.uncategorizedTransactions,
       categorizedTransactions: acc.categorizedTransactions + summary.categorizedTransactions,
       fullyCategorized: acc.fullyCategorized && summary.fullyCategorized,

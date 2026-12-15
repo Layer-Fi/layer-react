@@ -15,7 +15,7 @@ import type { CartesianViewBox } from 'recharts/types/util/types'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { type ColorSelector, type DetailData, type SeriesData } from '@ui/Chart/seriesTypes'
 import { VStack } from '@ui/Stack/Stack'
-import { type FallbackFillSelector } from '@blocks/DetailedChart/types'
+import { type FallbackFill, type FallbackFillSelector } from '@blocks/DetailedChart/types'
 
 import './detailedChart.scss'
 
@@ -29,7 +29,6 @@ export type DetailedChartProps<T extends SeriesData> = {
   stylingProps: {
     colorSelector: ColorSelector<T>
     fallbackFillSelector?: FallbackFillSelector<T>
-    fallbackFillColor?: string
     innerRadius?: string | number
     outerRadius?: string | number
   }
@@ -40,6 +39,11 @@ export type DetailedChartProps<T extends SeriesData> = {
 
 const DEFAULT_INNER_RADIUS = '91%'
 const DEFAULT_OUTER_RADIUS = '100%'
+
+const FALLBACK_FILLS: Record<FallbackFill, string> = {
+  dots: 'url(#layer-pie-dots-pattern)',
+  stripes: 'url(#layer-pie-stripe-pattern)',
+}
 
 export const DetailedChart = <T extends SeriesData>({
   data,
@@ -204,7 +208,7 @@ export const DetailedChart = <T extends SeriesData>({
                 >
                   {normalizedChartData.map((entry, index) => {
                     const colorMapping = stylingProps.colorSelector(entry)
-                    const isFallbackSlice = stylingProps.fallbackFillSelector?.(entry) ?? false
+                    const fallbackFill = stylingProps.fallbackFillSelector?.(entry)
                     let fill: string | undefined = colorMapping.color
                     let active = true
                     if (interactionProps.hoveredItem && entry.name !== interactionProps.hoveredItem?.name) {
@@ -219,9 +223,7 @@ export const DetailedChart = <T extends SeriesData>({
                           'Layer__DetailedChart__Slice',
                           interactionProps.hoveredItem && !active && 'Layer__DetailedChart__Slice--inactive',
                         )}
-                        fill={isFallbackSlice && fill
-                          ? stylingProps.fallbackFillColor ?? 'url(#layer-pie-dots-pattern)'
-                          : fill}
+                        fill={fallbackFill && fill ? FALLBACK_FILLS[fallbackFill] : fill}
                         opacity={colorMapping.opacity}
                         onMouseEnter={() => interactionProps.setHoveredItem(entry)}
                         onMouseLeave={() => interactionProps.setHoveredItem(undefined)}

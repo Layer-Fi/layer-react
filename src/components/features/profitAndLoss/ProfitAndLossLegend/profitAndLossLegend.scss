@@ -28,3 +28,18 @@
     );
   background-size: 4px 4px;
 }
+
+.Layer__ProfitAndLossLegend__Swatch--awaitingInput {
+  background-image:
+    linear-gradient(
+      45deg,
+      var(--color-info-warning) 25%,
+      transparent 25%,
+      transparent 50%,
+      var(--color-info-warning) 50%,
+      var(--color-info-warning) 75%,
+      transparent 75%,
+      transparent
+    );
+  background-size: 4px 4px;
+}

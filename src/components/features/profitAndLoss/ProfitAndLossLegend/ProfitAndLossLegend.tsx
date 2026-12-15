@@ -1,6 +1,8 @@
+import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { createLegacyClassNames } from '@utils/shared/styles/legacyClassNames'
+import { ProfitAndLossContext } from '@providers/features/profitAndLoss/ProfitAndLossContext/ProfitAndLossContext'
 import { HStack, Stack } from '@ui/Stack/Stack'
 import { Span } from '@ui/Typography/Text'
 
@@ -12,9 +14,10 @@ const legacyClassNames = createLegacyClassNames({
   'Layer__ProfitAndLossLegend__Swatch--income': 'Layer__PnlLegend__Swatch--income',
   'Layer__ProfitAndLossLegend__Swatch--expenses': 'Layer__PnlLegend__Swatch--expenses',
   'Layer__ProfitAndLossLegend__Swatch--uncategorized': 'Layer__PnlLegend__Swatch--uncategorized',
+  'Layer__ProfitAndLossLegend__Swatch--awaitingInput': [],
 })
 
-type SwatchVariant = 'income' | 'expenses' | 'uncategorized'
+type SwatchVariant = 'income' | 'expenses' | 'uncategorized' | 'awaitingInput'
 
 const Swatch = ({ variant }: { variant: SwatchVariant }) => (
   <span
@@ -32,6 +35,9 @@ export type ProfitAndLossLegendProps = {
 
 export const ProfitAndLossLegend = ({ direction = 'row' }: ProfitAndLossLegendProps) => {
   const { t } = useTranslation()
+  const { data } = useContext(ProfitAndLossContext)
+  const hasAwaitingInput = Boolean(data?.awaitingInputInflows || data?.awaitingInputOutflows)
+
   return (
     <Stack
       className={legacyClassNames('Layer__ProfitAndLossLegend')}
@@ -53,6 +59,12 @@ export const ProfitAndLossLegend = ({ direction = 'row' }: ProfitAndLossLegendPr
         <Swatch variant='uncategorized' />
         <Span size='sm'>{t('common:label.uncategorized', 'Uncategorized')}</Span>
       </HStack>
+      {hasAwaitingInput && (
+        <HStack gap='2xs' align='center'>
+          <Swatch variant='awaitingInput' />
+          <Span size='sm'>{t('common:label.waiting_for_your_input', 'Waiting for your input')}</Span>
+        </HStack>
+      )}
     </Stack>
   )
 }

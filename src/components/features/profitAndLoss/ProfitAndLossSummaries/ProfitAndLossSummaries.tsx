@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { type ProfitAndLossChartConfig } from '@internal-types/features/profitAndLoss/profitAndLossChartConfig'
+import { AWAITING_INPUT_CHART_COLOR } from '@utils/shared/styles/chartColors'
 import {
   SummariesContent,
   type SummariesTiles,
@@ -78,6 +79,7 @@ export function ProfitAndLossSummaries({
       : false
 
   const uncategorizedLabel = t('common:label.uncategorized', 'Uncategorized')
+  const awaitingInputLabel = t('common:label.waiting_for_your_input', 'Waiting for your input')
   const revenuePalette = resolveProfitAndLossChartPalette('revenue', chartConfig, chartColorsList)
   const expensesPalette = resolveProfitAndLossChartPalette('expenses', chartConfig, chartColorsList)
 
@@ -85,7 +87,7 @@ export function ProfitAndLossSummaries({
   const expensesSwatchColor = expensesPalette.palette[0]
   const uncategorizedSwatchColor = revenuePalette.uncategorized
 
-  const renderRevenueFooter = useCallback(({ categorized, uncategorized }: SummaryTileBreakdown, isLoading: boolean) => (
+  const renderRevenueFooter = useCallback(({ categorized, uncategorized, awaitingInput }: SummaryTileBreakdown, isLoading: boolean) => (
     <ProfitAndLossSummaryTileFooter
       isLoading={isLoading}
       rows={[
@@ -99,6 +101,9 @@ export function ProfitAndLossSummaries({
           amount: uncategorized,
           swatchColor: uncategorizedSwatchColor,
         },
+        ...(awaitingInput !== 0
+          ? [{ label: awaitingInputLabel, amount: awaitingInput, swatchColor: AWAITING_INPUT_CHART_COLOR }]
+          : []),
       ]}
     />
   ), [
@@ -106,9 +111,10 @@ export function ProfitAndLossSummaries({
     revenueSwatchColor,
     uncategorizedSwatchColor,
     uncategorizedLabel,
+    awaitingInputLabel,
   ])
 
-  const renderExpensesFooter = useCallback(({ categorized, uncategorized }: SummaryTileBreakdown, isLoading: boolean) => (
+  const renderExpensesFooter = useCallback(({ categorized, uncategorized, awaitingInput }: SummaryTileBreakdown, isLoading: boolean) => (
     <ProfitAndLossSummaryTileFooter
       isLoading={isLoading}
       rows={[
@@ -122,6 +128,9 @@ export function ProfitAndLossSummaries({
           amount: uncategorized,
           swatchColor: uncategorizedSwatchColor,
         },
+        ...(awaitingInput !== 0
+          ? [{ label: awaitingInputLabel, amount: awaitingInput, swatchColor: AWAITING_INPUT_CHART_COLOR }]
+          : []),
       ]}
     />
   ), [
@@ -129,6 +138,7 @@ export function ProfitAndLossSummaries({
     expensesSwatchColor,
     uncategorizedSwatchColor,
     uncategorizedLabel,
+    awaitingInputLabel,
   ])
 
   const renderNetFooter = useCallback(({ categorized }: SummaryTileBreakdown, isLoading: boolean) => (

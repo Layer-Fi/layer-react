@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PnlChartLineItem } from '@utils/features/profitAndLoss/profitAndLoss'
-import { DEFAULT_CHART_COLORS, UNCATEGORIZED_CHART_COLOR } from '@utils/shared/styles/chartColors'
+import { AWAITING_INPUT_CHART_COLOR, DEFAULT_CHART_COLORS, UNCATEGORIZED_CHART_COLOR } from '@utils/shared/styles/chartColors'
 import { mapTypesToColors } from '@features/profitAndLoss/ProfitAndLossDetailedCharts/utils'
 
 const buildLineItem = (name: string): PnlChartLineItem => ({
@@ -28,5 +28,12 @@ describe('mapTypesToColors', () => {
 
     expect(getColor('UNCATEGORIZED_INFLOWS').color).toBe(UNCATEGORIZED_CHART_COLOR)
     expect(getColor('Consulting').color).toBe(DEFAULT_CHART_COLORS[0])
+  })
+
+  it('colors awaiting input line items without taking a palette color', () => {
+    const getColor = mapTypesToColors([buildLineItem('AWAITING_INPUT_INFLOWS'), ...data], ['#111111', '#222222'])
+
+    expect(getColor('AWAITING_INPUT_INFLOWS').color).toBe(AWAITING_INPUT_CHART_COLOR)
+    expect(getColor('Consulting').color).toBe('#111111')
   })
 })
