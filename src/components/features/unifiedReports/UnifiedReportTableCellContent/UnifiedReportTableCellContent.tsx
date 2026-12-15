@@ -102,8 +102,9 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
     content = <Span ellipsis weight={weight} variant={variant}>{String(cellValue.value)}</Span>
   }
 
-  if (cell.reportConfig) {
-    const reportConfig = cell.reportConfig
+  const { reportConfig, ledgerEntrySource } = cell
+
+  if (reportConfig) {
     return (
       <Button
         variant='text'
@@ -114,8 +115,7 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
     )
   }
 
-  if (cell.ledgerEntrySource) {
-    const ledgerEntrySource = cell.ledgerEntrySource
+  if (ledgerEntrySource) {
     return (
       <Button variant='text' onClick={() => openLedgerEntrySource(ledgerEntrySource)}>
         {content}
