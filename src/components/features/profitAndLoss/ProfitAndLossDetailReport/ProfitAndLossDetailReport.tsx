@@ -4,14 +4,11 @@ import { useTranslation } from 'react-i18next'
 
 import { Direction } from '@internal-types/shared/money'
 import type { LedgerEntrySourceType } from '@schemas/features/generalLedger/ledgerEntrySource'
-import { convertLedgerEntrySourceToLinkingMetadata } from '@utils/features/generalLedger/ledgerEntrySourceLinkingMetadata'
 import { DateFormat } from '@utils/shared/i18n/date/patterns'
-import { useInAppLinkContext } from '@providers/common/InAppLink/InAppLinkContext'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import type { PnlDetailLine } from '@api/businesses/[business-id]/reports/profit-and-loss/lines/get'
 import { useGetProfitAndLossDetailLines } from '@api/businesses/[business-id]/reports/profit-and-loss/lines/get'
 import { ProfitAndLossContext } from '@providers/features/profitAndLoss/ProfitAndLossContext/ProfitAndLossContext'
-import { Badge } from '@ui/Badge/Badge'
 import { Button } from '@ui/Button/Button'
 import { DataState, DataStateStatus } from '@ui/DataState/DataState'
 import { DateTime } from '@ui/DateTime/DateTime'
@@ -22,6 +19,7 @@ import { BaseDetailView } from '@blocks/Layout/BaseDetailView/BaseDetailView'
 import { LedgerEntryDetailField } from '@blocks/LedgerEntry/LedgerEntryDetailField/LedgerEntryDetailField'
 import { LedgerEntryDetailSection } from '@blocks/LedgerEntry/LedgerEntryDetailSection/LedgerEntryDetailSection'
 import { LedgerEntrySourceDetailView } from '@blocks/LedgerEntry/LedgerEntrySourceDetailView/LedgerEntrySourceDetailView'
+import { LedgerEntrySourceLink } from '@blocks/LedgerEntry/LedgerEntrySourceLink/LedgerEntrySourceLink'
 import type { ColumnConfig } from '@blocks/Table/DataTable/utils/column'
 import { VirtualizedDataTable } from '@blocks/Table/VirtualizedDataTable/VirtualizedDataTable'
 import { type BreadcrumbItem, ProfitAndLossDetailReportBreadcrumb } from '@features/profitAndLoss/ProfitAndLossDetailReportBreadcrumb/ProfitAndLossDetailReportBreadcrumb'
@@ -94,17 +92,6 @@ export const ProfitAndLossDetailReport = ({
   const { formatDateRange } = useIntlFormatter()
   const { tagFilter, dateRange } = useContext(ProfitAndLossContext)
   const [selectedSource, setSelectedSource] = useState<LedgerEntrySourceType | null>(null)
-
-  const { renderInAppLink } = useInAppLinkContext()
-  const badgeOrInAppLink = useMemo(() => {
-    if (!selectedSource) return undefined
-    const defaultBadge = <Badge>{selectedSource.entityName}</Badge>
-    if (!renderInAppLink) {
-      return defaultBadge
-    }
-    const linkingMetadata = convertLedgerEntrySourceToLinkingMetadata(selectedSource)
-    return renderInAppLink(linkingMetadata) ?? defaultBadge
-  }, [renderInAppLink, selectedSource])
 
   const dynamicBreadcrumbs = useMemo(() => {
     return breadcrumbPath || [{ name: lineItemName, display_name: lineItemName }]
@@ -235,7 +222,7 @@ export const ProfitAndLossDetailReport = ({
             title={stringOverrides?.sourceDetailsTitle || t('profitAndLoss:ProfitAndLossDetailReport.label.transaction_source', 'Transaction source')}
           >
             <LedgerEntryDetailField label={t('common:label.source', 'Source')}>
-              {badgeOrInAppLink}
+              <LedgerEntrySourceLink source={selectedSource} />
             </LedgerEntryDetailField>
             <LedgerEntrySourceDetailView source={selectedSource} />
           </LedgerEntryDetailSection>

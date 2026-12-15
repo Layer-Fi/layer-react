@@ -12,6 +12,7 @@ export interface PanelProps {
   parentRef?: RefObject<HTMLDivElement>
   defaultSidebarHeight?: boolean
   floating?: boolean
+  fluidOverlay?: boolean
 }
 
 export const Panel = ({
@@ -23,6 +24,7 @@ export const Panel = ({
   parentRef,
   defaultSidebarHeight = false,
   floating = false,
+  fluidOverlay = false,
 }: PanelProps) => {
   const [sidebarHeight, setSidebarHeight] = useState(0)
 
@@ -36,6 +38,7 @@ export const Panel = ({
     'Layer__panel__sidebar',
     defaultSidebarHeight && 'Layer__panel__sidebar--default',
     floating && 'Layer__panel__sidebar--floating',
+    fluidOverlay && 'Layer__panel__sidebar--fluidOverlay',
   )
 
   return (

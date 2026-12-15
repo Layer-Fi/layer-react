@@ -9,6 +9,7 @@ import {
 import { TransformedAlignmentSchema, TransformedPinningSchema } from '@schemas/common/table'
 import { createTransformedEnumSchema } from '@schemas/common/utils'
 import { ReportingBasis } from '@schemas/features/business/accountingConfiguration'
+import { LenientLedgerEntrySourceSchema } from '@schemas/features/generalLedger/ledgerEntrySource'
 import { ReportConfigSchema } from '@schemas/features/unifiedReports/reportConfig'
 
 export {
@@ -183,6 +184,10 @@ const UnifiedReportCellSchema = Schema.Struct({
   reportConfig: pipe(
     Schema.propertySignature(Schema.NullishOr(ReportConfigSchema)),
     Schema.fromKey('report_config'),
+  ),
+  ledgerEntrySource: pipe(
+    Schema.optional(LenientLedgerEntrySourceSchema),
+    Schema.fromKey('ledger_entry_source'),
   ),
 })
 

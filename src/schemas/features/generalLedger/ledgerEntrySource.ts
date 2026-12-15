@@ -54,3 +54,14 @@ export const decodeLedgerEntrySource = (data: unknown) => {
 }
 
 export type LedgerEntrySourceType = typeof LedgerEntrySourceSchema.Type
+
+// Decodes an unrecognised source type to null so one new backend variant can't fail the enclosing response.
+export const LenientLedgerEntrySourceSchema = Schema.transform(
+  Schema.Unknown,
+  Schema.NullOr(Schema.typeSchema(LedgerEntrySourceSchema)),
+  {
+    strict: true,
+    decode: data => (data == null ? null : decodeLedgerEntrySource(data)),
+    encode: source => (source === null ? null : Schema.encodeSync(LedgerEntrySourceSchema)(source)),
+  },
+)

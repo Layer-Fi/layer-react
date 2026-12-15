@@ -17,7 +17,7 @@ import {
 } from '@schemas/features/unifiedReports/unifiedReport'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
-import { useOpenDetailReport } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
+import { useOpenDetailReport, useOpenLedgerEntrySource } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
 import { Badge, BadgeSize, BadgeVariant } from '@ui/Badge/Badge'
 import { Button } from '@ui/Button/Button'
 import { LinkButton } from '@ui/Button/LinkButton'
@@ -45,6 +45,7 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
   const { formatDate, formatNumber } = useIntlFormatter()
   const { isDesktop } = useSizeClass()
   const openDetailReport = useOpenDetailReport()
+  const openLedgerEntrySource = useOpenLedgerEntrySource()
 
   if (!cell) return
 
@@ -101,13 +102,22 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
     content = <Span ellipsis weight={weight} variant={variant}>{String(cellValue.value)}</Span>
   }
 
-  if (cell.reportConfig) {
-    const reportConfig = cell.reportConfig
+  const { reportConfig, ledgerEntrySource } = cell
+
+  if (reportConfig) {
     return (
       <Button
         variant='text'
         onClick={() => openDetailReport({ report: reportConfig, column, breadcrumb })}
       >
+        {content}
+      </Button>
+    )
+  }
+
+  if (ledgerEntrySource) {
+    return (
+      <Button variant='text' onClick={() => openLedgerEntrySource(ledgerEntrySource)}>
         {content}
       </Button>
     )

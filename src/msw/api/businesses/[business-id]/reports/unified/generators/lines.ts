@@ -1,6 +1,9 @@
+import { BankTransactionDirection } from '@schemas/features/bankTransactions/base'
 import { type SingleChartAccountType } from '@schemas/features/generalLedger/chartOfAccounts'
+import { type LedgerEntrySourceType } from '@schemas/features/generalLedger/ledgerEntrySource'
 import { type UnifiedReport, type UnifiedReportRow } from '@schemas/features/unifiedReports/unifiedReport'
 
+import { type MockReportEntry } from '@fixtures/unifiedReports/deterministicAmounts'
 import { ledgerAccountStore } from '@msw/api/businesses/[business-id]/ledger/accounts/store'
 import {
   accountEntriesInRange,
@@ -10,6 +13,7 @@ import {
   currencyCell,
   dateCell,
   headerColumn,
+  isoDate,
   paddedCells,
   parseDateRangeParams,
   parseEffectiveDateParam,
@@ -44,6 +48,17 @@ const resolveAccount = (params: URLSearchParams): SingleChartAccountType | undef
   return accountId ? ledgerAccountStore.findById(accountId) : undefined
 }
 
+const transactionSource = (entry: MockReportEntry, transactionId: string): LedgerEntrySourceType => ({
+  type: 'Transaction_Ledger_Entry_Source',
+  displayDescription: entry.description,
+  entityName: entry.entryType,
+  transactionId,
+  date: isoDate(entry.date),
+  amount: Math.abs(entry.amountCents),
+  direction: entry.amountCents < 0 ? BankTransactionDirection.Debit : BankTransactionDirection.Credit,
+  description: entry.description,
+})
+
 export const generateLineItemDetail = (params: URLSearchParams): UnifiedReport => {
   const account = resolveAccount(params)
 
@@ -59,11 +74,12 @@ export const generateLineItemDetail = (params: URLSearchParams): UnifiedReport =
   let runningBalance = 0
   const rows: UnifiedReportRow[] = entries.map((entry, index) => {
     runningBalance += entry.amountCents
+    const rowKey = `${account.accountId}-${index}`
     return {
-      rowKey: `${account.accountId}-${index}`,
+      rowKey,
       cells: {
         date: dateCell(entry.date),
-        type: textCell(entry.entryType),
+        type: { ...textCell(entry.entryType), ledgerEntrySource: transactionSource(entry, rowKey) },
         account: textCell(account.name),
         description: textCell(entry.description),
         amount: currencyCell(entry.amountCents),

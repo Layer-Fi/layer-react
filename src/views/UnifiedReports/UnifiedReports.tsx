@@ -1,3 +1,4 @@
+import { type ReactNode, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { UnifiedReportsInitialState } from '@internal-types/features/unifiedReports/initialState'
@@ -5,12 +6,15 @@ import type { UnifiedReportNavigationVariant } from '@internal-types/features/un
 import { BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
 import { createLegacyClassNames } from '@utils/shared/styles/legacyClassNames'
 import type { DateSelectionMode } from '@providers/global/GlobalDateStore/GlobalDateStoreProvider'
+import { InAppLinkProvider, type LinkingMetadata } from '@providers/common/InAppLink/InAppLinkContext'
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
-import { UnifiedReportStoreProvider } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
+import { UnifiedReportStoreProvider, useSelectedLedgerEntrySource } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
 import { HStack, VStack } from '@ui/Stack/Stack'
+import { Panel } from '@blocks/Layout/View/Panel/Panel'
 import { View } from '@blocks/Layout/View/View'
 import { ExpandableDataTableProvider } from '@blocks/Table/ExpandableDataTable/ExpandableDataTableProvider'
 import { CampaignBanners } from '@features/campaignBanners/CampaignBanners/CampaignBanners'
+import { UnifiedReportLedgerEntrySourceDetail } from '@features/unifiedReports/UnifiedReportLedgerEntrySourceDetail/UnifiedReportLedgerEntrySourceDetail'
 import { UnifiedReportsNavigationSidebar } from '@features/unifiedReports/UnifiedReportsNavigationSidebar/UnifiedReportsNavigationSidebar'
 import { UnifiedReportTable } from '@features/unifiedReports/UnifiedReportTable/UnifiedReportTable'
 import { UnifiedReportTableHeader } from '@features/unifiedReports/UnifiedReportTableHeader/UnifiedReportTableHeader'
@@ -30,6 +34,8 @@ type UnifiedReportProps = {
   showTitle?: boolean
   /** Report to land on instead of the server default; applied once, when the report configuration loads. */
   initialState?: UnifiedReportsInitialState
+  /** Renders a link to the consumer's own page for a line item's source, shown in the source detail panel. */
+  renderInAppLink?: (source: LinkingMetadata) => ReactNode
 }
 
 const UnifiedReportContent = ({
@@ -38,6 +44,8 @@ const UnifiedReportContent = ({
 }: Pick<UnifiedReportProps, 'navigationVariant' | 'showTitle'>) => {
   const { t } = useTranslation()
   const { isDesktop } = useSizeClass()
+  const { selectedLedgerEntrySource } = useSelectedLedgerEntrySource()
+  const contentRef = useRef<HTMLDivElement>(null)
 
   return (
     <View
@@ -52,21 +60,30 @@ const UnifiedReportContent = ({
             <UnifiedReportsNavigationSidebar />
           </VStack>
         )}
-        <VStack fluid className={legacyClassNames('Layer__UnifiedReports__Content')}>
-          <UnifiedReportTableHeader navigationVariant={navigationVariant} />
-          <UnifiedReportTable />
+        <VStack fluid ref={contentRef} className={legacyClassNames('Layer__UnifiedReports__Content')}>
+          <Panel
+            sidebar={<UnifiedReportLedgerEntrySourceDetail />}
+            sidebarIsOpen={Boolean(selectedLedgerEntrySource)}
+            parentRef={contentRef}
+            fluidOverlay
+          >
+            <UnifiedReportTableHeader navigationVariant={navigationVariant} />
+            <UnifiedReportTable />
+          </Panel>
         </VStack>
       </HStack>
     </View>
   )
 }
 
-export const UnifiedReports = ({ dateSelectionMode, navigationVariant, showTitle = true, initialState }: UnifiedReportProps) => {
+export const UnifiedReports = ({ dateSelectionMode, navigationVariant, showTitle = true, initialState, renderInAppLink }: UnifiedReportProps) => {
   return (
-    <UnifiedReportStoreProvider dateSelectionMode={dateSelectionMode} initialState={initialState}>
-      <ExpandableDataTableProvider>
-        <UnifiedReportContent navigationVariant={navigationVariant} showTitle={showTitle} />
-      </ExpandableDataTableProvider>
-    </UnifiedReportStoreProvider>
+    <InAppLinkProvider renderInAppLink={renderInAppLink}>
+      <UnifiedReportStoreProvider dateSelectionMode={dateSelectionMode} initialState={initialState}>
+        <ExpandableDataTableProvider>
+          <UnifiedReportContent navigationVariant={navigationVariant} showTitle={showTitle} />
+        </ExpandableDataTableProvider>
+      </UnifiedReportStoreProvider>
+    </InAppLinkProvider>
   )
 }
