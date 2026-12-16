@@ -13,31 +13,78 @@ import './switch.scss'
 
 const SWITCH_CLASS_NAME = 'Layer__UI__Switch'
 
-type SwitchProps = Omit<SwitchFieldProps, 'children' | 'className' | 'style'>
-  & Pick<SwitchButtonProps, 'children' | 'className' | 'style'>
+type SwitchFieldStateProps = Pick<SwitchFieldProps,
+  | 'id'
+  | 'name'
+  | 'value'
+  | 'isSelected'
+  | 'defaultSelected'
+  | 'onChange'
+  | 'isDisabled'
+  | 'isReadOnly'
+  | 'isInvalid'
+  | 'isRequired'
+  | 'autoFocus'
+  | 'onFocus'
+  | 'onBlur'
+  | 'inputRef'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'aria-describedby'
+>
 
-// Layout attributes such as a form field's `data-inline` style the label that holds the indicator,
-// so the button needs them as well as the field.
-const pickDataAttributes = (props: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('data-')))
+type SwitchProps = SwitchFieldStateProps & Omit<SwitchButtonProps, keyof SwitchFieldStateProps>
 
 export const Switch = forwardRef<
   HTMLLabelElement,
   SwitchProps
 >((
   {
+    id,
+    name,
+    value,
+    isSelected,
+    defaultSelected,
+    onChange,
+    isDisabled,
+    isReadOnly,
+    isInvalid,
+    isRequired,
+    autoFocus,
+    onFocus,
+    onBlur,
+    inputRef,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     children,
     className,
-    style,
-    ...props
+    ...buttonProps
   },
   ref,
 ) => (
-  <SwitchField {...props}>
+  <SwitchField
+    id={id}
+    name={name}
+    value={value}
+    isSelected={isSelected}
+    defaultSelected={defaultSelected}
+    onChange={onChange}
+    isDisabled={isDisabled}
+    isReadOnly={isReadOnly}
+    isInvalid={isInvalid}
+    isRequired={isRequired}
+    autoFocus={autoFocus}
+    onFocus={onFocus}
+    onBlur={onBlur}
+    inputRef={inputRef}
+    aria-label={ariaLabel}
+    aria-labelledby={ariaLabelledBy}
+    aria-describedby={ariaDescribedBy}
+  >
     <SwitchButton
-      {...pickDataAttributes(props)}
+      {...buttonProps}
       className={classNames(SWITCH_CLASS_NAME, className)}
-      style={style}
       ref={ref}
     >
       {withRenderProp(children, node => (
