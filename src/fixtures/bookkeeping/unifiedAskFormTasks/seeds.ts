@@ -8,6 +8,7 @@ import { freeResponseTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks
 import { p2pCounterpartyTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/p2pCounterparty'
 import { uploadDocumentTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/uploadDocument'
 import { type TaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { yearEndTaskSeeds } from '@fixtures/bookkeeping/unifiedAskFormTasks/yearEnd'
 
 const TASK_SEEDS: TaskSeeds[] = [
   freeResponseTaskSeeds,
@@ -17,6 +18,7 @@ const TASK_SEEDS: TaskSeeds[] = [
   connectAccountTaskSeeds,
   uploadDocumentTaskSeeds,
   confirmationTaskSeeds,
+  yearEndTaskSeeds,
 ]
 
 export const makeSeededTasks = (year: number, month: number): UnifiedAskFormTask[] =>
