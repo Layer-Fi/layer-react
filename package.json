@@ -162,6 +162,12 @@
   "overrides": {
     "react-intl": {
       "typescript": "$typescript"
+    },
+    "i18next-cli": {
+      "minimatch": "^11.0.13"
+    },
+    "@storybook/react-vite": {
+      "@joshwooding/vite-plugin-react-docgen-typescript": "^0.9.1"
     }
   },
   "dependencies": {
