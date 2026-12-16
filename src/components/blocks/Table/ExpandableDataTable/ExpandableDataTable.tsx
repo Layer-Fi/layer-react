@@ -105,7 +105,7 @@ export function ExpandableDataTable<TData extends object>({
     return [firstWithChevron, ...rest]
   }, [columnConfig, indentSize, toggleRowExpanded])
 
-  const columnDefs = getColumnDefs<TData>(wrappedColumnConfig)
+  const columnDefs = useMemo(() => getColumnDefs<TData>(wrappedColumnConfig), [wrappedColumnConfig])
 
   const columnPinning = useMemo(
     () => getColumnPinning(wrappedColumnConfig),
