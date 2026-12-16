@@ -33,6 +33,8 @@ namespaces, and the helpers.
    `src/assets/locales/fr-CA/**/*.json`:
    - fill every `""`;
    - retranslate every key whose English changed in the diff;
+   - treat a `fr-CA` value identical to its English as untranslated unless it is placeholder-only,
+     an acronym, a brand or place name, or a word spelled the same in French;
    - keep every `{{placeholder}}` with the same name, every `<tag>` wrapper used by `<Trans>`,
      and the `_one` / `_other` / `_many` suffixes. French `_many` is usually the `_other` text;
    - use the typographic apostrophe `’`;
