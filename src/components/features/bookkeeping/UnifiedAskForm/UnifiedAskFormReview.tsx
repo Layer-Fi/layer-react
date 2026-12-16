@@ -8,7 +8,7 @@ import { HStack, VStack } from '@ui/Stack/Stack'
 import { P, Span } from '@ui/Typography/Text'
 import { type UnifiedAskFormApi } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskForm'
 import { type UnifiedAskFormNavigation } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskFormNavigation'
-import { CURRENCY_TEXT, flattenStepValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
+import { CURRENCY_TEXT, flattenStepValues, parseDateAnswer } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 import { type ChecklistReviewLine, fillPromptTemplate, getReviewLines, getStepLabel } from '@features/bookkeeping/UnifiedAskForm/utils/labels'
 
 const UnifiedAskFormReviewList = ({ lines }: { lines: ReadonlyArray<ChecklistReviewLine> }) => (
@@ -28,7 +28,7 @@ type UnifiedAskFormReviewProps = {
 
 export const UnifiedAskFormReview = ({ form, navigation }: UnifiedAskFormReviewProps) => {
   const { t } = useTranslation()
-  const { formatNumber, formatList, formatCurrencyFromCents } = useIntlFormatter()
+  const { formatNumber, formatList, formatCurrencyFromCents, formatDate } = useIntlFormatter()
   const { stepsById, visitedPages, submitReviewed, isReadOnly } = navigation
   const isSubmitting = useStore(form.store, state => state.isSubmitting)
   const stepValues = useStore(form.store, ({ values }) => flattenStepValues(values))
@@ -38,9 +38,15 @@ export const UnifiedAskFormReview = ({ form, navigation }: UnifiedAskFormReviewP
     .filter(step => step.type !== AskFormStepType.Action)
     .flatMap((step) => {
       const values = stepValues[step.id]
-      const label = step.type === AskFormStepType.Text && step.inputType === 'CURRENCY' && values?.text && CURRENCY_TEXT.test(values.text)
-        ? formatCurrencyFromCents(Number(values.text) * 100)
-        : getStepLabel({ t, formatNumber, formatList, step, values })
+      let label = getStepLabel({ t, formatNumber, formatList, step, values })
+      if (step.type === AskFormStepType.Text && values?.text) {
+        if (step.inputType === 'CURRENCY' && CURRENCY_TEXT.test(values.text)) {
+          label = formatCurrencyFromCents(Number(values.text) * 100)
+        }
+        if (step.inputType === 'DATE' && parseDateAnswer(values.text)) {
+          label = formatDate(values.text)
+        }
+      }
 
       return label === null ? [] : [{ step, label, lines: getReviewLines(t, step, values) }]
     })

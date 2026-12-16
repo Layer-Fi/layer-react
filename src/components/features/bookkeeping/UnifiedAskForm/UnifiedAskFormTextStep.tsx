@@ -1,10 +1,12 @@
 import { useIntl } from 'react-intl'
 
+import { type AskFormStep, type AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { getLocaleNumberSeparators } from '@utils/shared/i18n/number/input'
+import { DatePicker } from '@ui/DatePickers/DatePicker/DatePicker'
 import { AmountInput } from '@ui/Input/AmountInput'
 import { withFieldGroup } from '@blocks/Form/useForm'
 import { UnifiedAskFormStepShell } from '@features/bookkeeping/UnifiedAskForm/UnifiedAskFormStepShell'
-import { CURRENCY_TEXT } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
+import { CURRENCY_TEXT, parseDateAnswer } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 
 export type UnifiedAskFormTextStepValues = { text: string }
 
@@ -14,7 +16,7 @@ type UnifiedAskFormTextStepProps = {
   prompt?: string | null
   placeholder?: string
   multiline?: boolean
-  currency?: boolean
+  inputType?: Extract<AskFormStep, { type: AskFormStepType.Text }>['inputType']
   isDisabled?: boolean
 }
 
@@ -25,7 +27,7 @@ const DEFAULT_PROPS: UnifiedAskFormTextStepProps = { label: '' }
 export const UnifiedAskFormTextStep = withFieldGroup({
   defaultValues: DEFAULT_VALUES,
   props: DEFAULT_PROPS,
-  render: function Render({ group, label, prompt, placeholder, multiline, currency, isDisabled }) {
+  render: function Render({ group, label, prompt, placeholder, multiline, inputType, isDisabled }) {
     const { locale } = useIntl()
     const { decimalSeparator } = getLocaleNumberSeparators(locale)
     const accessibleLabel = prompt ?? label
@@ -34,7 +36,22 @@ export const UnifiedAskFormTextStep = withFieldGroup({
       <UnifiedAskFormStepShell prompt={prompt}>
         <group.AppField name='text'>
           {(field) => {
-            if (currency && (!field.state.value || CURRENCY_TEXT.test(field.state.value))) {
+            if (inputType === 'DATE') {
+              const date = parseDateAnswer(field.state.value)
+              if (!field.state.value || date) {
+                return (
+                  <DatePicker
+                    label={accessibleLabel}
+                    date={date}
+                    isDisabled={isDisabled}
+                    onChange={value => field.handleChange(value?.toString() ?? '')}
+                    onBlur={field.handleBlur}
+                  />
+                )
+              }
+            }
+
+            if (inputType === 'CURRENCY' && (!field.state.value || CURRENCY_TEXT.test(field.state.value))) {
               return (
                 <AmountInput
                   aria-label={accessibleLabel}

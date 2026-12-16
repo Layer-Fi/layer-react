@@ -165,11 +165,30 @@ describe('UnifiedAskForm', () => {
     expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { amount: { text: '0.00' }, details: { text: 'Paid off' } } })
   })
 
-  it('preserves a legacy free-text answer when a currency field is read-only', () => {
+  it('edits a saved date, displays a localized review and submits ISO text', async () => {
+    const task = makeUnifiedAskFormTask({
+      answers: { purchase: { text: '2026-04-14' } },
+      form: singlePageForm(page('purchase', [
+        textStep('purchase', 'Purchase date', { inputType: 'DATE', multiline: false }),
+      ], { kind: AskFormNextKind.Submit, review: true })),
+    })
+    const onSubmit = spyOnSubmit(task)
+    const { user } = renderItem(task)
+    const day = screen.getByRole('spinbutton', { name: /day/i })
+    day.focus()
+    await user.keyboard('{ArrowUp}')
+    await user.click(screen.getByRole('button', { name: 'Review' }))
+    expect(await screen.findByText('Apr 15, 2026')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { purchase: { text: '2026-04-15' } } })
+  })
+
+  it.each(['CURRENCY', 'DATE'] as const)('preserves a legacy free-text answer when a %s field is read-only', (inputType) => {
     renderItem(makeUnifiedAskFormTask({
       answers: { amount: { text: 'Not sure' } },
       form: singlePageForm(page('amount', [{
-        ...textStep('amount', 'Amount', { inputType: 'CURRENCY', multiline: false }), editable: false,
+        ...textStep('amount', 'Amount', { inputType, multiline: false }), editable: false,
       }])),
     }))
 

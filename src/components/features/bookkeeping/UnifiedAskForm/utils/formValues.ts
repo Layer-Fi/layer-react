@@ -1,3 +1,5 @@
+import { parseDate } from '@internationalized/date'
+
 import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
 import {
   type AskFormAnswer,
@@ -14,6 +16,18 @@ import { getPickedValue } from '@utils/shared/form/pickedValue'
 import { type AskFormStepFields, findFollowUp, findOption, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
 export const CURRENCY_TEXT = /^-?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/
+
+export const parseDateAnswer = (text: string) => {
+  if (!text) return null
+
+  try {
+    const date = parseDate(text)
+    return date.toString() === text ? date : null
+  }
+  catch {
+    return null
+  }
+}
 
 export type AskFormSelection = { value: string, label: string, isCreated?: boolean }
 
