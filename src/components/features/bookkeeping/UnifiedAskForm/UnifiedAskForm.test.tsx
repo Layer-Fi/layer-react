@@ -154,6 +154,34 @@ describe('UnifiedAskForm', () => {
     }))
   })
 
+  it('submits zero as a text answer and keeps an unmarked field as free text', async () => {
+    const task = makeUnifiedAskFormTask({
+      form: singlePageForm(page('amount', [
+        textStep('amount', 'Amount', { inputType: 'CURRENCY', multiline: false }),
+        textStep('details', 'Details', { multiline: false }),
+      ])),
+    })
+    const onSubmit = spyOnSubmit(task)
+    const { user } = renderItem(task)
+
+    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '0')
+    await user.type(screen.getByRole('textbox', { name: 'Details' }), 'Paid off')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { amount: { text: '0.00' }, details: { text: 'Paid off' } } })
+  })
+
+  it.each(['CURRENCY', 'DATE'] as const)('preserves a legacy free-text answer when a %s field is read-only', (inputType) => {
+    renderItem(makeUnifiedAskFormTask({
+      answers: { amount: { text: 'Not sure' } },
+      form: singlePageForm(page('amount', [{
+        ...textStep('amount', 'Amount', { inputType, multiline: false }), editable: false,
+      }])),
+    }))
+
+    expect(screen.getByDisplayValue('Not sure')).toBeDisabled()
+  })
+
   it('shows an ask resolved by another period as answered there, with no questions', () => {
     renderItem({
       ...counterpartyTask(),
