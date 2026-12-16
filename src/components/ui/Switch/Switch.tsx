@@ -1,38 +1,89 @@
-import { forwardRef, useMemo } from 'react'
+import { forwardRef } from 'react'
 import classNames from 'classnames'
 import {
-  Switch as ReactAriaSwitch,
-  type SwitchProps as ReactAriaSwitchProps,
+  SwitchButton,
+  type SwitchButtonProps,
+  SwitchField,
+  type SwitchFieldProps,
 } from 'react-aria-components/Switch'
 
-import { toDataProperties } from '@utils/shared/styles/toDataProperties'
 import { withRenderProp } from '@components/utility/withRenderProp'
 
 import './switch.scss'
 
 const SWITCH_CLASS_NAME = 'Layer__UI__Switch'
 
-// A switch is not a validated field in react-aria, so it has no `data-invalid` of its own.
-type SwitchProps = ReactAriaSwitchProps & { isInvalid?: boolean }
+type SwitchFieldStateProps = Pick<SwitchFieldProps,
+  | 'id'
+  | 'name'
+  | 'value'
+  | 'isSelected'
+  | 'defaultSelected'
+  | 'onChange'
+  | 'isDisabled'
+  | 'isReadOnly'
+  | 'isInvalid'
+  | 'isRequired'
+  | 'autoFocus'
+  | 'onFocus'
+  | 'onBlur'
+  | 'inputRef'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'aria-describedby'
+>
+
+type SwitchProps = SwitchFieldStateProps & Omit<SwitchButtonProps, keyof SwitchFieldStateProps>
 
 export const Switch = forwardRef<
   HTMLLabelElement,
   SwitchProps
 >((
   {
+    id,
+    name,
+    value,
+    isSelected,
+    defaultSelected,
+    onChange,
+    isDisabled,
+    isReadOnly,
+    isInvalid,
+    isRequired,
+    autoFocus,
+    onFocus,
+    onBlur,
+    inputRef,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     children,
     className,
-    isInvalid,
-    ...props
+    ...buttonProps
   },
   ref,
-) => {
-  const dataProperties = useMemo(() => toDataProperties({ invalid: isInvalid }), [isInvalid])
-
-  return (
-    <ReactAriaSwitch
-      {...dataProperties}
-      {...props}
+) => (
+  <SwitchField
+    id={id}
+    name={name}
+    value={value}
+    isSelected={isSelected}
+    defaultSelected={defaultSelected}
+    onChange={onChange}
+    isDisabled={isDisabled}
+    isReadOnly={isReadOnly}
+    isInvalid={isInvalid}
+    isRequired={isRequired}
+    autoFocus={autoFocus}
+    onFocus={onFocus}
+    onBlur={onBlur}
+    inputRef={inputRef}
+    aria-label={ariaLabel}
+    aria-labelledby={ariaLabelledBy}
+    aria-describedby={ariaDescribedBy}
+  >
+    <SwitchButton
+      {...buttonProps}
       className={classNames(SWITCH_CLASS_NAME, className)}
       ref={ref}
     >
@@ -42,7 +93,7 @@ export const Switch = forwardRef<
           {node}
         </>
       ))}
-    </ReactAriaSwitch>
-  )
-})
+    </SwitchButton>
+  </SwitchField>
+))
 Switch.displayName = 'Switch'

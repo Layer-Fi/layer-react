@@ -86,7 +86,9 @@ export function ExpandableDataTable<TData extends object>({
         return (
           <div style={rowIndentStyle}>
             <HStack align='center' gap='xs'>
+              {/* A tabbable toggle becomes the table's tab stop and starts keyboard users in cell navigation. */}
               <ReactAriaButton
+                excludeFromTabOrder
                 className='Layer__ExpandableDataTable__ExpandToggle'
                 aria-label={row.getIsExpanded() ? 'Collapse row' : 'Expand row'}
                 onPress={() => toggleRowExpanded(row)}
@@ -103,7 +105,7 @@ export function ExpandableDataTable<TData extends object>({
     return [firstWithChevron, ...rest]
   }, [columnConfig, indentSize, toggleRowExpanded])
 
-  const columnDefs = getColumnDefs<TData>(wrappedColumnConfig)
+  const columnDefs = useMemo(() => getColumnDefs<TData>(wrappedColumnConfig), [wrappedColumnConfig])
 
   const columnPinning = useMemo(
     () => getColumnPinning(wrappedColumnConfig),

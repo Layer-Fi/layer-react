@@ -32,7 +32,7 @@ export function formFieldLayoutProps({ className, inline = false, align = 'start
 }
 
 // `FieldError` renders nothing outside a react-aria field that publishes validation state, which
-// rules out the standalone Checkbox and Switch.
+// rules out the standalone Checkbox.
 export function FormFieldError({ children }: PropsWithChildren) {
   const validation = useContext(FieldErrorContext)
 
