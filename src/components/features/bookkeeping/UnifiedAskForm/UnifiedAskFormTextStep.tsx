@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { type AskFormStep, type AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { convertCentsToBigDecimal } from '@utils/shared/number/bigDecimal'
+import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { withFieldGroup } from '@blocks/Form/useForm'
 import { UnifiedAskFormStepShell } from '@features/bookkeeping/UnifiedAskForm/UnifiedAskFormStepShell'
 import { toEmptyInputValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
@@ -25,6 +26,7 @@ export const UnifiedAskFormTextStep = withFieldGroup({
   defaultValues: DEFAULT_VALUES,
   props: DEFAULT_PROPS,
   render: function Render({ group, label, prompt, placeholder, multiline, inputType, isDisabled }) {
+    const { formatCurrencyFromCents } = useIntlFormatter()
     const [name] = useState<keyof typeof DEFAULT_VALUES>(() => {
       if (group.getFieldValue('text')) return 'text'
       if (inputType === 'DATE') return 'date'
@@ -38,7 +40,18 @@ export const UnifiedAskFormTextStep = withFieldGroup({
         <group.AppField name={name}>
           {(field) => {
             if (name === 'date') return <field.FormDatePickerField {...props} isReadOnly={isDisabled} />
-            if (name === 'amount') return <field.FormNonRecursiveBigDecimalField {...props} mode='currency' allowNegative allowEmpty maxValue={MAX_AMOUNT} />
+            if (name === 'amount') {
+              return (
+                <field.FormNonRecursiveBigDecimalField
+                  {...props}
+                  mode='currency'
+                  placeholder={formatCurrencyFromCents(0)}
+                  allowNegative
+                  allowEmpty
+                  maxValue={MAX_AMOUNT}
+                />
+              )
+            }
 
             return multiline
               ? <field.FormTextAreaField {...props} placeholder={placeholder} />

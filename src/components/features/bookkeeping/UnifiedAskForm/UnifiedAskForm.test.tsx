@@ -137,7 +137,12 @@ describe('UnifiedAskForm', () => {
     const onSubmit = spyOnSubmit(task)
     const { user } = renderItem(task)
 
-    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '-1234.56')
+    const amount = screen.getByRole('textbox', { name: 'Amount' })
+    expect(amount).toHaveAttribute('placeholder', '$0.00')
+    expect(amount).toHaveValue('')
+    await user.type(amount, '-1234.56')
+    await user.tab()
+    expect(amount).toHaveValue('-$1,234.56')
     screen.getByRole('spinbutton', { name: /day/i }).focus()
     await user.keyboard('{ArrowUp}')
     await user.click(screen.getByRole('button', { name: 'Review' }))
