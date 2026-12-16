@@ -126,6 +126,53 @@ const spyOnSubmit = (task: UnifiedAskFormTask) => {
 }
 
 describe('UnifiedAskForm', () => {
+  it('shows currency in the field and review but submits a text answer', async () => {
+    const task = makeUnifiedAskFormTask({
+      form: singlePageForm(page('amount', [
+        textStep('amount', 'Amount', { inputType: 'CURRENCY', multiline: false }),
+      ], { kind: AskFormNextKind.Submit, review: true })),
+    })
+    const onSubmit = spyOnSubmit(task)
+    const { user } = renderItem(task)
+    const amount = screen.getByRole('textbox', { name: 'Amount' })
+
+    await user.type(amount, '1234.56')
+    expect(amount).toHaveValue('$1,234.56')
+    await user.click(screen.getByRole('button', { name: 'Review' }))
+    expect(await screen.findByText('$1,234.56')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { amount: { text: '1234.56' } } })
+  })
+
+  it('submits zero as a text answer and keeps an unmarked field as free text', async () => {
+    const task = makeUnifiedAskFormTask({
+      form: singlePageForm(page('amount', [
+        textStep('amount', 'Amount', { inputType: 'CURRENCY', multiline: false }),
+        textStep('details', 'Details', { multiline: false }),
+      ])),
+    })
+    const onSubmit = spyOnSubmit(task)
+    const { user } = renderItem(task)
+
+    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '0')
+    await user.type(screen.getByRole('textbox', { name: 'Details' }), 'Paid off')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { amount: { text: '0.00' }, details: { text: 'Paid off' } } })
+  })
+
+  it('preserves a legacy free-text answer when a currency field is read-only', () => {
+    renderItem(makeUnifiedAskFormTask({
+      answers: { amount: { text: 'Not sure' } },
+      form: singlePageForm(page('amount', [{
+        ...textStep('amount', 'Amount', { inputType: 'CURRENCY', multiline: false }), editable: false,
+      }])),
+    }))
+
+    expect(screen.getByDisplayValue('Not sure')).toBeDisabled()
+  })
+
   it('shows an ask resolved by another period as answered there, with no questions', () => {
     renderItem({
       ...counterpartyTask(),
@@ -195,7 +242,7 @@ describe('UnifiedAskForm', () => {
     expect(onSubmit.mock.calls[0]?.[0]).toEqual({
       answers: { category: { choice: MEALS }, always_this: { choice: 'always' } },
     })
-    expect(onSubmit.mock.calls[0]?.[1]).toContain('form_version=1')
+    expect(onSubmit.mock.calls[0]?.[1]).toContain('form_version=2')
   })
 
   it('drops answers from a page the customer backed out of', async () => {

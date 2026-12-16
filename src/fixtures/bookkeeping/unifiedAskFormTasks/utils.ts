@@ -109,13 +109,14 @@ export const categoryStep = (
 export const textStep = (
   id: string,
   prompt: string,
-  { multiline = true, required = true }: Partial<Pick<AskFormStepOf<AskFormStepType.Text>, 'multiline' | 'required'>> = {},
-): AskFormStep => ({
+  { multiline = true, required = true, inputType }: Partial<Pick<AskFormStepOf<AskFormStepType.Text>, 'multiline' | 'required' | 'inputType'>> = {},
+): AskFormStepOf<AskFormStepType.Text> => ({
   id,
   editable: true,
   type: AskFormStepType.Text,
   prompt,
   placeholder: null,
+  inputType,
   multiline,
   required,
 })

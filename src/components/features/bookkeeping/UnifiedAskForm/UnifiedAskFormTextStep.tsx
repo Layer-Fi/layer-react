@@ -1,5 +1,10 @@
+import { useIntl } from 'react-intl'
+
+import { getLocaleNumberSeparators } from '@utils/shared/i18n/number/input'
+import { AmountInput } from '@ui/Input/AmountInput'
 import { withFieldGroup } from '@blocks/Form/useForm'
 import { UnifiedAskFormStepShell } from '@features/bookkeeping/UnifiedAskForm/UnifiedAskFormStepShell'
+import { CURRENCY_TEXT } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 
 export type UnifiedAskFormTextStepValues = { text: string }
 
@@ -9,6 +14,7 @@ type UnifiedAskFormTextStepProps = {
   prompt?: string | null
   placeholder?: string
   multiline?: boolean
+  currency?: boolean
   isDisabled?: boolean
 }
 
@@ -19,15 +25,32 @@ const DEFAULT_PROPS: UnifiedAskFormTextStepProps = { label: '' }
 export const UnifiedAskFormTextStep = withFieldGroup({
   defaultValues: DEFAULT_VALUES,
   props: DEFAULT_PROPS,
-  render: function Render({ group, label, prompt, placeholder, multiline, isDisabled }) {
+  render: function Render({ group, label, prompt, placeholder, multiline, currency, isDisabled }) {
+    const { locale } = useIntl()
+    const { decimalSeparator } = getLocaleNumberSeparators(locale)
     const accessibleLabel = prompt ?? label
 
     return (
       <UnifiedAskFormStepShell prompt={prompt}>
         <group.AppField name='text'>
-          {field => (multiline
-            ? <field.FormTextAreaField label={accessibleLabel} showLabel={false} placeholder={placeholder} isDisabled={isDisabled} />
-            : <field.FormTextField label={accessibleLabel} showLabel={false} placeholder={placeholder} isDisabled={isDisabled} />)}
+          {(field) => {
+            if (currency && (!field.state.value || CURRENCY_TEXT.test(field.state.value))) {
+              return (
+                <AmountInput
+                  aria-label={accessibleLabel}
+                  name={field.name}
+                  disabled={isDisabled}
+                  value={field.state.value.replace('.', decimalSeparator)}
+                  onChange={value => field.handleChange(value?.replace(decimalSeparator, '.') ?? '')}
+                  onBlur={field.handleBlur}
+                />
+              )
+            }
+
+            return multiline
+              ? <field.FormTextAreaField label={accessibleLabel} showLabel={false} placeholder={placeholder} isDisabled={isDisabled} />
+              : <field.FormTextField label={accessibleLabel} showLabel={false} placeholder={placeholder} isDisabled={isDisabled} />
+          }}
         </group.AppField>
       </UnifiedAskFormStepShell>
     )

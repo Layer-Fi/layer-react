@@ -84,6 +84,17 @@ const withPage = (index: number, page: Record<string, unknown>) => ({
 })
 
 describe('UnifiedAskFormTaskSchema', () => {
+  it('opts into currency only for text steps with the v2 hint', () => {
+    const text = { type: 'TEXT', prompt: 'Amount' }
+    const task = decodeTask(withPage(0, { steps: [
+      { ...text, id: 'legacy' },
+      { ...text, id: 'amount', input_type: 'CURRENCY' },
+    ] }))
+
+    expect(task.form.pages[0]?.steps[0]).not.toHaveProperty('inputType')
+    expect(task.form.pages[0]?.steps[1]).toMatchObject({ type: AskFormStepType.Text, inputType: 'CURRENCY' })
+  })
+
   it('decodes a task whose defaulted fields are omitted', () => {
     const task = decodeTask(encodedCounterpartyTask)
     const [pick, itemise] = task.form.pages

@@ -13,6 +13,8 @@ import { type AskFormDocument } from '@schemas/features/bookkeeping/businessTask
 import { getPickedValue } from '@utils/shared/form/pickedValue'
 import { type AskFormStepFields, findFollowUp, findOption, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
+export const CURRENCY_TEXT = /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/
+
 export type AskFormSelection = { value: string, label: string, isCreated?: boolean }
 
 export type AskFormFile = { id: string, name: string }

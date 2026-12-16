@@ -87,6 +87,7 @@ export const UnifiedAskFormStep = ({ form, fields, taskId, step, prompt, isFollo
           prompt={prompt}
           placeholder={step.placeholder ?? t('bookkeeping:UnifiedAskForm.UnifiedAskFormStep.placeholder.answer_in_your_words', 'Answer in your own words')}
           multiline={step.multiline}
+          currency={step.inputType === 'CURRENCY'}
           isDisabled={isDisabled}
         />
       )

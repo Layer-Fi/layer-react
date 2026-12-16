@@ -12,7 +12,7 @@ export const UNIFIED_ASK_FORM_TASK_TYPE = 'UNIFIED_ASK_FORM'
  * bump it only together with the schema changes for the new version. The API must not send a
  * client at this version any kind or enum value outside these schemas; such a task is hidden.
  */
-export const UNIFIED_ASK_FORM_VERSION = 1
+export const UNIFIED_ASK_FORM_VERSION = 2
 
 export enum AskFormResolutionKind {
   ResolvedByTask = 'RESOLVED_BY_TASK',

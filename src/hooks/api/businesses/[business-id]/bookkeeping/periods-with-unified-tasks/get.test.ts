@@ -41,7 +41,7 @@ describe('useGetBookkeepingPeriods', () => {
     await renderHookWithAuth(() => useGetBookkeepingPeriods())
 
     await waitFor(() => expect(onRequest).toHaveBeenCalled())
-    expect(onRequest.mock.calls[0]?.[0]).toContain('/bookkeeping/periods-with-unified-tasks?form_version=1')
+    expect(onRequest.mock.calls[0]?.[0]).toContain('/bookkeeping/periods-with-unified-tasks?form_version=2')
   })
 
   it('keeps every unified task the API sends, whatever its status', async () => {
