@@ -1,4 +1,9 @@
 {
+  "Banner": {
+    "action": {
+      "dismiss": "Dismiss"
+    }
+  },
   "ComboBox": {
     "ComboBoxErrorMessage": {
       "error": {

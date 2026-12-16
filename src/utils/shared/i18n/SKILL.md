@@ -139,7 +139,7 @@ Two details that matter:
   large enough to need separators, pass a second, formatted variable and reference that in the
   string instead of `{{count}}`.
 
-For keys, namespaces, plurals, and the Crowdin pipeline see
+For keys, namespaces, plurals, and how translations land see
 [`src/assets/locales/SKILL.md`](../../assets/locales/SKILL.md).
 
 ## Anti-patterns

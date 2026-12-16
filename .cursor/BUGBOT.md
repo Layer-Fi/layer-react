@@ -34,9 +34,10 @@ is this same rule set in Augment's format — keep the two in sync.
 - A user-visible string that does not go through `t('ns:category.key', 'Default')` with an inline
   default. This includes `aria-label`, `title`, `placeholder`, table headers, and empty-state copy.
   A hardcoded string is untranslatable for consumers.
-- A hand edit to the translation JSON under `src/assets/locales`. It is generated from the `t()`
-  inline defaults and Crowdin, so the edit is overwritten on the next extract; the string belongs
-  in the `t()` call. (`src/assets/locales/SKILL.md` is hand-maintained — leave it alone.)
+- A hand edit to the English JSON under `src/assets/locales/en-US`. It is generated from the `t()`
+  inline defaults, so the edit is overwritten on the next extract; the string belongs in the `t()`
+  call. `fr-CA` edits are expected in feature PRs; they must keep every `{{placeholder}}` and
+  plural form of the English. (`src/assets/locales/SKILL.md` is hand-maintained — leave it alone.)
 
 ### API contracts
 

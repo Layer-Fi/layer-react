@@ -1,4 +1,9 @@
 {
+  "UnifiedReportLedgerEntrySourceDetail": {
+    "label": {
+      "transaction_source": "Source de la transaction"
+    }
+  },
   "UnifiedReportReportingBasisControl": {
     "label": {
       "accrual": "Comptabilité d’exercice",

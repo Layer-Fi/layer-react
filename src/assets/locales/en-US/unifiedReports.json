@@ -1,4 +1,9 @@
 {
+  "UnifiedReportLedgerEntrySourceDetail": {
+    "label": {
+      "transaction_source": "Transaction source"
+    }
+  },
   "UnifiedReportReportingBasisControl": {
     "label": {
       "accrual": "Accrual",

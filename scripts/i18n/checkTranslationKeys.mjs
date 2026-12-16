@@ -1,17 +1,17 @@
 /**
- * Guards the four ways the translation manifest goes wrong:
+ * Guards the six ways the translation manifest goes wrong:
  *
  *  1. one key carrying two different English defaults — extraction keeps whichever call site it
  *     visits last, so the loser silently renders the other component's copy,
  *  2. a key filed under a namespace or owner that doesn't match the file using it,
  *  3. `en-US` and `fr-CA` drifting apart structurally,
- *  4. straight `'` in user-visible copy, which should be a typographic `’`.
+ *  4. straight `'` in user-visible copy, which should be a typographic `’`,
+ *  5. a key used in code that extraction has not written to `en-US` yet,
+ *  6. a translated value that is empty or whose `{{placeholders}}` differ from the English.
  *
- * `--release` instead checks the pipeline has finished; see `runReleaseGate`. Scope is whatever the
- * extractor extracts, so tests and stories are excluded — `i18next.config.ts` ignores them.
+ * Scope is whatever the extractor extracts, so tests and stories are excluded —
+ * `i18next.config.ts` ignores them.
  */
-import fs from 'node:fs'
-
 import { collectCallSites } from './callSites.mjs'
 import { hasPluralFamilyIn, OWNER_EXEMPT_NAMESPACES, ownerOf, pluralCategoriesFor, splitPluralCategory } from './keyGrammar.mjs'
 import { SHARED_NAMESPACES, ownershipFor } from './keyOwnership.mjs'
@@ -96,10 +96,9 @@ const checkLocaleParity = (fail) => {
   }
 }
 
-/** Both halves of the pipeline must have run: extraction reaching the manifest, then Crowdin. */
-const checkReadyForRelease = async () => {
-  const source = readLocale(SOURCE_LOCALE)
-  const sourceKeys = new Set(Object.keys(source))
+/** Extraction has not run since this key was added to the code. */
+const checkUnextracted = (sites, fail) => {
+  const sourceKeys = new Set(Object.keys(readLocale(SOURCE_LOCALE)))
 
   // Extraction emits a plural form per configured locale, so a category English does not use is
   // absent by design — but only for a base English really pluralizes, or `…_greater_than_zero`
@@ -112,49 +111,42 @@ const checkReadyForRelease = async () => {
       && hasPluralFamilyIn(plural.base, sourceKeys)
   }
 
-  const unextracted = [...new Set(
-    (await collectCallSites())
-      .filter(site => !sourceKeys.has(site.key) && !isForeignPluralForm(site.key))
-      .map(site => site.key),
-  )].sort()
-
-  const untranslated = []
-  for (const locale of LOCALES) {
-    if (locale === SOURCE_LOCALE) continue
-    const target = readLocale(locale)
-    for (const key of sourceKeys) {
-      if (!(key in target) || String(target[key]).trim() === '') untranslated.push(`${locale} ${key}`)
+  for (const key of new Set(sites.map(site => site.key))) {
+    if (!sourceKeys.has(key) && !isForeignPluralForm(key)) {
+      fail(`${key} is used in code but absent from ${SOURCE_LOCALE}; run npx i18next-cli extract --sync-primary`)
     }
   }
-
-  return { unextracted, untranslated }
 }
 
-const report = (heading, keys) => {
-  if (keys.length === 0) return
-  console.error(`\n${keys.length} ${heading}`)
-  for (const key of keys.slice(0, 40)) console.error(`  ${key}`)
-  if (keys.length > 40) console.error(`  …and ${keys.length - 40} more`)
-}
+const PLACEHOLDER = /\{\{\s*([^}]+?)\s*\}\}/g
+const placeholdersOf = value => new Set([...String(value).matchAll(PLACEHOLDER)].map(match => match[1]))
 
-const runReleaseGate = async () => {
-  const { unextracted, untranslated } = await checkReadyForRelease()
+/** Every translated value is filled in and references the same placeholders as the English. */
+const checkTranslated = (fail) => {
+  const source = readLocale(SOURCE_LOCALE)
 
-  if (unextracted.length === 0 && untranslated.length === 0) {
-    console.log('i18n: translations are ready for a stable release')
-    return
+  for (const locale of LOCALES) {
+    if (locale === SOURCE_LOCALE) continue
+
+    // Walks the target's keys, not the source's: a locale-only plural form such as French
+    // `_many` is scaffolded as `""` and has no English counterpart to walk from.
+    for (const [key, value] of Object.entries(readLocale(locale))) {
+      if (String(value).trim() === '') {
+        fail(`${locale} ${key} is empty`)
+        continue
+      }
+
+      const plural = splitPluralCategory(key)
+      const sourceKey = key in source ? key : plural && `${plural.base}_other`
+      if (!sourceKey || !(sourceKey in source)) continue // parity already reports the drift
+
+      const expected = placeholdersOf(source[sourceKey])
+      const actual = placeholdersOf(value)
+      if (expected.size !== actual.size || [...expected].some(name => !actual.has(name))) {
+        fail(`${locale} ${key} uses placeholders [${[...actual]}] but ${SOURCE_LOCALE} uses [${[...expected]}]`)
+      }
+    }
   }
-
-  report(`key(s) used in code but absent from ${SOURCE_LOCALE}, so Crowdin never saw them:`, unextracted)
-  report('key(s) missing or empty in a translated locale:', untranslated)
-
-  // Release — Prepare reads this to dispatch the workflow that fixes it.
-  const remedy = unextracted.length > 0 ? 'extract' : 'crowdin'
-  if (process.env.GITHUB_OUTPUT) {
-    fs.appendFileSync(process.env.GITHUB_OUTPUT, `ready=false\nremedy=${remedy}\n`)
-  }
-  console.error(`\nTranslations are not ready for a stable release (remedy: ${remedy}).`)
-  process.exitCode = 1
 }
 
 const runChecks = async () => {
@@ -166,6 +158,8 @@ const runChecks = async () => {
   checkKeyLocation(sites, fail)
   checkLocaleParity(fail)
   checkApostrophes(fail)
+  checkUnextracted(sites, fail)
+  checkTranslated(fail)
 
   if (failures.length === 0) {
     console.log(`i18n: ok (${new Set(sites.map(site => site.key)).size} keys)`)
@@ -178,5 +172,4 @@ const runChecks = async () => {
   process.exitCode = 1
 }
 
-if (process.argv.includes('--release')) await runReleaseGate()
-else await runChecks()
+await runChecks()

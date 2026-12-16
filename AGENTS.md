@@ -36,7 +36,7 @@ Each area has a colocated `SKILL.md`. **Read the relevant one(s) before making c
 | Building a form — fields, validators, submit and error handling | [`src/components/blocks/Form/SKILL.md`](src/components/blocks/Form/SKILL.md) |
 | Building a data table — variant choice, columns, row behaviour | [`src/components/blocks/Table/SKILL.md`](src/components/blocks/Table/SKILL.md) |
 | SCSS, CSS variables, BEM naming, property order | [`src/styles/SKILL.md`](src/styles/SKILL.md) |
-| Translated strings, plurals, the Crowdin pipeline | [`src/assets/locales/SKILL.md`](src/assets/locales/SKILL.md) |
+| Translated strings, plurals, how `fr-CA` values land | [`src/assets/locales/SKILL.md`](src/assets/locales/SKILL.md) |
 | Formatting money, numbers, percentages, dates, durations | [`src/utils/shared/i18n/SKILL.md`](src/utils/shared/i18n/SKILL.md) |
 | Mocking endpoints — MSW handlers, stateful stores | [`src/msw/SKILL.md`](src/msw/SKILL.md) |
 
@@ -120,7 +120,8 @@ Tests and stories are exempt from both rules; production source still may not im
   flat, greppable selectors — nest only modifiers of the current selector, never `&__Element`.
 - **Strings:** every user-visible string — including `aria-label`, table headers, and empty
   states — goes through `t('ns:category.key', 'Default')` with an inline default. Never
-  hand-edit `src/assets/locales/**`; it's generated from code and Crowdin.
+  hand-edit `src/assets/locales/en-US/**`; it's generated from code. `fr-CA` values come from
+  the `translate-strings` skill and land in the same PR.
 - **Formatting:** never format money, numbers, percentages, or dates by hand. Use
   `useIntlFormatter()` / `<MoneySpan>`. Currency inputs are **cents**; percent inputs are
   **fractions**; dates take a `DateFormat` enum value, never a format string.
