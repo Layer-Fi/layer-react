@@ -44,6 +44,7 @@ export const buildDecimalCharRegex = ({
   }
 
   if (allowCurrencySymbol) {
+    allowedChars.add('.')
     for (const char of getLocaleCurrencySymbol(locale)) {
       allowedChars.add(char)
     }

@@ -1,3 +1,4 @@
+import { convertNonRecursiveBigDecimalToCents } from '@schemas/common/nonRecursiveBigDecimal'
 import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
 import {
   type AskFormAnswer,
@@ -7,6 +8,7 @@ import {
   isChoiceAnswer,
 } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
 import { AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
+import { convertCentsToDecimalString } from '@utils/shared/string/format'
 import {
   type AskFormAnswerValues,
   type AskFormInputValues,
@@ -17,10 +19,12 @@ import {
 import { type AskFormStepFields, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
 // The API rejects blank text, so an untouched text input is no answer at all.
-const toPickAnswer = ({ choice, selection, text }: AskFormInputValues) => {
+const toPickAnswer = ({ choice, selection, text, date, amount }: AskFormInputValues) => {
   if (selection?.isCreated) return selection.label.trim() ? { text: selection.label } : null
   if (selection) return { choice: selection.value }
   if (choice) return { choice }
+  if (date) return { text: date.toString() }
+  if (amount) return { text: convertCentsToDecimalString(convertNonRecursiveBigDecimalToCents(amount)) }
   return text.trim() ? { text } : null
 }
 

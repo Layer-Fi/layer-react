@@ -1,16 +1,10 @@
 import { useState } from 'react'
-import { useIntl } from 'react-intl'
 
 import { type AskFormStep, type AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
-import { transformCurrencyValue } from '@utils/shared/i18n/number/currency'
-import { getLocaleNumberSeparators } from '@utils/shared/i18n/number/input'
-import { DatePicker } from '@ui/DatePickers/DatePicker/DatePicker'
-import { AmountInput } from '@ui/Input/AmountInput'
+import { convertCentsToBigDecimal } from '@utils/shared/number/bigDecimal'
 import { withFieldGroup } from '@blocks/Form/useForm'
 import { UnifiedAskFormStepShell } from '@features/bookkeeping/UnifiedAskForm/UnifiedAskFormStepShell'
-import { CURRENCY_TEXT, parseDateAnswer } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
-
-export type UnifiedAskFormTextStepValues = { text: string }
+import { toEmptyInputValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 
 type UnifiedAskFormTextStepProps = {
   /** The accessible name; shown only when there is no prompt. */
@@ -22,7 +16,8 @@ type UnifiedAskFormTextStepProps = {
   isDisabled?: boolean
 }
 
-const DEFAULT_VALUES: UnifiedAskFormTextStepValues = { text: '' }
+const DEFAULT_VALUES = toEmptyInputValues()
+const MAX_AMOUNT = convertCentsToBigDecimal(Number.MAX_SAFE_INTEGER)
 
 const DEFAULT_PROPS: UnifiedAskFormTextStepProps = { label: '' }
 
@@ -30,50 +25,24 @@ export const UnifiedAskFormTextStep = withFieldGroup({
   defaultValues: DEFAULT_VALUES,
   props: DEFAULT_PROPS,
   render: function Render({ group, label, prompt, placeholder, multiline, inputType, isDisabled }) {
-    const { locale } = useIntl()
-    const { decimalSeparator } = getLocaleNumberSeparators(locale)
-    const accessibleLabel = prompt ?? label
-    const [isLegacyText] = useState(() => {
-      const savedText = group.getFieldValue('text')
-      if (!savedText) return false
-      if (inputType === 'DATE') return !parseDateAnswer(savedText)
-      return inputType === 'CURRENCY' && !CURRENCY_TEXT.test(savedText)
+    const [name] = useState<keyof typeof DEFAULT_VALUES>(() => {
+      if (group.getFieldValue('text')) return 'text'
+      if (inputType === 'DATE') return 'date'
+      if (inputType === 'CURRENCY') return 'amount'
+      return 'text'
     })
+    const props = { label: prompt ?? label, showLabel: false, isDisabled }
 
     return (
       <UnifiedAskFormStepShell prompt={prompt}>
-        <group.AppField name='text'>
+        <group.AppField name={name}>
           {(field) => {
-            if (inputType === 'DATE' && !isLegacyText) {
-              return (
-                <DatePicker
-                  label={accessibleLabel}
-                  date={parseDateAnswer(field.state.value)}
-                  isDisabled={isDisabled}
-                  onChange={value => field.handleChange(value?.toString() ?? '')}
-                  onBlur={field.handleBlur}
-                />
-              )
-            }
-
-            if (inputType === 'CURRENCY' && !isLegacyText) {
-              const options = { sourceDecimalSeparator: decimalSeparator, allowNegative: true }
-              return (
-                <AmountInput
-                  aria-label={accessibleLabel}
-                  name={field.name}
-                  allowNegativeValue
-                  disabled={isDisabled}
-                  value={transformCurrencyValue(field.state.value, options)}
-                  onChange={value => field.handleChange(transformCurrencyValue(value ?? '', { ...options, targetDecimalSeparator: '.' }))}
-                  onBlur={field.handleBlur}
-                />
-              )
-            }
+            if (name === 'date') return <field.FormDatePickerField {...props} isReadOnly={isDisabled} />
+            if (name === 'amount') return <field.FormNonRecursiveBigDecimalField {...props} mode='currency' allowNegative allowEmpty maxValue={MAX_AMOUNT} />
 
             return multiline
-              ? <field.FormTextAreaField label={accessibleLabel} showLabel={false} placeholder={placeholder} isDisabled={isDisabled} />
-              : <field.FormTextField label={accessibleLabel} showLabel={false} placeholder={placeholder} isDisabled={isDisabled} />
+              ? <field.FormTextAreaField {...props} placeholder={placeholder} />
+              : <field.FormTextField {...props} placeholder={placeholder} />
           }}
         </group.AppField>
       </UnifiedAskFormStepShell>

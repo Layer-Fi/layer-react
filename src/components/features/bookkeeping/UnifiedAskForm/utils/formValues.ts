@@ -1,5 +1,7 @@
-import { parseDate } from '@internationalized/date'
+import { type CalendarDate, parseDate } from '@internationalized/date'
+import { BigDecimal as BD, Option } from 'effect'
 
+import { type NonRecursiveBigDecimal, toNonRecursiveBigDecimal } from '@schemas/common/nonRecursiveBigDecimal'
 import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
 import {
   type AskFormAnswer,
@@ -15,19 +17,8 @@ import { type AskFormDocument } from '@schemas/features/bookkeeping/businessTask
 import { getPickedValue } from '@utils/shared/form/pickedValue'
 import { type AskFormStepFields, findFollowUp, findOption, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
-export const CURRENCY_TEXT = /^-?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/
-
-export const parseDateAnswer = (text: string) => {
-  if (!text) return null
-
-  try {
-    const date = parseDate(text)
-    return date.toString() === text ? date : null
-  }
-  catch {
-    return null
-  }
-}
+const parseDateAnswer = Option.liftThrowable(parseDate)
+const CURRENCY_TEXT = /^-?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/
 
 export type AskFormSelection = { value: string, label: string, isCreated?: boolean }
 
@@ -39,6 +30,8 @@ export type AskFormInputValues = {
   choice: string | null
   selection: AskFormSelection | null
   text: string
+  date: CalendarDate | null
+  amount: NonRecursiveBigDecimal | null
   checked: string[]
 }
 
@@ -68,13 +61,20 @@ export type AskFormInputPath =
 
 export const getFollowUpStep = (step: AskFormStepFields, values: AskFormInputValues) => findFollowUp(step, getPickedValue(values))
 
-export const toEmptyInputValues = (): AskFormInputValues => ({ choice: null, selection: null, text: '', checked: [] })
+export const toEmptyInputValues = (): AskFormInputValues => ({ choice: null, selection: null, text: '', date: null, amount: null, checked: [] })
 
 const toInputValues = (step: AskFormStepFields, answer: AskFormFollowUpAnswer | undefined): AskFormInputValues => {
   if (!answer) return toEmptyInputValues()
   if (isCheckedAnswer(answer)) return { ...toEmptyInputValues(), checked: [...answer.checked] }
 
   if (isTextAnswer(answer)) {
+    if (step.type === AskFormStepType.Text && step.inputType === 'DATE') {
+      const date = Option.getOrNull(parseDateAnswer(answer.text))
+      if (date?.toString() === answer.text) return { ...toEmptyInputValues(), date }
+    }
+    if (step.type === AskFormStepType.Text && step.inputType === 'CURRENCY' && CURRENCY_TEXT.test(answer.text)) {
+      return { ...toEmptyInputValues(), amount: toNonRecursiveBigDecimal(BD.unsafeFromString(answer.text)) }
+    }
     return step.type === AskFormStepType.SearchWithFreeform
       ? { ...toEmptyInputValues(), selection: { value: answer.text, label: answer.text, isCreated: true } }
       : { ...toEmptyInputValues(), text: answer.text }

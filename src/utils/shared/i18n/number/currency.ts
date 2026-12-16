@@ -71,6 +71,5 @@ export const transformCurrencyValue = (
   const fractionalPart = maxFractionDigits === undefined
     ? fullFractionalPart
     : fullFractionalPart.slice(0, maxFractionDigits)
-  const whole = isNegative && !integerPart ? '0' : integerPart
-  return valueWithSign(`${whole}${resultDecimalSeparator}${fractionalPart}`)
+  return valueWithSign(`${integerPart}${resultDecimalSeparator}${fractionalPart}`)
 }

@@ -40,6 +40,8 @@ export const UnifiedAskFormStep = ({ form, fields, taskId, step, prompt, isFollo
     followUp.setFieldValue('choice', null, { dontValidate: true })
     followUp.setFieldValue('selection', null, { dontValidate: true })
     followUp.setFieldValue('checked', [], { dontValidate: true })
+    followUp.setFieldValue('date', null, { dontValidate: true })
+    followUp.setFieldValue('amount', null, { dontValidate: true })
     followUp.setFieldValue('text', '')
   }
 

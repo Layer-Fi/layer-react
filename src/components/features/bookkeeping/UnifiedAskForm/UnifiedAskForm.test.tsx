@@ -140,6 +140,7 @@ describe('UnifiedAskForm', () => {
     const amount = screen.getByRole('textbox', { name: 'Amount' })
 
     await user.type(amount, value)
+    await user.tab()
     expect(amount).toHaveValue(formatted)
     await user.click(screen.getByRole('button', { name: 'Review' }))
     expect(await screen.findByText(formatted)).toBeInTheDocument()

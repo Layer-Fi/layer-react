@@ -1,18 +1,15 @@
 import type { TFunction } from 'i18next'
 
+import { convertNonRecursiveBigDecimalToCents } from '@schemas/common/nonRecursiveBigDecimal'
 import { AskFormChecklistRequirement, AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { type IntlFormatter } from '@utils/shared/i18n/intlFormatter'
-import { toLocalizedCents } from '@utils/shared/i18n/number/input'
 import { tPlural } from '@utils/shared/i18n/plural'
-import { SupportedLocale } from '@utils/shared/i18n/supportedLocale'
 import {
   type AskFormAnswerValues,
   type AskFormInputValues,
   type AskFormRowValues,
   type AskFormStepValues,
-  CURRENCY_TEXT,
   getFollowUpStep,
-  parseDateAnswer,
 } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 import { type AskFormChecklistStep, type AskFormStepFields, findOption, getCheckedItems, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
@@ -25,14 +22,8 @@ const getPickLabel = (step: AskFormStepFields, { choice, selection, text }: AskF
 }
 
 const getInputLabel = (t: TFunction, step: AskFormStepFields, values: AskFormInputValues, formatter: IntlFormatter) => {
-  if (step.type === AskFormStepType.Text) {
-    if (step.inputType === 'CURRENCY' && CURRENCY_TEXT.test(values.text)) {
-      return formatter.formatCurrencyFromCents(toLocalizedCents(values.text, SupportedLocale.enUS))
-    }
-    if (step.inputType === 'DATE' && parseDateAnswer(values.text)) {
-      return formatter.formatDate(values.text)
-    }
-  }
+  if (values.amount) return formatter.formatCurrencyFromCents(convertNonRecursiveBigDecimalToCents(values.amount))
+  if (values.date) return formatter.formatDate(values.date.toString())
   if (step.type !== AskFormStepType.Checklist) return getPickLabel(step, values)
 
   const labels = getCheckedItems(step, values.checked).map(({ label }) => label)
