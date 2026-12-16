@@ -37,9 +37,10 @@ export const AmountInput = ({
   const transformRawValue = useCallback(
     (rawValue: string) => transformCurrencyValue(rawValue, {
       sourceDecimalSeparator,
+      allowNegative: props.allowNegativeValue ?? false,
       maxFractionDigits: 2,
     }),
-    [sourceDecimalSeparator],
+    [sourceDecimalSeparator, props.allowNegativeValue],
   )
 
   const currencyInputClassName = classNames(

@@ -39,6 +39,7 @@ export const UnifiedAskFormTextStep = withFieldGroup({
                 <AmountInput
                   aria-label={accessibleLabel}
                   name={field.name}
+                  allowNegativeValue
                   disabled={isDisabled}
                   value={field.state.value.replace('.', decimalSeparator)}
                   onChange={value => field.handleChange(value?.replace(decimalSeparator, '.') ?? '')}
