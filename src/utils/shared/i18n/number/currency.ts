@@ -52,13 +52,12 @@ export const transformCurrencyValue = (
     && negativeSignIndex !== -1
     && (firstDigitIndex === -1 || negativeSignIndex < firstDigitIndex)
 
-  const separator = sourceDecimalSeparator === ',' && !rawValue.includes(',') ? '.' : sourceDecimalSeparator
   const normalized = rawValue
     .split('')
-    .filter(char => (char >= '0' && char <= '9') || char === separator)
+    .filter(char => (char >= '0' && char <= '9') || char === sourceDecimalSeparator)
     .join('')
 
-  const [integerPart = '', ...fractionParts] = normalized.split(separator)
+  const [integerPart = '', ...fractionParts] = normalized.split(sourceDecimalSeparator)
 
   const valueWithSign = (value: string) => (isNegative ? `-${value}` : value)
 
