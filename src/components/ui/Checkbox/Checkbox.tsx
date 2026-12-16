@@ -48,6 +48,9 @@ export const Checkbox = forwardRef<ComponentRef<typeof ReactAriaCheckbox>, Check
       isIndeterminate={isIndeterminate}
       className={classNames(CLASS_NAME, className)}
       onKeyDown={(e) => {
+        // react-aria stops propagation after any onKeyDown handler, which would swallow keys that
+        // dialogs and tables handle as they bubble.
+        e.continuePropagation()
         // Since react-aria-components 1.20, Enter on a checkbox falls through to implicit form submission.
         if (e.key === 'Enter') e.preventDefault()
         onKeyDown?.(e)
