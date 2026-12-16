@@ -9,6 +9,7 @@ import { handlers } from '../src/msw/handlers'
 import { setMinimumResponseDelay } from '../src/msw/utils/createMockEndpoint'
 import { resetMockStores } from '../src/msw/utils/createMockStore'
 import { LayerTestProvider } from '../src/testUtils/render/LayerTestProvider'
+import { DEFAULT_LOCALE, getIntlLocale, SUPPORTED_LOCALES } from '../src/utils/shared/i18n/supportedLocale'
 import { BREAKPOINTS } from '../src/utils/shared/size/screenSizeBreakpoints'
 import { installSystemDateMock } from './mocks/systemDate'
 import { DOCS_SCREENSHOT_TAG } from './tags'
@@ -53,6 +54,18 @@ const preview: Preview = {
     layout: 'fullscreen',
     chromatic: { viewports: SIZE_CLASS_VIEWPORTS },
   },
+  initialGlobals: { locale: DEFAULT_LOCALE },
+  globalTypes: {
+    locale: {
+      description: 'Locale passed to LayerProvider',
+      toolbar: {
+        title: 'Locale',
+        icon: 'globe',
+        items: SUPPORTED_LOCALES.map(locale => ({ value: locale, title: locale })),
+        dynamicTitle: true,
+      },
+    },
+  },
   decorators: [
     (Story, context) => {
       // Base UI/block components render bare, so scope the design-system root class
@@ -62,8 +75,10 @@ const preview: Preview = {
         ? <div className='Layer__component'><Story /></div>
         : <Story />
 
+      const locale: unknown = context.globals.locale
+
       return (
-        <LayerTestProvider>
+        <LayerTestProvider locale={getIntlLocale(typeof locale === 'string' ? locale : undefined)}>
           {story}
         </LayerTestProvider>
       )
