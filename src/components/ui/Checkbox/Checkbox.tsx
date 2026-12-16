@@ -33,7 +33,7 @@ type CheckboxWithTooltipProps = CheckboxProps & {
   tooltip?: string
 }
 
-export const Checkbox = forwardRef<ComponentRef<typeof ReactAriaCheckbox>, CheckboxProps>(function Checkbox({ children, className, variant = 'default', size = 'sm', isIndeterminate, ...props }, ref) {
+export const Checkbox = forwardRef<ComponentRef<typeof ReactAriaCheckbox>, CheckboxProps>(function Checkbox({ children, className, variant = 'default', size = 'sm', isIndeterminate, onKeyDown, ...props }, ref) {
   const dataProperties = useMemo(() => toDataProperties({
     size,
     variant,
@@ -47,6 +47,11 @@ export const Checkbox = forwardRef<ComponentRef<typeof ReactAriaCheckbox>, Check
       ref={ref}
       isIndeterminate={isIndeterminate}
       className={classNames(CLASS_NAME, className)}
+      onKeyDown={(e) => {
+        // Since react-aria-components 1.20, Enter on a checkbox falls through to implicit form submission.
+        if (e.key === 'Enter') e.preventDefault()
+        onKeyDown?.(e)
+      }}
     >
       {withRenderProp(children, node => (
         <>
