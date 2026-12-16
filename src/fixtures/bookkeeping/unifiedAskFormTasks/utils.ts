@@ -31,6 +31,7 @@ export const ASK_FORM_STEP_IDS = {
   rows: 'rows',
   alwaysThis: 'always_this',
   response: 'response',
+  note: 'note',
   accountType: 'account_type',
   vendorCategory: 'vendor_category',
   confirmation: 'confirmation',

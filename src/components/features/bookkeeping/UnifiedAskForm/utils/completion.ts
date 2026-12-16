@@ -36,7 +36,7 @@ export const isRowComplete = (step: AskFormStepFields, values: AskFormAnswerValu
 
 export const isStepComplete = (step: AskFormStepFields, values: AskFormStepValues, transactionIds: ReadonlyArray<string>) => {
   if (step.type === AskFormStepType.Action) return true
-  if (step.type === AskFormStepType.Upload) return values.files.length > 0
+  if (step.type === AskFormStepType.Upload) return !step.required || values.files.length > 0
   if (!isSheetStep(step)) return isRowComplete(step, values)
 
   const rowsById = new Map(values.rows.map(row => [row.transactionId, row]))

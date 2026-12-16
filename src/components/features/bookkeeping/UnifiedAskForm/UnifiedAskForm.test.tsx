@@ -613,6 +613,20 @@ describe('UnifiedAskForm', () => {
     if (!toast) expect(screen.queryByText('This task has already been answered.')).not.toBeInTheDocument()
   })
 
+  it('submits an upload task with a note and no document, but not with neither', async () => {
+    const task = makeUnifiedAskFormTask({ form: makeUploadDocumentAskForm('Upload your statement') })
+    const onSubmit = spyOnSubmit(task)
+    const { user } = renderItem(task)
+
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
+
+    await user.type(screen.getByRole('textbox', { name: 'Add a note' }), 'My lender does not send statements')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { note: { text: 'My lender does not send statements' } } })
+  })
+
   it('deletes a removed file from the task and submits only the files still listed', async () => {
     const task = makeUnifiedAskFormTask({ form: makeUploadDocumentAskForm('Upload your receipt') })
     const keptId = '00000000-0000-4000-8000-00000000d0c1'

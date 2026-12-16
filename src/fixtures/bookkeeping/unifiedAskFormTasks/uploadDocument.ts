@@ -2,7 +2,7 @@ import { type AskForm } from '@schemas/features/bookkeeping/businessTasks/unifie
 import { AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { type AskFormDocument } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormUpload'
 
-import { ASK_FORM_STEP_IDS, fixtureId, makeUnifiedAskFormTask, page, seedsInFixtureYear, singlePageForm } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
+import { ASK_FORM_STEP_IDS, fixtureId, makeUnifiedAskFormTask, page, seedsInFixtureYear, singlePageForm, textStep } from '@fixtures/bookkeeping/unifiedAskFormTasks/utils'
 
 export const makeUploadDocumentAskForm = (
   prompt: string,
@@ -18,7 +18,8 @@ export const makeUploadDocumentAskForm = (
     multiple: true,
     maxFiles,
     documents,
-  }]))
+    required: false,
+  }, textStep(ASK_FORM_STEP_IDS.note, 'Add a note', { required: false })]))
 
 const UPLOAD_RECEIPT_QUESTION = 'Upload the receipt for your Staples purchase on Nov 12.'
 
