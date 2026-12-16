@@ -1,19 +1,25 @@
-import { forwardRef, useMemo } from 'react'
+import { forwardRef } from 'react'
 import classNames from 'classnames'
 import {
-  Switch as ReactAriaSwitch,
-  type SwitchProps as ReactAriaSwitchProps,
+  SwitchButton,
+  type SwitchButtonProps,
+  SwitchField,
+  type SwitchFieldProps,
 } from 'react-aria-components/Switch'
 
-import { toDataProperties } from '@utils/shared/styles/toDataProperties'
 import { withRenderProp } from '@components/utility/withRenderProp'
 
 import './switch.scss'
 
 const SWITCH_CLASS_NAME = 'Layer__UI__Switch'
 
-// A switch is not a validated field in react-aria, so it has no `data-invalid` of its own.
-type SwitchProps = ReactAriaSwitchProps & { isInvalid?: boolean }
+type SwitchProps = Omit<SwitchFieldProps, 'children' | 'className' | 'style'>
+  & Pick<SwitchButtonProps, 'children' | 'className' | 'style'>
+
+// Layout attributes such as a form field's `data-inline` style the label that holds the indicator,
+// so the button needs them as well as the field.
+const pickDataAttributes = (props: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('data-')))
 
 export const Switch = forwardRef<
   HTMLLabelElement,
@@ -22,18 +28,16 @@ export const Switch = forwardRef<
   {
     children,
     className,
-    isInvalid,
+    style,
     ...props
   },
   ref,
-) => {
-  const dataProperties = useMemo(() => toDataProperties({ invalid: isInvalid }), [isInvalid])
-
-  return (
-    <ReactAriaSwitch
-      {...dataProperties}
-      {...props}
+) => (
+  <SwitchField {...props}>
+    <SwitchButton
+      {...pickDataAttributes(props)}
       className={classNames(SWITCH_CLASS_NAME, className)}
+      style={style}
       ref={ref}
     >
       {withRenderProp(children, node => (
@@ -42,7 +46,7 @@ export const Switch = forwardRef<
           {node}
         </>
       ))}
-    </ReactAriaSwitch>
-  )
-})
+    </SwitchButton>
+  </SwitchField>
+))
 Switch.displayName = 'Switch'
