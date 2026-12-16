@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { type AskFormStep, type AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
@@ -31,27 +32,30 @@ export const UnifiedAskFormTextStep = withFieldGroup({
     const { locale } = useIntl()
     const { decimalSeparator } = getLocaleNumberSeparators(locale)
     const accessibleLabel = prompt ?? label
+    const [isLegacyText] = useState(() => {
+      const savedText = group.getFieldValue('text')
+      if (!savedText) return false
+      if (inputType === 'DATE') return !parseDateAnswer(savedText)
+      return inputType === 'CURRENCY' && !CURRENCY_TEXT.test(savedText)
+    })
 
     return (
       <UnifiedAskFormStepShell prompt={prompt}>
         <group.AppField name='text'>
           {(field) => {
-            if (inputType === 'DATE') {
-              const date = parseDateAnswer(field.state.value)
-              if (!field.state.value || date) {
-                return (
-                  <DatePicker
-                    label={accessibleLabel}
-                    date={date}
-                    isDisabled={isDisabled}
-                    onChange={value => field.handleChange(value?.toString() ?? '')}
-                    onBlur={field.handleBlur}
-                  />
-                )
-              }
+            if (inputType === 'DATE' && !isLegacyText) {
+              return (
+                <DatePicker
+                  label={accessibleLabel}
+                  date={parseDateAnswer(field.state.value)}
+                  isDisabled={isDisabled}
+                  onChange={value => field.handleChange(value?.toString() ?? '')}
+                  onBlur={field.handleBlur}
+                />
+              )
             }
 
-            if (inputType === 'CURRENCY' && (!field.state.value || CURRENCY_TEXT.test(field.state.value))) {
+            if (inputType === 'CURRENCY' && !isLegacyText) {
               return (
                 <AmountInput
                   aria-label={accessibleLabel}

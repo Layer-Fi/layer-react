@@ -74,7 +74,7 @@ export const DatePicker = <T extends DateValue>({
       className={classNames(DATE_PICKER_CLASS_NAME, className)}
     >
       {showLabel && <Label slot='label' size='sm' {...slotProps?.Label}>{label}</Label>}
-      <DatePickerInput errorText={errorText} variant={value} onClick={() => setPopoverOpen(true)} isReadOnly={isReadOnly} />
+      <DatePickerInput errorText={errorText} variant={value} onClick={isDisabled ? undefined : () => setPopoverOpen(true)} isReadOnly={isReadOnly} />
       {slots?.ErrorMessage}
       <ResponsivePopover>
         <Dialog>

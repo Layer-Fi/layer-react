@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useMemo } from 'react'
 import classNames from 'classnames'
 import CurrencyInput, { type CurrencyInputProps } from 'react-currency-input-field'
 import { type IntlShape, useIntl } from 'react-intl'
@@ -32,16 +32,11 @@ export const AmountInput = ({
   const formatter = useIntlFormatter()
 
   const currencyFormatConfig = useMemo(() => getCurrencyFormatConfig(intl), [intl])
-  const sourceDecimalSeparator = currencyFormatConfig.decimalSeparator
-
-  const transformRawValue = useCallback(
-    (rawValue: string) => transformCurrencyValue(rawValue, {
-      sourceDecimalSeparator,
-      allowNegative: props.allowNegativeValue ?? false,
-      maxFractionDigits: 2,
-    }),
-    [sourceDecimalSeparator, props.allowNegativeValue],
-  )
+  const transformRawValue = (rawValue: string) => transformCurrencyValue(rawValue, {
+    sourceDecimalSeparator: currencyFormatConfig.decimalSeparator,
+    allowNegative: props.allowNegativeValue,
+    maxFractionDigits: 2,
+  })
 
   const currencyInputClassName = classNames(
     'Layer__AmountInput',

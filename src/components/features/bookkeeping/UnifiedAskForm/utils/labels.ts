@@ -1,20 +1,20 @@
 import type { TFunction } from 'i18next'
 
 import { AskFormChecklistRequirement, AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
-import { type ListFormatFn } from '@utils/shared/i18n/list/formatters'
+import { type IntlFormatter } from '@utils/shared/i18n/intlFormatter'
 import { tPlural } from '@utils/shared/i18n/plural'
 import {
   type AskFormAnswerValues,
   type AskFormInputValues,
   type AskFormRowValues,
   type AskFormStepValues,
+  CURRENCY_TEXT,
   getFollowUpStep,
+  parseDateAnswer,
 } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
 import { type AskFormChecklistStep, type AskFormStepFields, findOption, getCheckedItems, isSheetStep } from '@features/bookkeeping/UnifiedAskForm/utils/steps'
 
 const TEMPLATE = /\{\{\s*answer\.([\w-]+)(\.follow_up)?\.label\s*\}\}/g
-
-type FormatNumber = (value: number) => string
 
 const getPickLabel = (step: AskFormStepFields, { choice, selection, text }: AskFormInputValues) => {
   if (selection) return selection.label
@@ -22,11 +22,19 @@ const getPickLabel = (step: AskFormStepFields, { choice, selection, text }: AskF
   return text.trim() || null
 }
 
-const getInputLabel = (t: TFunction, step: AskFormStepFields, values: AskFormInputValues, formatList: ListFormatFn) => {
+const getInputLabel = (t: TFunction, step: AskFormStepFields, values: AskFormInputValues, formatter: IntlFormatter) => {
+  if (step.type === AskFormStepType.Text) {
+    if (step.inputType === 'CURRENCY' && CURRENCY_TEXT.test(values.text)) {
+      return formatter.formatCurrencyFromCents(Math.round(Number(values.text) * 100))
+    }
+    if (step.inputType === 'DATE' && parseDateAnswer(values.text)) {
+      return formatter.formatDate(values.text)
+    }
+  }
   if (step.type !== AskFormStepType.Checklist) return getPickLabel(step, values)
 
   const labels = getCheckedItems(step, values.checked).map(({ label }) => label)
-  return labels.length > 0 ? formatList(labels) : t('bookkeeping:utils.labels.label.none', 'None')
+  return labels.length > 0 ? formatter.formatList(labels) : t('bookkeeping:utils.labels.label.none', 'None')
 }
 
 /** A choice follow-up reads as its own pick; a free-text or checklist one reads as the option it explains. */
@@ -36,11 +44,6 @@ export const getChoiceLabel = (step: AskFormStepFields, values: AskFormAnswerVal
 
   if (!followUpStep || followUpStep.type === AskFormStepType.Checklist || values.followUp.text.trim()) return optionLabel
   return getPickLabel(followUpStep, values.followUp) ?? optionLabel
-}
-
-const getFollowUpLabel = (t: TFunction, step: AskFormStepFields, values: AskFormAnswerValues, formatList: ListFormatFn) => {
-  const followUpStep = getFollowUpStep(step, values)
-  return followUpStep ? getInputLabel(t, followUpStep, values.followUp, formatList) : null
 }
 
 const getSheetLabel = (t: TFunction, step: AskFormStepFields, rows: ReadonlyArray<AskFormRowValues>) => {
@@ -77,13 +80,12 @@ export const getReviewLines = (t: TFunction, step: AskFormStepFields, values: As
 /** The short label a whole step's answer shows in the review and in prompt templates. */
 type StepLabelOptions = {
   t: TFunction
-  formatNumber: FormatNumber
-  formatList: ListFormatFn
+  formatter: IntlFormatter
   step: AskFormStepFields
   values: AskFormStepValues | undefined
 }
 
-export const getStepLabel = ({ t, formatNumber, formatList, step, values }: StepLabelOptions): string | null => {
+export const getStepLabel = ({ t, formatter, step, values }: StepLabelOptions): string | null => {
   if (!values) return null
 
   switch (step.type) {
@@ -93,13 +95,14 @@ export const getStepLabel = ({ t, formatNumber, formatList, step, values }: Step
       return values.files.length > 0
         ? tPlural(t, 'bookkeeping:utils.labels.label.file_count', {
           count: values.files.length,
-          displayCount: formatNumber(values.files.length),
+          displayCount: formatter.formatNumber(values.files.length),
           one: '{{displayCount}} file',
           other: '{{displayCount}} files',
         })
         : null
+    case AskFormStepType.Text:
     case AskFormStepType.Checklist:
-      return getInputLabel(t, step, values, formatList)
+      return getInputLabel(t, step, values, formatter)
     default:
       return isSheetStep(step) ? getSheetLabel(t, step, values.rows) : getChoiceLabel(step, values)
   }
@@ -108,20 +111,22 @@ export const getStepLabel = ({ t, formatNumber, formatList, step, values }: Step
 /** Fills `{{answer.<step>.label}}` and `{{answer.<step>.follow_up.label}}` placeholders with the answers given so far. */
 type PromptTemplateOptions = {
   t: TFunction
-  formatNumber: FormatNumber
-  formatList: ListFormatFn
+  formatter: IntlFormatter
   text: string | null | undefined
   stepsById: ReadonlyMap<string, AskFormStepFields>
   stepValues: Readonly<Record<string, AskFormStepValues>>
 }
 
-export const fillPromptTemplate = ({ t, formatNumber, formatList, text, stepsById, stepValues }: PromptTemplateOptions) => {
+export const fillPromptTemplate = ({ t, formatter, text, stepsById, stepValues }: PromptTemplateOptions) => {
   const getLabel = (stepId: string, isFollowUp: boolean) => {
     const step = stepsById.get(stepId)
     const values = stepValues[stepId]
 
     if (!step || !values) return null
-    return isFollowUp ? getFollowUpLabel(t, step, values, formatList) : getStepLabel({ t, formatNumber, formatList, step, values })
+    if (!isFollowUp) return getStepLabel({ t, formatter, step, values })
+
+    const followUp = getFollowUpStep(step, values)
+    return followUp ? getInputLabel(t, followUp, values.followUp, formatter) : null
   }
 
   return text?.replace(TEMPLATE, (_match, stepId: string, followUp: string | undefined) =>
