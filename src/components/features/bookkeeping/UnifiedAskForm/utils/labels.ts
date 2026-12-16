@@ -2,7 +2,9 @@ import type { TFunction } from 'i18next'
 
 import { AskFormChecklistRequirement, AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { type IntlFormatter } from '@utils/shared/i18n/intlFormatter'
+import { toLocalizedCents } from '@utils/shared/i18n/number/input'
 import { tPlural } from '@utils/shared/i18n/plural'
+import { SupportedLocale } from '@utils/shared/i18n/supportedLocale'
 import {
   type AskFormAnswerValues,
   type AskFormInputValues,
@@ -25,7 +27,7 @@ const getPickLabel = (step: AskFormStepFields, { choice, selection, text }: AskF
 const getInputLabel = (t: TFunction, step: AskFormStepFields, values: AskFormInputValues, formatter: IntlFormatter) => {
   if (step.type === AskFormStepType.Text) {
     if (step.inputType === 'CURRENCY' && CURRENCY_TEXT.test(values.text)) {
-      return formatter.formatCurrencyFromCents(Math.round(Number(values.text) * 100))
+      return formatter.formatCurrencyFromCents(toLocalizedCents(values.text, SupportedLocale.enUS))
     }
     if (step.inputType === 'DATE' && parseDateAnswer(values.text)) {
       return formatter.formatDate(values.text)

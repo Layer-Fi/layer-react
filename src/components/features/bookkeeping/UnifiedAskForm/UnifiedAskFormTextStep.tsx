@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 
 import { type AskFormStep, type AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
+import { transformCurrencyValue } from '@utils/shared/i18n/number/currency'
 import { getLocaleNumberSeparators } from '@utils/shared/i18n/number/input'
 import { DatePicker } from '@ui/DatePickers/DatePicker/DatePicker'
 import { AmountInput } from '@ui/Input/AmountInput'
@@ -56,14 +57,15 @@ export const UnifiedAskFormTextStep = withFieldGroup({
             }
 
             if (inputType === 'CURRENCY' && !isLegacyText) {
+              const options = { sourceDecimalSeparator: decimalSeparator, allowNegative: true }
               return (
                 <AmountInput
                   aria-label={accessibleLabel}
                   name={field.name}
                   allowNegativeValue
                   disabled={isDisabled}
-                  value={field.state.value.replace('.', decimalSeparator)}
-                  onChange={value => field.handleChange(value?.replace(decimalSeparator, '.') ?? '')}
+                  value={transformCurrencyValue(field.state.value, options)}
+                  onChange={value => field.handleChange(transformCurrencyValue(value ?? '', { ...options, targetDecimalSeparator: '.' }))}
                   onBlur={field.handleBlur}
                 />
               )
