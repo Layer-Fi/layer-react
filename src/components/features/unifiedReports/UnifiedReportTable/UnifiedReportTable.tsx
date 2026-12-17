@@ -73,7 +73,7 @@ export const UnifiedReportTable = () => {
     <ExpandableDataTable
       ariaLabel={report?.displayName ?? t('unifiedReports:UnifiedReportTable.label.reports', 'Reports')}
       data={mutableRows}
-      isLoading={data === undefined || isLoading}
+      isLoading={!isError && (data === undefined || isLoading)}
       isError={isError}
       columnConfig={columnConfig}
       componentName={COMPONENT_NAME}
