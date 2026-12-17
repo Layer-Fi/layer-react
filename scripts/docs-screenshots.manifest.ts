@@ -54,6 +54,12 @@ export const DOCS_SCREENSHOTS: ReadonlyArray<DocsScreenshot> = [
     page: 'embedded-components/components/bank-transactions.mdx',
   },
   {
+    storyId: 'components-bookkeepingannouncementbanner--docs',
+    out: 'components/bookkeeping-announcement-banner.png',
+    viewport: 'desktop',
+    page: 'embedded-components/components/bookkeeping-announcement-banner.mdx',
+  },
+  {
     storyId: 'components-chartofaccounts--default',
     out: 'components/chart-of-accounts.png',
     viewport: 'desktop',

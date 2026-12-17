@@ -46,6 +46,18 @@ const banners = [
   }),
 ]
 
+const docsBanners = [
+  makeBanner({ id: '00000000-0000-4000-8000-000000000012' }),
+  makeBanner({
+    id: '00000000-0000-4000-8000-000000000011',
+    templateKey: null,
+    variant: BannerVariant.WARNING,
+    title: 'Quarterly estimated taxes are due January 15',
+    description: 'Review your tax estimate and make your fourth-quarter payment before the deadline.',
+    actions: [{ type: BannerActionType.Link, label: 'Learn more', primary: true, url: 'https://www.layerfi.com' }],
+  }),
+]
+
 const meta: Meta<typeof BookkeepingAnnouncementBanner> = {
   title: 'Components/BookkeepingAnnouncementBanner',
   component: BookkeepingAnnouncementBanner,
@@ -61,6 +73,15 @@ export const Default: Story = {
   parameters: {
     msw: {
       handlers: [getBanners.mock(bannersInEveryPlacement(banners)), ...handlers],
+    },
+  },
+}
+
+export const Docs: Story = {
+  tags: ['public-api', 'docs-screenshot'],
+  parameters: {
+    msw: {
+      handlers: [getBanners.mock(bannersInEveryPlacement(docsBanners)), ...handlers],
     },
   },
 }
