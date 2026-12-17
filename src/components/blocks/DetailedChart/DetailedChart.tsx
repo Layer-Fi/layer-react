@@ -10,7 +10,6 @@ import {
   ResponsiveContainer,
   Text as ChartText,
 } from 'recharts'
-import type { CartesianViewBox } from 'recharts/types/util/types'
 
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { type ColorSelector, type DetailData, type SeriesData } from '@ui/Chart/seriesTypes'
@@ -40,6 +39,17 @@ export type DetailedChartProps<T extends SeriesData> = {
 
 const DEFAULT_INNER_RADIUS = '91%'
 const DEFAULT_OUTER_RADIUS = '100%'
+
+// recharts 3.11+ hands a centered Label inside a Pie the pie's polar viewBox instead of the chart's box.
+const getLabelBox = (viewBox: LabelProps['viewBox']) => {
+  if (viewBox && 'cx' in viewBox) {
+    const { cx = 0, cy = 0, innerRadius = 0 } = viewBox
+    return { centerX: cx, centerY: cy, width: innerRadius * 2 }
+  }
+
+  const { x = 0, y = 0, width = 0, height = 0 } = viewBox ?? {}
+  return { centerX: x + width / 2, centerY: y + height / 2, width }
+}
 
 export const DetailedChart = <T extends SeriesData>({
   data,
@@ -92,17 +102,12 @@ export const DetailedChart = <T extends SeriesData>({
   }, [formatPercent, share])
 
   const renderLabel = useCallback((props: LabelProps) => {
-    const { x = 0, y = 0, width = 0, height = 0 } = props.viewBox as CartesianViewBox ?? {
-      x: 0,
-      y: 0,
-      width: 0,
-      height: 0,
-    }
+    const { centerX, centerY, width } = getLabelBox(props.viewBox)
     return (
       <>
         <ChartText
-          y={y + height / 2 - 15}
-          x={x + width / 2}
+          y={centerY - 15}
+          x={centerX}
           textAnchor='middle'
           verticalAnchor='middle'
           maxLines={2}
@@ -112,8 +117,8 @@ export const DetailedChart = <T extends SeriesData>({
           {text}
         </ChartText>
         <ChartText
-          y={y + height / 2 + 5}
-          x={x + width / 2}
+          y={centerY + 5}
+          x={centerX}
           textAnchor='middle'
           verticalAnchor='middle'
           className='Layer__DetailedChart__centerLabelValue'
@@ -122,8 +127,8 @@ export const DetailedChart = <T extends SeriesData>({
         </ChartText>
         {share != null && (
           <ChartText
-            y={y + height / 2 + 25}
-            x={x + width / 2}
+            y={centerY + 25}
+            x={centerX}
             textAnchor='middle'
             verticalAnchor='middle'
             className='Layer__DetailedChart__centerLabelShare'
