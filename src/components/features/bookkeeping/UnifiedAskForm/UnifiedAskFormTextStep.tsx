@@ -27,7 +27,7 @@ export const UnifiedAskFormTextStep = withFieldGroup({
   props: DEFAULT_PROPS,
   render: function Render({ group, label, prompt, placeholder, multiline, inputType, isDisabled }) {
     const { formatCurrencyFromCents } = useIntlFormatter()
-    const [name] = useState<keyof typeof DEFAULT_VALUES>(() => {
+    const [name] = useState<'text' | 'date' | 'amount'>(() => {
       if (group.getFieldValue('text')) return 'text'
       if (inputType === 'DATE') return 'date'
       if (inputType === 'CURRENCY') return 'amount'

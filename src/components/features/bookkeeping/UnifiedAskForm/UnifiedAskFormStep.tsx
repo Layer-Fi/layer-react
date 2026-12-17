@@ -51,6 +51,7 @@ export const UnifiedAskFormStep = ({ form, fields, taskId, step, prompt, isFollo
     return followUpStep
       ? (
         <UnifiedAskFormStep
+          key={value}
           form={form}
           fields={followUpFields}
           taskId={taskId}
