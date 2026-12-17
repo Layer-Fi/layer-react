@@ -84,7 +84,6 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
     return (
       <LinkButton
         variant='outlined'
-        inset
         icon={!isDesktop}
         aria-label={isDesktop ? undefined : downloadLabel}
         href={cellValue.url}

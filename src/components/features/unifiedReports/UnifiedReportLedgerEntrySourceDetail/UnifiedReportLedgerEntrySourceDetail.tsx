@@ -16,15 +16,13 @@ export const UnifiedReportLedgerEntrySourceDetail = () => {
 
   return (
     <VStack>
-      <JournalEntryDetailHeader title={selectedLedgerEntrySource.displayDescription} onClose={closeLedgerEntrySource} />
-      <VStack pi='lg' pb='lg'>
-        <LedgerEntryDetailSection title={t('unifiedReports:UnifiedReportLedgerEntrySourceDetail.label.transaction_source', 'Transaction source')}>
-          <LedgerEntryDetailField label={t('common:label.source', 'Source')}>
-            <LedgerEntrySourceLink source={selectedLedgerEntrySource} />
-          </LedgerEntryDetailField>
-          <LedgerEntrySourceDetailView source={selectedLedgerEntrySource} />
-        </LedgerEntryDetailSection>
-      </VStack>
+      <JournalEntryDetailHeader title={selectedLedgerEntrySource.entityName} onClose={closeLedgerEntrySource} />
+      <LedgerEntryDetailSection title={t('unifiedReports:UnifiedReportLedgerEntrySourceDetail.label.transaction_source', 'Transaction source')}>
+        <LedgerEntryDetailField label={t('common:label.source', 'Source')}>
+          <LedgerEntrySourceLink source={selectedLedgerEntrySource} />
+        </LedgerEntryDetailField>
+        <LedgerEntrySourceDetailView source={selectedLedgerEntrySource} />
+      </LedgerEntryDetailSection>
     </VStack>
   )
 }

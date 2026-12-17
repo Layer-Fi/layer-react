@@ -64,7 +64,7 @@
 
 .Layer__panel.Layer__panel--open .Layer__panel__sidebar {
   overflow-y: auto;
-  max-height: none;
+  max-height: var(--panel-sidebar-max-height, none);
   max-width: 480px;
   margin-left: -1px;
 
@@ -89,10 +89,7 @@
     border-radius: var(--border-radius-sm);
     border-width: 0;
     opacity: 0.2;
-    transform: translateY(-50px) scale(0.96);
-    transition:
-      transform 120ms ease-in-out,
-      opacity 120ms ease-in-out;
+    transition: opacity 120ms ease-in-out;
 
     .Layer__panel__sidebar-content {
       position: sticky;
@@ -101,24 +98,19 @@
     }
   }
 
+  // An open sidebar replaces the content, so its height is its own rather than the content's.
   .Layer__panel.Layer__panel--open .Layer__panel__sidebar {
-    top: 0;
-    left: 0;
+    position: relative;
     display: flex;
     justify-content: center;
-    max-height: 100%;
-    width: 100%;
+    max-height: none;
     max-width: 100%;
     margin-left: 0;
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 
-  .Layer__panel.Layer__panel--open {
-    .Layer__panel__content {
-      width: 100%;
-      border-right: none;
-    }
+  .Layer__panel.Layer__panel--open .Layer__panel__content {
+    display: none;
   }
 
   .Layer__panel.Layer__panel--open .Layer__panel__sidebar.Layer__panel__sidebar--fluidOverlay {

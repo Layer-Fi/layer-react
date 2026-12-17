@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect, useState } from 'react'
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useState } from 'react'
 import classNames from 'classnames'
 
 import './panel.scss'
@@ -34,6 +34,9 @@ export const Panel = ({
     }
   }, [parentRef, parentRef?.current?.offsetHeight, sidebarIsOpen])
 
+  // CSSProperties has no custom properties. The cap is a variable so only the wide layout applies it.
+  const sidebarStyle = defaultSidebarHeight ? undefined : { '--panel-sidebar-max-height': `${sidebarHeight}px` } as CSSProperties
+
   const sidebarClass = classNames(
     'Layer__panel__sidebar',
     defaultSidebarHeight && 'Layer__panel__sidebar--default',
@@ -54,17 +57,7 @@ export const Panel = ({
         {children}
       </div>
       {sidebar && (
-        <div
-          className={sidebarClass}
-          style={
-            !defaultSidebarHeight
-              ? {
-                maxHeight:
-                    sidebarHeight > 0 && sidebarIsOpen ? sidebarHeight : 0,
-              }
-              : {}
-          }
-        >
+        <div className={sidebarClass} style={sidebarStyle}>
           <div className='Layer__panel__sidebar-content'>{sidebar}</div>
         </div>
       )}
