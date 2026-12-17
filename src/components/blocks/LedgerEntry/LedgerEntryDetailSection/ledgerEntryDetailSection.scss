@@ -1,14 +1,10 @@
 .Layer__LedgerEntryDetailSection {
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md);
   border-bottom: 1px solid var(--border-color);
   background: var(--color-base-0);
 
   &:only-of-type {
     border-bottom: 0;
-  }
-
-  @container (max-width: 499px) {
-    padding: var(--spacing-md);
   }
 }
 
