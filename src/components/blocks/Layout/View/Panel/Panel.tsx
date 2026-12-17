@@ -34,6 +34,9 @@ export const Panel = ({
     }
   }, [parentRef, parentRef?.current?.offsetHeight, sidebarIsOpen])
 
+  // CSSProperties has no custom properties. The cap is a variable so only the wide layout applies it.
+  const sidebarStyle = defaultSidebarHeight ? undefined : { '--panel-sidebar-max-height': `${sidebarHeight}px` } as CSSProperties
+
   const sidebarClass = classNames(
     'Layer__panel__sidebar',
     defaultSidebarHeight && 'Layer__panel__sidebar--default',
@@ -54,11 +57,7 @@ export const Panel = ({
         {children}
       </div>
       {sidebar && (
-        <div
-          className={sidebarClass}
-          // The cap only applies to the wide layout, so the stylesheet decides where to use it.
-          style={!defaultSidebarHeight ? { '--panel-sidebar-max-height': `${sidebarIsOpen ? sidebarHeight : 0}px` } as CSSProperties : undefined}
-        >
+        <div className={sidebarClass} style={sidebarStyle}>
           <div className='Layer__panel__sidebar-content'>{sidebar}</div>
         </div>
       )}

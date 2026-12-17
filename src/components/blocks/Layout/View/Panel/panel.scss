@@ -98,15 +98,12 @@
     }
   }
 
-  // An open sidebar takes the content's place so it can grow to its own height instead of being capped by what it covers.
+  // An open sidebar replaces the content, so its height is its own rather than the content's.
   .Layer__panel.Layer__panel--open .Layer__panel__sidebar {
     position: relative;
-    top: 0;
-    left: 0;
     display: flex;
     justify-content: center;
     max-height: none;
-    width: 100%;
     max-width: 100%;
     margin-left: 0;
     opacity: 1;
