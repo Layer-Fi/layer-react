@@ -8,6 +8,22 @@ import { requireStorybookBuild, serveStorybookStatic, STATIC_ROOT } from './serv
 // preview.tsx adds a 250ms floor to every mocked response.
 const SETTLE_MS = 750
 
+// A play function that throws still ends with a `success` storyFinished, so record the exception
+// on its own. The channel is hooked as the preview assigns it, before any story event can fire.
+// Kept as a string: tsx injects `__name` helpers into compiled functions, which don't exist in the page.
+const PLAY_STATUS_INIT_SCRIPT = `
+  let channel
+  Object.defineProperty(window, '__STORYBOOK_ADDONS_CHANNEL__', {
+    configurable: true,
+    get: () => channel,
+    set(value) {
+      channel = value
+      value.on('playFunctionThrewException', error => { window.__docsPlayError = error?.message ?? 'play function threw' })
+      value.on('storyFinished', () => { window.__docsStoryFinished = true })
+    },
+  })
+`
+
 function parseArgs() {
   const args = process.argv.slice(2)
   const out = args[args.indexOf('--out') + 1]
@@ -49,9 +65,14 @@ async function main() {
     const crashes: string[] = []
     page.on('pageerror', error => crashes.push(error.message))
 
+    await page.addInitScript(PLAY_STATUS_INIT_SCRIPT)
+
     try {
       await page.goto(`${origin}/iframe.html?viewMode=story&id=${storyId}`)
       await page.waitForSelector('#storybook-root > *', { timeout: 30_000 })
+      await page.waitForFunction('window.__docsStoryFinished === true', undefined, { timeout: 30_000 })
+      const playError: unknown = await page.evaluate('window.__docsPlayError')
+      if (typeof playError === 'string') crashes.push(`play function failed: ${playError}`)
       // Collapse durations rather than removing animations: elements that start at opacity 0 and
       // rely on a `forwards` fill (the landing page hero) never become visible under
       // `animation: none`, but a 0s animation still applies its end state.
