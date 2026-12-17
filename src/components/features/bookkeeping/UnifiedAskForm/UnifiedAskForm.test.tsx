@@ -128,7 +128,6 @@ const spyOnSubmit = (task: UnifiedAskFormTask) => {
 describe('UnifiedAskForm', () => {
   it('reviews formatted currency and dates and submits both as text', async () => {
     const task = makeUnifiedAskFormTask({
-      answers: { purchase: { text: '2026-04-14' } },
       form: singlePageForm(page('details', [
         textStep('amount', 'Amount', { inputType: 'CURRENCY' }),
         textStep('purchase', 'Purchase date', { inputType: 'DATE' }),
@@ -143,8 +142,12 @@ describe('UnifiedAskForm', () => {
     await user.type(amount, '-1234.56')
     await user.tab()
     expect(amount).toHaveValue('-$1,234.56')
+    screen.getByRole('spinbutton', { name: /month/i }).focus()
+    await user.keyboard('04')
     screen.getByRole('spinbutton', { name: /day/i }).focus()
-    await user.keyboard('{ArrowUp}')
+    await user.keyboard('15')
+    screen.getByRole('spinbutton', { name: /year/i }).focus()
+    await user.keyboard('2026')
     await user.click(screen.getByRole('button', { name: 'Review' }))
     expect(await screen.findByText('-$1,234.56')).toBeInTheDocument()
     expect(screen.getByText('Apr 15, 2026')).toBeInTheDocument()
@@ -164,8 +167,12 @@ describe('UnifiedAskForm', () => {
     const onSubmit = spyOnSubmit(task)
     const { user } = renderItem(task)
 
-    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '0')
     await user.type(screen.getByRole('textbox', { name: 'Details' }), 'Paid off')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(await screen.findByText('Answer every question to continue')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '0')
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { amount: { text: '0.00' }, details: { text: 'Paid off' } } })

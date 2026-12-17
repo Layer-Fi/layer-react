@@ -5,6 +5,7 @@ import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/un
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { VStack } from '@ui/Stack/Stack'
 import { P } from '@ui/Typography/Text'
+import { FieldErrors } from '@blocks/Form/FieldErrors'
 import { UnifiedAskFormPageFooter } from '@features/bookkeeping/UnifiedAskForm/UnifiedAskFormPageFooter'
 import { UnifiedAskFormPageSteps } from '@features/bookkeeping/UnifiedAskForm/UnifiedAskFormPageSteps'
 import { type UnifiedAskFormApi } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskForm'
@@ -49,6 +50,7 @@ export const UnifiedAskFormPage = ({ task, page, form, navigation, presentation,
             isDisabled={autoAdvances && (isSubmitting || navigation.routing === 'loading')}
             onAutoAdvance={autoAdvances ? () => void group.handleSubmit() : undefined}
           />
+          <FieldErrors errors={group.state.meta.errors} />
           <UnifiedAskFormPageFooter
             page={page}
             form={form}
