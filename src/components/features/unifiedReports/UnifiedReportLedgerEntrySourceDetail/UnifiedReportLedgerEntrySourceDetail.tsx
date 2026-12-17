@@ -17,7 +17,7 @@ export const UnifiedReportLedgerEntrySourceDetail = () => {
   return (
     <VStack>
       <JournalEntryDetailHeader title={selectedLedgerEntrySource.displayDescription} onClose={closeLedgerEntrySource} />
-      <VStack pi='lg' pb='lg'>
+      <VStack>
         <LedgerEntryDetailSection title={t('unifiedReports:UnifiedReportLedgerEntrySourceDetail.label.transaction_source', 'Transaction source')}>
           <LedgerEntryDetailField label={t('common:label.source', 'Source')}>
             <LedgerEntrySourceLink source={selectedLedgerEntrySource} />
