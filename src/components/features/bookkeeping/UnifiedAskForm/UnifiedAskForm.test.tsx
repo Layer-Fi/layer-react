@@ -126,6 +126,69 @@ const spyOnSubmit = (task: UnifiedAskFormTask) => {
 }
 
 describe('UnifiedAskForm', () => {
+  it('reviews formatted currency and dates and submits both as text', async () => {
+    const task = makeUnifiedAskFormTask({
+      form: singlePageForm(page('details', [
+        textStep('amount', 'Amount', { inputType: 'CURRENCY' }),
+        textStep('purchase', 'Purchase date', { inputType: 'DATE' }),
+      ], { kind: AskFormNextKind.Submit, review: true })),
+    })
+    const onSubmit = spyOnSubmit(task)
+    const { user } = renderItem(task)
+
+    const amount = screen.getByRole('textbox', { name: 'Amount' })
+    expect(amount).toHaveAttribute('placeholder', '$0.00')
+    expect(amount).toHaveValue('')
+    await user.type(amount, '-1234.56')
+    await user.tab()
+    expect(amount).toHaveValue('-$1,234.56')
+    screen.getByRole('spinbutton', { name: /month/i }).focus()
+    await user.keyboard('04')
+    screen.getByRole('spinbutton', { name: /day/i }).focus()
+    await user.keyboard('15')
+    screen.getByRole('spinbutton', { name: /year/i }).focus()
+    await user.keyboard('2026')
+    await user.click(screen.getByRole('button', { name: 'Review' }))
+    expect(await screen.findByText('-$1,234.56')).toBeInTheDocument()
+    expect(screen.getByText('Apr 15, 2026')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await waitFor(() => expect(onSubmit.mock.calls[0]?.[0]).toEqual({
+      answers: { amount: { text: '-1234.56' }, purchase: { text: '2026-04-15' } },
+    }))
+  })
+
+  it('submits zero as a text answer and keeps an unmarked field as free text', async () => {
+    const task = makeUnifiedAskFormTask({
+      form: singlePageForm(page('amount', [
+        textStep('amount', 'Amount', { inputType: 'CURRENCY', multiline: false }),
+        textStep('details', 'Details', { multiline: false }),
+      ])),
+    })
+    const onSubmit = spyOnSubmit(task)
+    const { user } = renderItem(task)
+
+    await user.type(screen.getByRole('textbox', { name: 'Details' }), 'Paid off')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(await screen.findByText('Answer every question to continue')).toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    await user.type(screen.getByRole('textbox', { name: 'Amount' }), '0')
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toEqual({ answers: { amount: { text: '0.00' }, details: { text: 'Paid off' } } })
+  })
+
+  it.each(['CURRENCY', 'DATE'] as const)('preserves a legacy free-text answer when a %s field is read-only', (inputType) => {
+    renderItem(makeUnifiedAskFormTask({
+      answers: { amount: { text: 'Not sure' } },
+      form: singlePageForm(page('amount', [{
+        ...textStep('amount', 'Amount', { inputType, multiline: false }), editable: false,
+      }])),
+    }))
+
+    expect(screen.getByDisplayValue('Not sure')).toBeDisabled()
+  })
+
   it('shows an ask resolved by another period as answered there, with no questions', () => {
     renderItem({
       ...counterpartyTask(),
@@ -195,7 +258,7 @@ describe('UnifiedAskForm', () => {
     expect(onSubmit.mock.calls[0]?.[0]).toEqual({
       answers: { category: { choice: MEALS }, always_this: { choice: 'always' } },
     })
-    expect(onSubmit.mock.calls[0]?.[1]).toContain('form_version=1')
+    expect(onSubmit.mock.calls[0]?.[1]).toContain('form_version=2')
   })
 
   it('drops answers from a page the customer backed out of', async () => {

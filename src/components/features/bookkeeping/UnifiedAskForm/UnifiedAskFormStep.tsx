@@ -40,6 +40,8 @@ export const UnifiedAskFormStep = ({ form, fields, taskId, step, prompt, isFollo
     followUp.setFieldValue('choice', null, { dontValidate: true })
     followUp.setFieldValue('selection', null, { dontValidate: true })
     followUp.setFieldValue('checked', [], { dontValidate: true })
+    followUp.setFieldValue('date', null, { dontValidate: true })
+    followUp.setFieldValue('amount', null, { dontValidate: true })
     followUp.setFieldValue('text', '')
   }
 
@@ -49,6 +51,7 @@ export const UnifiedAskFormStep = ({ form, fields, taskId, step, prompt, isFollo
     return followUpStep
       ? (
         <UnifiedAskFormStep
+          key={value}
           form={form}
           fields={followUpFields}
           taskId={taskId}
@@ -87,6 +90,7 @@ export const UnifiedAskFormStep = ({ form, fields, taskId, step, prompt, isFollo
           prompt={prompt}
           placeholder={step.placeholder ?? t('bookkeeping:UnifiedAskForm.UnifiedAskFormStep.placeholder.answer_in_your_words', 'Answer in your own words')}
           multiline={step.multiline}
+          inputType={step.inputType}
           isDisabled={isDisabled}
         />
       )

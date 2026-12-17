@@ -12,7 +12,7 @@ import { makeBookkeepingPeriods, makeBookkeepingStatus } from '@fixtures/bookkee
 import { FIXTURE_YEAR, FIXTURE_YEAR_RANGE } from '@fixtures/constants/fixtureYear'
 import { bankAccounts } from '@fixtures/generated/bankAccounts.gen'
 import { get as getBankAccounts } from '@msw/api/businesses/[business-id]/bank-accounts/get'
-import { get as getBookkeepingPeriods } from '@msw/api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
+import { bookkeepingPeriodStore } from '@msw/api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/store'
 import { get as getBookkeepingStatus } from '@msw/api/businesses/[business-id]/bookkeeping/status/get'
 import { handlers } from '@msw/handlers'
 import { PinnedGlobalDateRange } from '@testUtils/storybook/decorators/PinnedGlobalDateRange'
@@ -61,12 +61,14 @@ const periods = makeBookkeepingPeriods(FIXTURE_YEAR - 2).map(period =>
 const meta: Meta<TasksStoryArgs> = {
   title: 'Components/Tasks',
   component: Tasks,
+  beforeEach: () => {
+    periods.forEach(period => bookkeepingPeriodStore.save(period))
+  },
   parameters: {
     msw: {
       // Tasks come from bookkeeping periods, which only fetch for enrolled businesses.
       handlers: [
         getBankAccounts.mock(mockAccounts),
-        getBookkeepingPeriods.mock(periods),
         getBookkeepingStatus.mock(makeBookkeepingStatus({ status: BookkeepingStatus.ACTIVE })),
         ...handlers,
       ],

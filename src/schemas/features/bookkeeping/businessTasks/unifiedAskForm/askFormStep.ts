@@ -96,6 +96,7 @@ const createStepSchema = <Option extends Schema.Schema.Any, Identity extends Sch
       prompt,
       placeholder,
       multiline: optionalBoolean,
+      inputType: pipe(Schema.optional(Schema.NullishOr(Schema.Literal('TEXT', 'CURRENCY', 'DATE'))), Schema.fromKey('input_type')),
       required: optionalTrueBoolean,
     }),
     Schema.Struct({

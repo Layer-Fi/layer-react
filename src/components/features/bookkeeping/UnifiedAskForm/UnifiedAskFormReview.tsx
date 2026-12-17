@@ -28,7 +28,7 @@ type UnifiedAskFormReviewProps = {
 
 export const UnifiedAskFormReview = ({ form, navigation }: UnifiedAskFormReviewProps) => {
   const { t } = useTranslation()
-  const { formatNumber, formatList } = useIntlFormatter()
+  const formatter = useIntlFormatter()
   const { stepsById, visitedPages, submitReviewed, isReadOnly } = navigation
   const isSubmitting = useStore(form.store, state => state.isSubmitting)
   const stepValues = useStore(form.store, ({ values }) => flattenStepValues(values))
@@ -38,7 +38,7 @@ export const UnifiedAskFormReview = ({ form, navigation }: UnifiedAskFormReviewP
     .filter(step => step.type !== AskFormStepType.Action)
     .flatMap((step) => {
       const values = stepValues[step.id]
-      const label = getStepLabel({ t, formatNumber, formatList, step, values })
+      const label = getStepLabel({ t, formatter, step, values })
 
       return label === null ? [] : [{ step, label, lines: getReviewLines(t, step, values) }]
     })
@@ -48,7 +48,7 @@ export const UnifiedAskFormReview = ({ form, navigation }: UnifiedAskFormReviewP
       <P size='sm'>{t('bookkeeping:UnifiedAskForm.UnifiedAskFormReview.label.what_you_told_us', 'Here’s what you told us:')}</P>
       {answeredSteps.map(({ step, label, lines }) => (
         <VStack key={step.id} gap='3xs'>
-          <Span size='xs' variant='subtle'>{fillPromptTemplate({ t, formatNumber, formatList, text: step.prompt, stepsById, stepValues }) ?? ''}</Span>
+          <Span size='xs' variant='subtle'>{fillPromptTemplate({ t, formatter, text: step.prompt, stepsById, stepValues }) ?? ''}</Span>
           {lines.length > 0 ? <UnifiedAskFormReviewList lines={lines} /> : <Span size='sm'>{label}</Span>}
         </VStack>
       ))}

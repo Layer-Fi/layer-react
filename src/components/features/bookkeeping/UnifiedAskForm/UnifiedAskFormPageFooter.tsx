@@ -3,6 +3,7 @@ import { useStore } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
+import { AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { useConnectAccount } from '@hooks/features/linkedAccounts/useConnectAccount'
 import { Button } from '@ui/Button/Button'
@@ -39,7 +40,11 @@ export const UnifiedAskFormPageFooter = ({ page, form, navigation, presentation,
     isReadOnly,
     hasAction: action !== undefined && action !== null,
   })
-  const canContinue = getPageError(page, values) === undefined
+  // Currency and date fields commit on blur, so let the page validator check them after the press moves focus.
+  const commitsOnBlur = page.steps.some(step =>
+    step.type === AskFormStepType.Text && (step.inputType === 'CURRENCY' || step.inputType === 'DATE'),
+  )
+  const canContinue = (commitsOnBlur && !connectsBeforeContinuing) || getPageError(page, values) === undefined
   const isBusy = isSubmitting || isConnecting
 
   const onPrimary = () => {
