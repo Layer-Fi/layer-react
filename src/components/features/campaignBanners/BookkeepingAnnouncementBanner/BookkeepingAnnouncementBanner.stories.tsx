@@ -47,6 +47,7 @@ const banners = [
 ]
 
 const docsBanners = [
+  makeBanner({ id: '00000000-0000-4000-8000-000000000012' }),
   makeBanner({
     id: '00000000-0000-4000-8000-000000000011',
     templateKey: null,
@@ -54,14 +55,6 @@ const docsBanners = [
     title: 'Quarterly estimated taxes are due January 15',
     description: 'Review your tax estimate and make your fourth-quarter payment before the deadline.',
     actions: [{ type: BannerActionType.Link, label: 'Learn more', primary: true, url: 'https://www.layerfi.com' }],
-  }),
-  makeBanner({
-    id: '00000000-0000-4000-8000-000000000012',
-    templateKey: null,
-    variant: BannerVariant.INFO,
-    title: 'Your bookkeeping team is out of office December 24 to 26',
-    description: 'We will reply to your messages when we are back on December 29.',
-    actions: [],
   }),
 ]
 
