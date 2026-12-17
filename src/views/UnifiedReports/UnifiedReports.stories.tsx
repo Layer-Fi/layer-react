@@ -17,7 +17,7 @@ type UnifiedReportsStoryArgs = {
 }
 
 const meta: Meta<UnifiedReportsStoryArgs> = {
-  title: 'Components/UnifiedReports',
+  title: 'Views/UnifiedReports',
   component: UnifiedReports,
   parameters: {
     controls: { include: ['navigationVariant', 'showTitle', 'dateSelectionMode', 'initialState'] },

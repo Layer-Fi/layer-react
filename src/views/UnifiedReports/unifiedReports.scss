@@ -30,3 +30,13 @@
   overflow-y: auto;
   min-width: 0;
 }
+
+// The main area has no padding here, so the last banner supplies the gap other views get from it,
+// and the body draws the border the header would otherwise sit on.
+.Layer__UnifiedReports .Layer__CampaignBanners__Item:last-of-type .Layer__CampaignBanners__ItemSpacing {
+  padding-block-end: var(--spacing-lg);
+}
+
+.Layer__UnifiedReports .Layer__view-notifications:has(.Layer__CampaignBanners__Item) + .Layer__view-main > .Layer__UnifiedReports__Body {
+  border-top: 1px solid var(--color-base-300);
+}
