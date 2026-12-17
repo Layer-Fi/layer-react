@@ -7,10 +7,10 @@ name: Release — Tag
 # update Linear.
 #
 # Can also be run manually to *move* an existing tag onto current main — for when
-# Release — Publish refused a tag (untranslated strings, say) and the fix has since
-# landed. Nothing has been published at that point, so the version is still free to
-# reuse. Re-running the original run would not do this: it re-tags the same stale
-# commit, and the create step no-ops when the release already exists.
+# Release — Publish refused a tag and the fix has since landed. Nothing has been
+# published at that point, so the version is still free to reuse. Re-running the
+# original run would not do this: it re-tags the same stale commit, and the create
+# step no-ops when the release already exists.
 
 on:
   pull_request:

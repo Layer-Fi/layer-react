@@ -1,6 +1,6 @@
 ---
 name: translations
-description: i18n — inline t() defaults, namespace/key naming, plural & conditional helpers, never hand-edit locale JSON, Crowdin pipeline
+description: i18n — inline t() defaults, namespace/key naming, plural & conditional helpers, en-US JSON is generated, fr-CA is written in the PR by the translate-strings skill
 applies_to: src/assets/locales/**, src/utils/i18n/**
 ---
 
@@ -9,50 +9,36 @@ applies_to: src/assets/locales/**, src/utils/i18n/**
 Locales: `en-US` (source) and `fr-CA`. Every user-visible string is translated — including
 table headers, empty states, tooltips, `aria-label`s, and error copy.
 
-## Never hand-edit the locale JSON
+## The locale JSON
 
-`src/assets/locales/**/*.json` is generated. Do not add, rename, or delete keys there — write
-the key **and its English default inline at the call site** and let the pipeline do the rest.
+`src/assets/locales/en-US/**/*.json` is generated from the `t()` inline defaults. Do not add,
+rename, or delete keys there by hand — write the key **and its English default inline at the call
+site** and run extraction.
+
+`src/assets/locales/fr-CA/**/*.json` holds the French values. Extraction scaffolds its keys;
+the [`translate-strings`](../../../.agents/skills/translate-strings/SKILL.md) skill writes the
+values. Both locales land in the same PR as the code that uses them.
 
 ## How to add or change a translated string
 
 1. **Write it inline in the code**, with the key and the English default:
    `t('invoices:InvoiceTable.label.due_date', 'Due date')`. Reuse an existing key if one fits — check
    `common.json` first.
-2. **Ship your PR without touching the locale JSON.** Your feature works immediately: i18next
-   falls back to the inline default when the key is missing, so English renders correctly and
-   `fr-CA` falls back to English until Crowdin translates it. Nothing is blocked on the
-   pipeline.
-3. **Keys get collected separately** by the manually-triggered
-   [`i18n-extract-keys`](../../../.github/workflows/i18n-extract-keys.yml) workflow
-   (`npx i18next-cli extract --sync-primary`), which opens/updates one standing
-   `i18n/extract-keys` PR against `main`. It writes English values and scaffolds or removes
-   `fr-CA` keys — it never writes French values.
-4. **French comes from Crowdin.** Both directions run through one workflow,
-   [`crowdin-sync`](../../../.github/workflows/crowdin-sync.yml), which picks its half from what
-   the push changed:
-   - **`en-US` changed** — uploads English sources, scaffolds `fr-CA` from the `en-US` diff
-     (added → `""`, changed → blanked, removed → dropped), pre-translates untranslated strings
-     (translation memory, then AI), downloads `fr-CA`, and opens/updates the
-     `i18n/crowdin-fr-ca` PR.
-   - **`fr-CA` changed** — uploads those edits so the next download can't revert them, and stops.
-     This is what makes **local French edits win**; the overall model is bidirectional
-     **last-writer-wins**.
-
-   Sources always upload before translations: Crowdin rejects a translation whose source string
-   it doesn't have, so a new or renamed namespace fails otherwise.
-
-Manual runs default to the full flow, which is what a release needs. Uncheck `pretranslate` to
-only pull down what Crowdin already has. `prune` additionally uploads sources with
-`--delete-obsolete`, deleting files and folders that no longer match the source config — needed
-after a namespace rename, and destructive, so it is opt-in.
+2. **Extract the keys**: `npx i18next-cli extract --sync-primary`. It writes the English value to
+   `en-US`, scaffolds the key as `""` in `fr-CA`, and drops keys no longer used in code.
+3. **Translate**: run the `translate-strings` skill. It fills every empty `fr-CA` value and
+   retranslates every key whose English changed, following the shared
+   `layerfi:fr-ca-translation` style guide and glossary.
+4. **Commit both locales with your change.** `npm run i18n:check` must be green; CI runs it on
+   every PR.
 
 ## Changing the English text of an existing key
 
 **Change the key too.** Editing the default of `invoices:InvoiceTable.label.due_date` from
 "Due date" to "Payment due" without renaming the key risks the stale `fr-CA` translation
 surviving; a new key (`invoices:InvoiceTable.label.payment_due`) is unambiguously untranslated,
-so Crowdin translates it fresh.
+so the skill translates it fresh. As a backstop, the skill also retranslates any `fr-CA` key whose
+`en-US` value changed in `git diff origin/main -- src/assets/locales/en-US`.
 
 Grep for the old key and change **both the key and the default value at every call site** —
 `t()`, `translationKey(...)` constants, `tPlural`/`tConditional` case maps. Half-migrating
@@ -65,9 +51,8 @@ leaves two keys with conflicting English, and the stragglers keep rendering the 
 
 ## Renaming or deleting a key
 
-Change or remove it in the code; extraction reconciles the JSON on its next run. Don't delete
-the JSON entry by hand — the scaffolding step keys off the `en-US` diff, and an out-of-band
-edit desynchronizes `fr-CA`.
+Change or remove it in the code, then run extraction; it reconciles both locales. Don't delete
+the JSON entry by hand.
 
 ## Calling `t()`
 
@@ -139,39 +124,22 @@ Check `common.json` before adding a string to a domain namespace — "Cancel", "
 already exist. Because these keys have no owner to separate them, a shared key must have exactly
 one English default everywhere; if two call sites need different copy, they need different keys.
 
-## Stable releases require finished translations
+## Enforcement
 
-`npm run i18n:check-release` fails unless both halves of the pipeline have run:
+`npm run i18n:check` (CI: [`Checks / Translations`](../../../.github/workflows/checks.yml)) fails
+the PR on:
 
-1. every key used in code exists in `en-US` — otherwise the string never reached Crowdin at all;
-2. every `en-US` key has a non-empty value in every translated locale — otherwise it renders
-   English through the fallback.
+- a key used in code but absent from `en-US` — extraction has not run;
+- an empty `fr-CA` value, or one whose `{{placeholders}}` differ from the English;
+- a key with two different English defaults;
+- a key whose namespace or owner doesn't match its file;
+- an `en-US`/`fr-CA` structural mismatch;
+- straight apostrophes.
 
-[`Release — Prepare`](../../../.github/workflows/release-prepare.yml) runs it when
-`release_type=stable`, **before** the version bump. If it fails, Prepare dispatches the workflow
-that can fix it — `i18n-extract-keys` when keys are unextracted, `crowdin-sync` when they are
-merely untranslated — and then stops without cutting a release PR. Merge the PR it opens (an
-extract PR landing on `main` triggers the Crowdin sync itself), then re-run Prepare.
+ESLint additionally flags a foreign namespace inline as you type. Both derive the same
+namespace/owner rules, in `scripts/i18n/keyOwnership.mjs` and `eslint.config.mjs`.
 
-[`Release — Publish`](../../../.github/workflows/release-publish.yml) runs it again against the
-checked-out tag, since strings can land between cutting the release PR and tagging. That one is a
-hard block on `npm publish --tag latest`.
-
-If Publish does block, nothing was published, so the version is still free to reuse — don't burn
-it on a new patch. Merge the i18n PRs, then run
-[`Release — Tag`](../../../.github/workflows/release-tag.yml) manually with `retag=true` to move
-the tag onto current `main`, and re-run Publish. That path refuses to move a tag whose version is
-already on npm, since a published version must never be retagged.
-
-Alpha releases are exempt; untranslated strings are expected there.
-
-### Enforcement
-
-`npm run i18n:check` (CI: [`Checks / Translations`](../../../.github/workflows/checks.yml)) fails on a key
-with two different English defaults, a key whose namespace or owner doesn't match its file, an
-`en-US`/`fr-CA` structural mismatch, and straight apostrophes. ESLint additionally flags a foreign
-namespace inline as you type. Both derive the same namespace/owner rules, in
-`scripts/i18n/keyOwnership.mjs` and `eslint.config.mjs`.
+There is no release gate: `main` is always fully translated, so every release ships French.
 
 ## Strings outside JSX
 

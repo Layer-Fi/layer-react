@@ -8,8 +8,8 @@
 # no-explicit-any and the no-unsafe-* family, inline type imports, unused vars, quotes,
 # semicolons, indent, CSS property order.
 
-# src/assets/locales/** is deliberately NOT ignored: a hand edit there is a bug we want
-# flagged. The generated diffs land on the i18n/extract-keys and Crowdin bot branches.
+# src/assets/locales/** is deliberately NOT ignored: a hand edit to en-US is a bug we want
+# flagged, and a fr-CA edit must keep the English placeholders and plural forms.
 file_paths_to_ignore:
   - "src/fixtures/generated/**"
   - "consumer-fixtures/**"
@@ -54,8 +54,8 @@ areas:
         description: "Every user-visible string goes through t('ns:category.key', 'Default') with an inline default — including aria-label, title, placeholder, table headers, and empty-state copy. A hardcoded string is untranslatable for consumers."
         severity: "high"
 
-      - id: "no_locale_file_edits"
-        description: "Never hand-edit the translation JSON under src/assets/locales. It is generated from the t() inline defaults and Crowdin, so an edit here is overwritten on the next extract. The string belongs in the t() call."
+      - id: "no_source_locale_edits"
+        description: "Never hand-edit the English JSON under src/assets/locales/en-US. It is generated from the t() inline defaults, so an edit here is overwritten on the next extract. The string belongs in the t() call. fr-CA edits are expected in feature PRs and must keep every {{placeholder}} and plural form of the English."
         severity: "high"
 
   api_contracts:

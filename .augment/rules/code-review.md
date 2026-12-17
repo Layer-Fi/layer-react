@@ -20,7 +20,7 @@ Do not review changes in these paths:
 - `package-lock.json`
 - `.claude/**`
 
-`src/assets/locales/**` is deliberately not ignored: a hand edit there is a bug to flag. The generated diffs land on the `i18n/extract-keys` and Crowdin bot branches.
+`src/assets/locales/**` is deliberately not ignored: a hand edit to `en-US` is a bug to flag, and a `fr-CA` edit must keep the English placeholders and plural forms.
 
 ## Money, number, and date formatting in an embeddable, localizable library
 
@@ -36,7 +36,7 @@ Applies to: `src/**/*.ts`, `src/**/*.tsx`
 Applies to: `src/**/*.ts`, `src/**/*.tsx`, `src/assets/locales/**/*.json`, `src/assets/locales/**/index.ts`
 
 - **`all_strings_translated`** (high): Every user-visible string goes through t('ns:category.key', 'Default') with an inline default — including aria-label, title, placeholder, table headers, and empty-state copy. A hardcoded string is untranslatable for consumers.
-- **`no_locale_file_edits`** (high): Never hand-edit the translation JSON under src/assets/locales. It is generated from the t() inline defaults and Crowdin, so an edit here is overwritten on the next extract. The string belongs in the t() call.
+- **`no_source_locale_edits`** (high): Never hand-edit the English JSON under src/assets/locales/en-US. It is generated from the t() inline defaults, so an edit here is overwritten on the next extract. The string belongs in the t() call. fr-CA edits are expected in feature PRs and must keep every {{placeholder}} and plural form of the English.
 
 ## Effect Schema definitions are the source of truth for every API contract
 
