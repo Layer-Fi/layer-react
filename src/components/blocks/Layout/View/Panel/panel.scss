@@ -64,7 +64,7 @@
 
 .Layer__panel.Layer__panel--open .Layer__panel__sidebar {
   overflow-y: auto;
-  max-height: none;
+  max-height: var(--panel-sidebar-max-height, none);
   max-width: 480px;
   margin-left: -1px;
 
@@ -101,12 +101,14 @@
     }
   }
 
+  // An open sidebar takes the content's place so it can grow to its own height instead of being capped by what it covers.
   .Layer__panel.Layer__panel--open .Layer__panel__sidebar {
+    position: relative;
     top: 0;
     left: 0;
     display: flex;
     justify-content: center;
-    max-height: 100%;
+    max-height: none;
     width: 100%;
     max-width: 100%;
     margin-left: 0;
@@ -114,11 +116,8 @@
     transform: translateY(0) scale(1);
   }
 
-  .Layer__panel.Layer__panel--open {
-    .Layer__panel__content {
-      width: 100%;
-      border-right: none;
-    }
+  .Layer__panel.Layer__panel--open .Layer__panel__content {
+    display: none;
   }
 
   .Layer__panel.Layer__panel--open .Layer__panel__sidebar.Layer__panel__sidebar--fluidOverlay {

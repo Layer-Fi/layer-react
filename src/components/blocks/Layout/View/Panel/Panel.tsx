@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect, useState } from 'react'
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useState } from 'react'
 import classNames from 'classnames'
 
 import './panel.scss'
@@ -56,14 +56,8 @@ export const Panel = ({
       {sidebar && (
         <div
           className={sidebarClass}
-          style={
-            !defaultSidebarHeight
-              ? {
-                maxHeight:
-                    sidebarHeight > 0 && sidebarIsOpen ? sidebarHeight : 0,
-              }
-              : {}
-          }
+          // The cap only applies to the wide layout, so the stylesheet decides where to use it.
+          style={!defaultSidebarHeight ? { '--panel-sidebar-max-height': `${sidebarIsOpen ? sidebarHeight : 0}px` } as CSSProperties : undefined}
         >
           <div className='Layer__panel__sidebar-content'>{sidebar}</div>
         </div>
