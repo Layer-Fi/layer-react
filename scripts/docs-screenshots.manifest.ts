@@ -195,13 +195,13 @@ export const DOCS_SCREENSHOTS: ReadonlyArray<DocsScreenshot> = [
     page: 'embedded-components/components/link-accounts.mdx',
   },
   {
-    storyId: 'components-unifiedreports--default',
+    storyId: 'views-unifiedreports--default',
     out: 'pages/unified-reports.png',
     viewport: 'desktop',
     page: 'embedded-components/pages/unified-reports.mdx',
   },
   {
-    storyId: 'components-unifiedreports--default',
+    storyId: 'views-unifiedreports--default',
     out: 'pages/unified-reports-mobile.png',
     viewport: 'mobile',
     page: 'embedded-components/pages/unified-reports.mdx',
@@ -278,7 +278,7 @@ export const DOCS_SCREENSHOTS: ReadonlyArray<DocsScreenshot> = [
     page: 'embedded-components/pages/time-tracking.mdx',
   },
   {
-    storyId: 'components-unifiedreports--mega-menu-open',
+    storyId: 'views-unifiedreports--mega-menu-open',
     out: 'pages/unified-reports-mega-menu.png',
     viewport: 'desktop',
     captureViewport: true,
