@@ -98,7 +98,7 @@ export const DrawerOpen: Story = {
     const canvas = within(canvasElement)
     const [, firstEntry] = await findEntryRows(canvas)
     await userEvent.click(firstEntry)
-    await canvas.findByText(/Journal Entry #/, undefined, { timeout: 10_000 })
+    await canvas.findAllByText(/Journal Entry #/, undefined, { timeout: 10_000 })
   },
 }
 
@@ -125,6 +125,6 @@ export const DocsInAppLink: Story = {
     if (!entry) throw new Error('no invoice payment entry is on the first page')
 
     await userEvent.click(entry)
-    await canvas.findByText(/Journal Entry #/, undefined, { timeout: 10_000 })
+    await canvas.findAllByText(/Journal Entry #/, undefined, { timeout: 10_000 })
   },
 }

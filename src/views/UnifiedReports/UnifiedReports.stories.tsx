@@ -80,6 +80,8 @@ export const MegaMenuOpen: Story = {
     // The mega menu renders in a popover portaled to the body, outside the canvas.
     const overlay = within(canvasElement.ownerDocument.body)
 
+    // The trigger is pending, and ignores presses, until the report config loads.
+    await canvas.findByText('Revenue', undefined, { timeout: 10_000 })
     await userEvent.click(await canvas.findByRole('button', { name: /Switch report/ }))
     await overlay.findByText('Cash Flow Statement', undefined, { timeout: 10_000 })
   },

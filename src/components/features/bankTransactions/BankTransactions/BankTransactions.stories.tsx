@@ -3,6 +3,7 @@ import { screen, userEvent, within } from 'storybook/test'
 
 import { type BankTransactionsStringOverrides } from '@internal-types/features/bankTransactions/bankTransactionsStringOverrides'
 import { BookkeepingStatus } from '@schemas/features/bookkeeping/bookkeepingStatus'
+import { getBankTransactionDisplayName } from '@utils/features/bankTransactions/shared'
 import { pickCyclic } from '@utils/shared/array/pickCyclic'
 import { BankTransactions } from '@features/bankTransactions/BankTransactions/BankTransactions'
 
@@ -217,11 +218,14 @@ export const BookkeepingEnabled: Story = {
   },
 }
 
-const CATEGORIZABLE_DESCRIPTIONS = bankTransactions.flatMap(transaction =>
-  (transaction.suggestedMatches ?? []).length === 0 && transaction.description
-    ? [transaction.description]
-    : [],
-)
+const hasSuggestedMatches = (transaction: typeof bankTransactions[number]) => (transaction.suggestedMatches ?? []).length > 0
+
+// Rows show display names, which repeat across transactions, so skip any name a matchable row also uses.
+const MATCHABLE_NAMES = new Set(bankTransactions.filter(hasSuggestedMatches).map(getBankTransactionDisplayName))
+const CATEGORIZABLE_NAMES = bankTransactions.flatMap((transaction) => {
+  const name = getBankTransactionDisplayName(transaction)
+  return !hasSuggestedMatches(transaction) && name && !MATCHABLE_NAMES.has(name) ? [name] : []
+})
 
 // The global mock's status is NOT_PURCHASED, so categorization is enabled.
 export const BookkeepingDisabled: Story = {
@@ -236,7 +240,7 @@ export const DocsCategorization: Story = {
     const canvas = within(canvasElement)
     const rows = await findEntryRows(canvas)
     const row = rows.find(candidate =>
-      CATEGORIZABLE_DESCRIPTIONS.some(description => candidate.textContent?.includes(description)),
+      CATEGORIZABLE_NAMES.some(name => candidate.textContent?.includes(name)),
     )
     if (!row) throw new Error('no categorizable transaction row is on the first page')
 
@@ -256,7 +260,7 @@ async function confirmFirstCategorizableRow(canvasElement: HTMLElement): Promise
   const canvas = within(canvasElement)
   const rows = await findEntryRows(canvas)
   const row = rows.find(candidate =>
-    CATEGORIZABLE_DESCRIPTIONS.some(description => candidate.textContent?.includes(description)),
+    CATEGORIZABLE_NAMES.some(name => candidate.textContent?.includes(name)),
   )
   if (!row) throw new Error('no categorizable transaction row is on the first page')
 
