@@ -133,14 +133,14 @@ export const BankTransactionsHeader = ({
 
   const headerMenuActions = useMemo(() => {
     const actions: BankTransactionsHeaderMenuActions[] = []
-    if (showUploadOptions) {
+    if (canRecordTransactions) {
       actions.push(BankTransactionsHeaderMenuActions.BankTransactionsUploadWizard)
     }
     if (showCategorizationRules) {
       actions.push(BankTransactionsHeaderMenuActions.ManageCategorizationRules)
     }
     return actions
-  }, [showUploadOptions, showCategorizationRules])
+  }, [canRecordTransactions, showCategorizationRules])
 
   const BulkActions = useCallback(() => {
     return (
