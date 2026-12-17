@@ -17,6 +17,7 @@ import {
 } from '@utils/features/bankAccounts/refresh'
 import { useEnvironment } from '@providers/global/Environment/EnvironmentInputProvider'
 import { useIsBankAccountFilterEnabled, useIsBankAccountFilterLocked } from '@providers/features/bankTransactions/BankAccountsFilterStore/BankAccountsFilterStoreProvider'
+import { useBookkeepingStatusContext } from '@providers/features/bookkeeping/BookkeepingStatusContext/BookkeepingStatusContext'
 import { LinkedAccountsContext } from '@providers/features/linkedAccounts/LinkedAccounts/LinkedAccountsContext'
 import { OpeningBalanceModalContext } from '@providers/features/linkedAccounts/OpeningBalanceModal/OpeningBalanceModalContext'
 import { useReconnectConnection } from '@hooks/features/linkedAccounts/useReconnectConnection'
@@ -64,6 +65,9 @@ export const LinkedAccountGridItem = ({
   const isFilterEnabled = useIsBankAccountFilterEnabled()
   const isFilterLocked = useIsBankAccountFilterLocked()
   const reconnectConnection = useReconnectConnection()
+  // Active bookkeeping customers can only add opening balances and repair/reconnect/refresh;
+  // unlinking, deleting, and duplicate confirmation are left to their bookkeeper.
+  const { isActiveBookkeepingStatus } = useBookkeepingStatusContext()
 
   const plaidAccount = getPlaidAccount(bankAccount)
   const repairInfo = getBankAccountConnectionRepairInfo(bankAccount)
@@ -73,7 +77,7 @@ export const LinkedAccountGridItem = ({
   const refreshableInfo = showRepairAsRefresh ? repairInfo ?? refreshInfo : refreshInfo
 
   let pillConfig
-  if (isBankAccountAwaitingUniquenessConfirmation(bankAccount)) {
+  if (!isActiveBookkeepingStatus && isBankAccountAwaitingUniquenessConfirmation(bankAccount)) {
     const plaidAccountForConfirm = bankAccount.externalAccounts.find(
       ea => ea.notifications.some(({ type }) => type === 'CONFIRM_UNIQUE'),
     )
@@ -124,14 +128,16 @@ export const LinkedAccountGridItem = ({
 
   const additionalConfigs: LinkedAccountOptionsConfig = []
 
-  additionalConfigs.push({
-    name: isAllExternalAccountsUserCreatedCustom(bankAccount) ? t('linkedAccounts:LinkedAccountGridItem.action.delete_account', 'Delete account') : t('linkedAccounts:LinkedAccountGridItem.action.unlink_account', 'Unlink account'),
-    action: () => {
-      setIsUnlinkConfirmationModalOpen(true)
-    },
-  })
+  if (!isActiveBookkeepingStatus) {
+    additionalConfigs.push({
+      name: isAllExternalAccountsUserCreatedCustom(bankAccount) ? t('linkedAccounts:LinkedAccountGridItem.action.delete_account', 'Delete account') : t('linkedAccounts:LinkedAccountGridItem.action.unlink_account', 'Unlink account'),
+      action: () => {
+        setIsUnlinkConfirmationModalOpen(true)
+      },
+    })
+  }
 
-  if (showUnlinkItem && plaidAccount?.connectionExternalId) {
+  if (!isActiveBookkeepingStatus && showUnlinkItem && plaidAccount?.connectionExternalId) {
     const institutionName = getBankAccountInstitution(bankAccount)?.name
     const removeAllAccountsConfirmationMessage = institutionName
       ? t(
@@ -173,6 +179,7 @@ export const LinkedAccountGridItem = ({
 
   if (
     environment === 'staging'
+    && !isActiveBookkeepingStatus
     && !repairInfo
     && plaidAccount
     && showBreakConnection
