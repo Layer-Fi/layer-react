@@ -89,10 +89,7 @@
     border-radius: var(--border-radius-sm);
     border-width: 0;
     opacity: 0.2;
-    transform: translateY(-50px) scale(0.96);
-    transition:
-      transform 120ms ease-in-out,
-      opacity 120ms ease-in-out;
+    transition: opacity 120ms ease-in-out;
 
     .Layer__panel__sidebar-content {
       position: sticky;
@@ -113,7 +110,6 @@
     max-width: 100%;
     margin-left: 0;
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 
   .Layer__panel.Layer__panel--open .Layer__panel__content {
