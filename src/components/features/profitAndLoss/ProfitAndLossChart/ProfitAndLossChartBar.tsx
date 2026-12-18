@@ -45,11 +45,12 @@ export const ProfitAndLossChartBar = ({
     <Bar
       dataKey={dataKey}
       barSize={barSize}
-      animationDuration={100}
+      // Toggling `isAnimationActive` off mid-run cancels the animation without ending it, which hides the
+      // Bar's labels for good. A zero duration still ends cleanly.
+      animationDuration={barAnimation ? 100 : 0}
       className={className}
       xAxisId={xAxisId}
       stackId={xAxisId}
-      isAnimationActive={barAnimation}
       fill={cellFill}
       shape={BarCell}
     >
