@@ -30,26 +30,23 @@ const mixWith = (...transactionAnswers: ReturnType<typeof officeRow>[]): AskForm
 })
 
 describe('toTaskDraft', () => {
-  it('keeps only the finished per-transaction rows', () => {
-    const draft = toTaskDraft(TASK_ID, pages, valuesFor(mixWith(officeRow('txn-1'), unexplainedRow('txn-2'))), TRANSACTION_IDS)
+  it('keeps every answer so far, unfinished rows included, with the pages visited', () => {
+    const answers = mixWith(officeRow('txn-1'), unexplainedRow('txn-2'))
 
-    expect(draft).toEqual({ taskId: TASK_ID, answers: { [ASK_FORM_STEP_IDS.rows]: { transactionAnswers: [officeRow('txn-1')] } } })
-  })
-
-  it('has nothing to keep for a single category or for unfinished rows alone', () => {
-    expect(toTaskDraft(TASK_ID, pages, valuesFor({ [ASK_FORM_STEP_IDS.category]: { choice: OFFICE } }), TRANSACTION_IDS)).toBeNull()
-    expect(toTaskDraft(TASK_ID, pages, valuesFor(mixWith(unexplainedRow('txn-1'))), TRANSACTION_IDS)).toBeNull()
+    expect(toTaskDraft(TASK_ID, pages, valuesFor(answers), TRANSACTION_IDS, ['pick', 'itemise']))
+      .toEqual({ taskId: TASK_ID, answers, pageHistory: ['pick', 'itemise'] })
   })
 
   it('leaves out rows for transactions no longer on the task', () => {
-    const draft = toTaskDraft(TASK_ID, pages, valuesFor(mixWith(officeRow('txn-1'), officeRow('txn-9'))), TRANSACTION_IDS)
+    const draft = toTaskDraft(TASK_ID, pages, valuesFor(mixWith(officeRow('txn-1'), officeRow('txn-9'))), TRANSACTION_IDS, ['pick', 'itemise'])
 
-    expect(draft).toEqual({ taskId: TASK_ID, answers: { [ASK_FORM_STEP_IDS.rows]: { transactionAnswers: [officeRow('txn-1')] } } })
+    expect(draft.answers).toEqual(mixWith(officeRow('txn-1')))
   })
 })
 
 describe('getDraftPath', () => {
-  const pathIds = (answers: AskFormAnswers) => getDraftPath(entryPageId, pagesById, valuesFor(answers), TRANSACTION_IDS).map(({ id }) => id)
+  const pathIds = (answers: AskFormAnswers, pageHistory: ReadonlyArray<string> = []) =>
+    getDraftPath(entryPageId, pagesById, valuesFor(answers), TRANSACTION_IDS, pageHistory).map(({ id }) => id)
 
   it('reopens on the first page the draft leaves unfinished, with the pages before it as history', () => {
     expect(pathIds(mixWith(officeRow('txn-1')))).toEqual(['pick', 'itemise'])
@@ -65,5 +62,17 @@ describe('getDraftPath', () => {
 
   it('follows a finished entry page to the next one', () => {
     expect(pathIds({ [ASK_FORM_STEP_IDS.category]: { choice: OFFICE } })).toEqual(['pick', 'remember'])
+  })
+
+  it('reopens on the saved path, even one that stops before the answers do', () => {
+    expect(pathIds(mixWith(officeRow('txn-1'), officeRow('txn-2')), ['pick'])).toEqual(['pick'])
+  })
+
+  it('walks from the entry page when the saved path names a page the form no longer has', () => {
+    expect(pathIds(mixWith(officeRow('txn-1')), ['pick', 'gone'])).toEqual(['pick', 'itemise'])
+  })
+
+  it('walks from the entry page when the saved path skips an unfinished page', () => {
+    expect(pathIds({}, ['pick', 'itemise'])).toEqual(['pick'])
   })
 })

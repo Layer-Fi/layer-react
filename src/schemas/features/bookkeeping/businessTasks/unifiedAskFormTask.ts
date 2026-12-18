@@ -4,6 +4,7 @@ import { createOpenEnumSchema } from '@schemas/common/utils'
 import { BaseBusinessTaskSchema } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
 import { AskFormSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askForm'
 import { AskFormAnswersSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
+import { AskFormDraftSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormDraft'
 
 export const UNIFIED_ASK_FORM_TASK_TYPE = 'UNIFIED_ASK_FORM'
 
@@ -66,6 +67,7 @@ export const UnifiedAskFormTaskSchema = Schema.extend(
     }),
     form: AskFormSchema,
     answers: Schema.NullishOr(AskFormAnswersSchema),
+    draft: Schema.optionalWith(AskFormDraftSchema, { nullable: true }),
     answerSummary: pipe(
       Schema.propertySignature(Schema.NullishOr(Schema.String)),
       Schema.fromKey('answer_summary'),
