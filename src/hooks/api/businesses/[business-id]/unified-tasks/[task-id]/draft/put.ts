@@ -2,11 +2,11 @@ import { Schema } from 'effect'
 
 import { UnwrappedDataResponseSchema } from '@schemas/common/utils'
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
-import { type AskFormAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
 import {
-  type UnifiedAskFormSubmissionEncoded,
-  UnifiedAskFormSubmissionSchema,
-} from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/unifiedAskFormSubmission'
+  type AskFormDraft,
+  type AskFormDraftRequestEncoded,
+  AskFormDraftRequestSchema,
+} from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormDraft'
 import {
   type UnifiedAskFormSubmissionResult,
   UnifiedAskFormSubmissionResultSchema,
@@ -21,21 +21,20 @@ const UNIFIED_ASK_FORM_DRAFT_TAG_KEY = '#unified-ask-form-draft'
 
 const PutUnifiedAskFormDraftReturnSchema = UnwrappedDataResponseSchema(UnifiedAskFormSubmissionResultSchema)
 
-const encodeDraft = Schema.encodeSync(UnifiedAskFormSubmissionSchema)
+const encodeDraft = Schema.encodeSync(AskFormDraftRequestSchema)
 const draftQuery = toDefinedSearchParameters({ formVersion: UNIFIED_ASK_FORM_VERSION }).toString()
 
 const putUnifiedAskFormDraft = put<
   typeof PutUnifiedAskFormDraftReturnSchema.Encoded,
-  UnifiedAskFormSubmissionEncoded,
+  AskFormDraftRequestEncoded,
   { businessId: string, taskId: string }
 >(
   ({ businessId, taskId }) =>
     `/v1/businesses/${businessId}/unified-tasks/${taskId}/draft?${draftQuery}`,
 )
 
-type UsePutUnifiedAskFormDraftArg = {
+type UsePutUnifiedAskFormDraftArg = AskFormDraft & {
   taskId: string
-  answers: AskFormAnswers
 }
 
 export const usePutUnifiedAskFormDraft = createMutationHook({
@@ -43,7 +42,7 @@ export const usePutUnifiedAskFormDraft = createMutationHook({
   request: putUnifiedAskFormDraft,
   schema: PutUnifiedAskFormDraftReturnSchema,
   argToParams: ({ taskId }: UsePutUnifiedAskFormDraftArg) => ({ taskId }),
-  argToBody: ({ answers }: UsePutUnifiedAskFormDraftArg) => encodeDraft({ answers }),
+  argToBody: ({ answers, pageHistory }: UsePutUnifiedAskFormDraftArg) => encodeDraft({ answers, pageHistory }),
   useOnTriggerSuccess: () => {
     const { patchCache: patchBookkeepingPeriods } = useBookkeepingPeriodsGlobalCacheActions()
 

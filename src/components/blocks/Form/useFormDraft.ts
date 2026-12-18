@@ -72,8 +72,9 @@ const subscribeTo = <TState, TSelected>(
 /**
  * Saves the form's values as the customer edits them: debounced, one request at a time with the
  * newest draft winning, never while a submit runs, and never for values the customer did not change
- * (a reset or a refetch of an untouched form). A host about to leave the form calls `flush`, which
- * sends a pending draft right away instead of after the debounce.
+ * (a reset or a refetch of an untouched form). A host whose draft also holds state outside the values
+ * calls `schedule` when that state changes. A host about to leave the form calls `flush`, which sends a
+ * pending draft right away instead of after the debounce.
  */
 export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }: UseFormDraftProps<TValues, TDraft>) => {
   const optionsRef = useLatestRef({ isEnabled, toDraft, save })
@@ -95,9 +96,13 @@ export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }
   // A save that was never flushed stays unsent; one already queued still goes out.
   useEffect(() => () => scheduleSave.cancel(), [scheduleSave])
 
+  const schedule = useCallback(() => {
+    scheduleSave(form.store.state.values)
+  }, [form, scheduleSave])
+
   const flush = useCallback(() => {
     scheduleSave.flush()
   }, [scheduleSave])
 
-  return useMemo(() => ({ flush }), [flush])
+  return useMemo(() => ({ schedule, flush }), [schedule, flush])
 }

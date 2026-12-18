@@ -16,9 +16,9 @@ const useDraftedForm = ({ save, isEnabled = true }: { save: (draft: Draft) => Pr
     defaultValues: { name: 'Ada', note: '' },
     onSubmit: keepSubmitting,
   })
-  const { flush } = useFormDraft({ form, isEnabled, toDraft, save })
+  const { schedule, flush } = useFormDraft({ form, isEnabled, toDraft, save })
 
-  return { form, flush }
+  return { form, schedule, flush }
 }
 
 const renderDraftedForm = (options: Parameters<typeof useDraftedForm>[0]) => renderHook(() => useDraftedForm(options))
@@ -55,6 +55,22 @@ describe('useFormDraft', () => {
     act(() => result.current.form.setFieldMeta('name', meta => ({ ...meta, isTouched: true, isBlurred: true })))
     await settle(1000)
     expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends a draft when scheduled for state outside the values, but only once the customer changed something', async () => {
+    const save = vi.fn(() => Promise.resolve())
+    const { result } = renderDraftedForm({ save })
+
+    act(() => result.current.schedule())
+    await settle(1000)
+    expect(save).not.toHaveBeenCalled()
+
+    act(() => result.current.form.setFieldValue('name', 'Ada L'))
+    await settle(1000)
+    act(() => result.current.schedule())
+    await settle(1000)
+    expect(save).toHaveBeenCalledTimes(2)
+    expect(save).toHaveBeenLastCalledWith({ name: 'Ada L' })
   })
 
   it('sends the newest draft after the one in flight returns and skips the ones in between', async () => {
