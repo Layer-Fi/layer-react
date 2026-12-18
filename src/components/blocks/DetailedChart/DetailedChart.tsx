@@ -40,7 +40,8 @@ export type DetailedChartProps<T extends SeriesData> = {
 const DEFAULT_INNER_RADIUS = '91%'
 const DEFAULT_OUTER_RADIUS = '100%'
 
-// recharts 3.11+ hands a centered Label inside a Pie the pie's polar viewBox instead of the chart's box.
+// recharts 3.11+ hands a centered Label inside a Pie the pie's polar viewBox instead of the chart's box,
+// and writes Text's default fill as an inline style, so the fills below are props rather than CSS.
 const getLabelBox = (viewBox: LabelProps['viewBox']) => {
   if (viewBox && 'cx' in viewBox) {
     const { cx = 0, cy = 0, innerRadius = 0 } = viewBox
@@ -113,6 +114,7 @@ export const DetailedChart = <T extends SeriesData>({
           maxLines={2}
           width={Math.max(width - 40, 0)}
           className='Layer__DetailedChart__centerLabelTitle'
+          fill='var(--color-base-600)'
         >
           {text}
         </ChartText>
@@ -122,6 +124,7 @@ export const DetailedChart = <T extends SeriesData>({
           textAnchor='middle'
           verticalAnchor='middle'
           className='Layer__DetailedChart__centerLabelValue'
+          fill='var(--text-color-primary)'
         >
           {formatCurrencyFromCents(value)}
         </ChartText>
@@ -132,6 +135,7 @@ export const DetailedChart = <T extends SeriesData>({
             textAnchor='middle'
             verticalAnchor='middle'
             className='Layer__DetailedChart__centerLabelShare'
+            fill='var(--color-base-600)'
           >
             {formattedShare}
           </ChartText>
@@ -190,7 +194,7 @@ export const DetailedChart = <T extends SeriesData>({
                   animationDuration={200}
                   animationEasing='ease-in-out'
                 >
-                  <Label position='center' value={t('common:label.loading', 'Loading...')} className='Layer__DetailedChart__centerLabelLoading' />
+                  <Label position='center' value={t('common:label.loading', 'Loading...')} className='Layer__DetailedChart__centerLabelLoading' fill='var(--color-base-600)' />
                 </Pie>
               )
               : (
