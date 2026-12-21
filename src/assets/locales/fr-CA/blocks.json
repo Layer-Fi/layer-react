@@ -31,9 +31,6 @@
         "upload_failed": "Certains fichiers n’ont pas pu être téléversés. Réessayez."
       },
       "label": {
-        "added_count_one": "{{count}} sur {{limit}} ajoutés",
-        "added_count_many": "{{count}} sur {{limit}} ajoutés",
-        "added_count_other": "{{count}} sur {{limit}} ajoutés",
         "any_file_type": "Tout type de fichier",
         "at_limit_one": "{{count}} sur {{limit}} fichiers ajoutés. Supprimez-en un pour en ajouter un autre.",
         "at_limit_many": "{{count}} sur {{limit}} fichiers ajoutés. Supprimez-en un pour en ajouter un autre.",
