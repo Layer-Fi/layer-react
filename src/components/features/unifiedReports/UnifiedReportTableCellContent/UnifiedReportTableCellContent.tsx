@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react'
-import { CircleAlert, CircleCheckBig, CloudDownload, RefreshCcw, TriangleAlert } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { CircleAlert, CircleCheckBig, RefreshCcw, TriangleAlert } from 'lucide-react'
 
 import type { ReportConfig } from '@schemas/features/unifiedReports/reportConfig'
 import {
@@ -16,14 +15,13 @@ import {
   type UnifiedReportColumn,
 } from '@schemas/features/unifiedReports/unifiedReport'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
-import { useSizeClass } from '@hooks/utils/size/useWindowSize'
 import { useOpenDetailReport, useOpenLedgerEntrySource } from '@providers/features/unifiedReports/UnifiedReportStore/UnifiedReportStoreProvider'
 import { Badge, BadgeSize, BadgeVariant } from '@ui/Badge/Badge'
 import { Button } from '@ui/Button/Button'
-import { LinkButton } from '@ui/Button/LinkButton'
 import { DurationSpan } from '@ui/Typography/DurationSpan'
 import { MoneySpan } from '@ui/Typography/MoneySpan'
 import { Span } from '@ui/Typography/Text'
+import { UnifiedReportDownloadCellButton } from '@features/unifiedReports/UnifiedReportDownloadCellButton/UnifiedReportDownloadCellButton'
 
 const BADGE_APPEARANCE: Record<UnifiedBadgeVariant, { variant: BadgeVariant, icon?: ReactNode }> = {
   [UnifiedBadgeVariant.Default]: { variant: BadgeVariant.DEFAULT },
@@ -41,9 +39,7 @@ type UnifiedReportTableCellContentProps = {
 }
 
 export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: UnifiedReportTableCellContentProps) => {
-  const { t } = useTranslation()
   const { formatDate, formatNumber } = useIntlFormatter()
-  const { isDesktop } = useSizeClass()
   const openDetailReport = useOpenDetailReport()
   const openLedgerEntrySource = useOpenLedgerEntrySource()
 
@@ -80,19 +76,7 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
     return <Badge size={BadgeSize.SMALL} variant={variant} icon={icon}>{cellValue.value}</Badge>
   }
   else if (isDownloadCellValue(cellValue)) {
-    const downloadLabel = t('common:action.download_label', 'Download')
-    return (
-      <LinkButton
-        variant='outlined'
-        icon={!isDesktop}
-        aria-label={isDesktop ? undefined : downloadLabel}
-        href={cellValue.url}
-        download
-      >
-        {isDesktop && downloadLabel}
-        <CloudDownload size={16} />
-      </LinkButton>
-    )
+    return <UnifiedReportDownloadCellButton requestPath={cellValue.requestPath} />
   }
   else if (isEmptyCellValue(cellValue)) {
     return null

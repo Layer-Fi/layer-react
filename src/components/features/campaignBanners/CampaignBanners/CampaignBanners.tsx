@@ -1,8 +1,9 @@
 import { Download, ExternalLink } from 'lucide-react'
 
 import { LayerEventComponent, LayerEventType } from '@schemas/common/layerEvents'
-import { type BannerAction, BannerActionType, BannerVariant } from '@schemas/features/campaignBanners/banner'
+import { type BannerAction, BannerActionType, type BannerDownloadAction, BannerVariant } from '@schemas/features/campaignBanners/banner'
 import { type BannerPlacement } from '@schemas/features/campaignBanners/bannerPlacement'
+import { useGetServerPathDownload } from '@hooks/utils/download/useGetServerPathDownload'
 import { useEmitLayerEvent } from '@hooks/utils/events/useEmitLayerEvent'
 import { usePostDismissBanner } from '@api/businesses/[business-id]/banners/[banner-id]/dismiss/post'
 import { useGetBanners } from '@api/businesses/[business-id]/banners/get'
@@ -31,23 +32,34 @@ type CampaignBannerActionProps = {
   onDownload: (url: string) => void
 }
 
+const CampaignBannerDownloadAction = ({ action, onPress, onDownload }: CampaignBannerActionProps & { action: BannerDownloadAction }) => {
+  const { trigger, isMutating } = useGetServerPathDownload({
+    requestPath: action.requestPath,
+    swrOptions: { onSuccess: ({ presignedUrl }) => onDownload(presignedUrl) },
+  })
+
+  return (
+    <BannerButton
+      variant={action.primary ? 'solid' : 'outlined'}
+      isPending={isMutating}
+      isDisabled={isMutating}
+      onPress={() => {
+        onPress()
+        void trigger()
+      }}
+    >
+      {action.label}
+      <Download size={ACTION_ICON_SIZE} />
+    </BannerButton>
+  )
+}
+
 const CampaignBannerAction = ({ action, onPress, onDownload }: CampaignBannerActionProps) => {
   const variant = action.primary ? 'solid' : 'outlined'
 
   switch (action.type) {
     case BannerActionType.Download:
-      return (
-        <BannerButton
-          variant={variant}
-          onPress={() => {
-            onPress()
-            onDownload(action.url)
-          }}
-        >
-          {action.label}
-          <Download size={ACTION_ICON_SIZE} />
-        </BannerButton>
-      )
+      return <CampaignBannerDownloadAction action={action} onPress={onPress} onDownload={onDownload} />
     case BannerActionType.Link:
       return (
         <LinkButton variant={variant} href={action.url} external onPress={onPress}>

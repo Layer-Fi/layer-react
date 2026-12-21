@@ -24,4 +24,23 @@ describe('BannerSchema', () => {
       { type: BannerActionType.Link, label: 'Learn more', primary: false, url: 'https://www.layerfi.com' },
     ])
   })
+
+  it('keeps a download that requests a Layer API path and drops one that points anywhere else', () => {
+    const banner = decodeBanner({
+      type: 'Banner',
+      id: '00000000-0000-4000-8000-000000000001',
+      variant: 'NEUTRAL',
+      title: 'Title',
+      description: 'Description',
+      actions: [
+        { type: 'Download', label: 'Download', primary: true, request_path: '/v1/businesses/b/reports/tax-packets/p/download' },
+        { type: 'Download', label: 'Elsewhere', primary: false, request_path: 'https://example.com/steal-the-token' },
+        { type: 'Download', label: 'Old', primary: false, url: 'https://example.com/tax-packet.xlsx' },
+      ],
+    })
+
+    expect(banner.actions).toEqual([
+      { type: BannerActionType.Download, label: 'Download', primary: true, requestPath: '/v1/businesses/b/reports/tax-packets/p/download' },
+    ])
+  })
 })

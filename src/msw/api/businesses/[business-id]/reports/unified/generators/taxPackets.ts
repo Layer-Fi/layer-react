@@ -8,6 +8,7 @@ import {
   downloadCell,
   emptyCell,
   headerColumn,
+  MOCK_REPORT_BUSINESS_ID,
   textCell,
   unifiedReport,
 } from '@msw/api/businesses/[business-id]/reports/unified/generators/shared'
@@ -19,8 +20,8 @@ const COLUMNS = [
   headerColumn('download', { pinning: Pinning.Right }),
 ]
 
-const packetFile = (year: number) =>
-  `data:text/plain;charset=utf-8,${encodeURIComponent(`Tax packet ${year}`)}`
+const packetDownloadPath = (year: number) =>
+  `/v1/businesses/${MOCK_REPORT_BUSINESS_ID}/reports/tax-packets/00000000-0000-4000-8000-00000000${year}/download`
 
 const upcomingRow = (year: number): UnifiedReportRow => ({
   rowKey: `tax_packet_${year}`,
@@ -38,7 +39,7 @@ const readyRow = (year: number, preparedOn: Date): UnifiedReportRow => ({
     tax_year: textCell(String(year), { bold: true }),
     status: badgeCell('Ready', UnifiedBadgeVariant.Success),
     as_of: dateCell(preparedOn),
-    download: downloadCell(packetFile(year)),
+    download: downloadCell(packetDownloadPath(year)),
   },
 })
 

@@ -10,7 +10,7 @@ import { handlers } from '@msw/handlers'
 const banners = [
   makeBanner({
     id: '00000000-0000-4000-8000-000000000001',
-    actions: [{ type: BannerActionType.Download, label: 'Download', primary: true, url: 'https://example.com/tax-packet.xlsx' }],
+    actions: [{ type: BannerActionType.Download, label: 'Download', primary: true, requestPath: '/v1/businesses/00000000-0000-4000-8000-000000000001/reports/tax-packets/00000000-0000-4000-8000-000000002026/download' }],
   }),
   makeBanner({
     id: '00000000-0000-4000-8000-000000000002',

@@ -98,7 +98,7 @@ export const textCell = (value: string, options?: CellOptions) =>
 
 export const emptyCell = (options?: CellOptions) => withOptions({ type: 'Empty' }, options)
 
-export const downloadCell = (url: string) => withOptions({ type: 'Download', url })
+export const downloadCell = (requestPath: string) => withOptions({ type: 'Download', requestPath })
 
 export const badgeCell = (value: string, variant: UnifiedBadgeVariant) => withOptions({ type: 'Badge', value, variant })
 

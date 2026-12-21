@@ -1,5 +1,6 @@
 import { pipe, Schema } from 'effect'
 
+import { ApiRequestPathSchema } from '@schemas/common/apiRequestPath'
 import {
   UnifiedCellValueCurrencySchema,
   UnifiedCellValueDecimalSchema,
@@ -113,7 +114,10 @@ const UnifiedCellValueBadgeSchema = Schema.Struct({
 
 const UnifiedCellValueDownloadSchema = Schema.Struct({
   type: Schema.Literal('Download'),
-  url: Schema.String,
+  requestPath: pipe(
+    Schema.propertySignature(ApiRequestPathSchema),
+    Schema.fromKey('request_path'),
+  ),
 })
 
 const UnifiedCellValueDurationSchema = Schema.Struct({
