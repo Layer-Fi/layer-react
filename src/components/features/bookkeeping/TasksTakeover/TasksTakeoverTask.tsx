@@ -38,8 +38,9 @@ export const TasksTakeoverTask = ({ task, tasks, onTaskChange }: TasksTakeoverTa
     onTaskChange(nextTaskId)
   }, [eventCallbacks, nextTaskId, onTaskChange])
 
-  const { form, isSubmitting, flushDraft } = useUnifiedAskForm({ task, onSaved })
+  const { form, isSubmitting } = useUnifiedAskForm({ task, onSaved })
   const navigation = useUnifiedAskFormNavigation({ task, form })
+  const { flushDraft } = navigation
   const isPending = isSubmitting || navigation.routing === 'loading'
   const changeTask = useCallback((id: string | null) => {
     flushDraft()

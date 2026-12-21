@@ -63,6 +63,7 @@ export const post = createMockEndpoint<UnifiedAskFormSubmissionResult, ReturnTyp
         })),
       },
       answers,
+      draft: undefined,
       answerSummary: summarizeAskFormAnswers(task.form, answers),
     })) ?? existing
 

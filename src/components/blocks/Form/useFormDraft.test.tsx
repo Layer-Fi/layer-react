@@ -16,9 +16,9 @@ const useDraftedForm = ({ save, isEnabled = true }: { save: (draft: Draft) => Pr
     defaultValues: { name: 'Ada', note: '' },
     onSubmit: keepSubmitting,
   })
-  const { flush } = useFormDraft({ form, isEnabled, toDraft, save })
+  const { schedule, flush } = useFormDraft({ form, isEnabled, toDraft, save })
 
-  return { form, flush }
+  return { form, schedule, flush }
 }
 
 const renderDraftedForm = (options: Parameters<typeof useDraftedForm>[0]) => renderHook(() => useDraftedForm(options))
@@ -53,6 +53,20 @@ describe('useFormDraft', () => {
     expect(save).toHaveBeenCalledWith({ name: 'Ada L' })
 
     act(() => result.current.form.setFieldMeta('name', meta => ({ ...meta, isTouched: true, isBlurred: true })))
+    await settle(1000)
+    expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends a draft when scheduled for state outside the values, even when no value changed', async () => {
+    const save = vi.fn(() => Promise.resolve())
+    const { result } = renderDraftedForm({ save })
+
+    act(() => result.current.schedule())
+    await settle(1000)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenCalledWith({ name: 'Ada' })
+
+    act(() => result.current.form.setFieldMeta('name', meta => ({ ...meta, isTouched: true })))
     await settle(1000)
     expect(save).toHaveBeenCalledTimes(1)
   })

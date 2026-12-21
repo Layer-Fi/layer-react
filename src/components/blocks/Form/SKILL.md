@@ -128,7 +128,9 @@ const { flush: flushDraft } = useFormDraft({
 ```
 
 `toDraft` decides what is worth keeping and returns `null` while there is nothing yet; it belongs
-with the feature, since only the feature knows what its endpoint accepts. The hook never reports
+with the feature, since only the feature knows what its endpoint accepts. For state outside the
+values, such as the pages visited, the host calls `schedule()`; it counts as a change even when
+`isDirty` is false, so call it only for a real change. The hook never reports
 failures: a draft is best effort, and the final submit is what the customer sees succeed or fail.
 
 The host calls `flush()` before it leaves the form (close, skip, pick another) and navigates
@@ -136,8 +138,8 @@ straight away; the save finishes on its own. The hook deliberately does not save
 tears its cache down in the provider's own cleanup, which runs before a child's, so a request
 started from the form's unmount runs against a torn-down cache whenever the provider goes with it.
 
-Reopening a draft partway through is a navigation question: derive the resume path from the default
-values and pass it to `useStepNavigation` (see `getDraftPath` in `UnifiedAskForm/utils/drafts.ts`).
+Reopening a draft partway through is a navigation question: derive the resume path and pass it to
+`useStepNavigation` (see `getDraftPath` in `UnifiedAskForm/utils/drafts.ts`).
 
 ## Validation
 

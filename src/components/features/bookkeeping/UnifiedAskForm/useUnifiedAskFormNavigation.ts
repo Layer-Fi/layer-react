@@ -8,11 +8,12 @@ import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessT
 import { useStepNavigation } from '@hooks/utils/navigation/useStepNavigation'
 import { useNextPageRouting } from '@features/bookkeeping/UnifiedAskForm/useNextPageRouting'
 import { type UnifiedAskFormApi } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskForm'
+import { useUnifiedAskFormDraft } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskFormDraft'
 import { toAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
 import { findFirstIncompletePage, getPageProblem } from '@features/bookkeeping/UnifiedAskForm/utils/completion'
 import { getDraftPath } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
 import { type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
-import { getVisitedPages, indexPages, toPageView } from '@features/bookkeeping/UnifiedAskForm/utils/pages'
+import { getVisitedPages, indexPages, toPageIds, toPageView } from '@features/bookkeeping/UnifiedAskForm/utils/pages'
 import { getPageNext } from '@features/bookkeeping/UnifiedAskForm/utils/routing'
 
 type UseUnifiedAskFormNavigationProps = {
@@ -32,10 +33,13 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
   const entryView = useMemo(() => toPageView(entryPageId), [entryPageId])
   const steps = useStepNavigation(entryView, () => (
     task.status === BusinessTaskStatus.Todo
-      ? getDraftPath(entryPageId, pagesById, form.state.values, transactionIds).map(({ id }) => toPageView(id))
+      ? getDraftPath(entryPageId, pagesById, form.state.values, transactionIds, task.draft?.pageHistory ?? []).map(({ id }) => toPageView(id))
       : []
   ))
   const visitedPages = useMemo(() => getVisitedPages(steps.history, pagesById), [pagesById, steps.history])
+
+  const pageHistory = useMemo(() => toPageIds([...steps.history, steps.view]), [steps.history, steps.view])
+  const { flush: flushDraft, markPathSaved } = useUnifiedAskFormDraft({ task, form, transactionIds, pageHistory })
 
   const goBack = useCallback(() => {
     cancelRouting()
@@ -44,8 +48,9 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
 
   const reset = useCallback(() => {
     cancelRouting()
+    markPathSaved([entryPageId])
     steps.reset()
-  }, [cancelRouting, steps])
+  }, [cancelRouting, entryPageId, markPathSaved, steps])
 
   const getPageError = useCallback((page: AskFormPage, values: UnifiedAskFormValues) => {
     switch (getPageProblem(page, values, visitedPages, transactionIds)) {
@@ -113,6 +118,7 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
   return useMemo(() => ({
     view,
     direction,
+    flushDraft,
     currentPage,
     visitedPages,
     canGoBack,
@@ -130,6 +136,7 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
     continueFrom,
     currentPage,
     direction,
+    flushDraft,
     getPageError,
     goBack,
     isReadOnly,

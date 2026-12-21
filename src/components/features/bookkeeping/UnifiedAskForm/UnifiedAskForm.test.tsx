@@ -1,9 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Schema } from 'effect'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
-import { type AskFormChoiceAnswer } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
+import { type AskFormChoiceAnswer, isTransactionAnswers } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormAnswer'
+import { AskFormDraftRequestSchema } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormDraft'
 import { AskFormNextKind } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { AskFormChecklistRequirement, AskFormStepType } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormStep'
 import { AskFormResolutionKind, type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
@@ -89,9 +91,16 @@ const seedTaskInPeriods = (task: UnifiedAskFormTask) => {
   bookkeepingPeriodStore.save({ ...period, tasks: [...period.tasks, task] })
 }
 
-const officeDraftFor = (...transactionIds: string[]) => ({
-  body: { answers: { rows: { transaction_answers: transactionIds.map(transaction_id => ({ transaction_id, answer: { choice: OFFICE } })) } } },
-})
+const decodeDraftRequest = Schema.decodeUnknownSync(AskFormDraftRequestSchema)
+
+const expectLastDraftOnItemisePage = (onDraft: ReturnType<typeof spyOnEndpoint>, ...officeTransactionIds: string[]) => {
+  const draft = decodeDraftRequest(onDraft.mock.lastCall?.[0].body)
+  const rows = draft.answers.rows
+  if (!isTransactionAnswers(rows)) throw new Error('Expected per-transaction rows in the draft')
+
+  expect(draft.pageHistory).toEqual(['pick', 'itemise'])
+  expect(rows.transactionAnswers).toEqual(expect.arrayContaining(officeTransactionIds.map(transactionId => ({ transactionId, answer: { choice: OFFICE } }))))
+}
 
 const itemiseTransactions = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole('radio', { name: 'It\'s a mix or it varies' }))
@@ -292,7 +301,7 @@ describe('UnifiedAskForm', () => {
     })
   })
 
-  it('saves the finished per-transaction answers as a draft when the customer leaves, and reopens on them', async () => {
+  it('saves the answers and pages so far as a draft when the customer leaves, and reopens on them', async () => {
     const task = counterpartyTask()
     seedTaskInPeriods(task)
     const onSubmit = spyOnSubmit(task)
@@ -309,9 +318,9 @@ describe('UnifiedAskForm', () => {
     expect(onTaskChange).toHaveBeenCalledWith(null)
     unmount()
 
-    await waitFor(() => expect(findUnifiedAskFormTaskInStore(task.id)?.answers?.rows).toBeDefined())
+    await waitFor(() => expect(findUnifiedAskFormTaskInStore(task.id)?.draft).toBeDefined())
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining(officeDraftFor('txn-2')))
+    expectLastDraftOnItemisePage(onDraft, 'txn-2')
     const draft = findUnifiedAskFormTaskInStore(task.id)
     if (!draft) throw new Error('Expected the saved task fixture')
     renderItem(draft)
@@ -322,7 +331,7 @@ describe('UnifiedAskForm', () => {
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled()
   })
 
-  it('keeps the finished rows in the draft when a refetch links another transaction', async () => {
+  it('keeps the answered rows in the draft when a refetch links another transaction', async () => {
     const task = counterpartyTask()
     seedTaskInPeriods(task)
     const onDraft = spyOnEndpoint(putUnifiedAskFormDraft)
@@ -330,14 +339,15 @@ describe('UnifiedAskForm', () => {
 
     await itemiseTransactions(user)
     await user.click(screen.getByRole('radio', { name: 'Office Expenses' }))
-    await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1))
+    await waitFor(() => expectLastDraftOnItemisePage(onDraft, 'txn-1'))
+    const draftsBeforeRefetch = onDraft.mock.calls.length
 
     const linked = { id: 'txn-3', date: new Date('2025-02-25T00:00:00.000Z'), amount: -1999, description: 'COSTCO PHARMACY', accountName: null, accountMask: null }
     rerender(itemFor({ ...task, transactions: [...TRANSACTIONS, linked] }))
 
     expect(screen.getByText('1 of 3 categorized')).toBeInTheDocument()
-    await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(2))
-    expect(onDraft).toHaveBeenLastCalledWith(expect.objectContaining(officeDraftFor('txn-1')))
+    await waitFor(() => expect(onDraft.mock.calls.length).toBeGreaterThan(draftsBeforeRefetch))
+    expectLastDraftOnItemisePage(onDraft, 'txn-1')
   })
 
   it('goes back to the first page after a double press on Next', async () => {
