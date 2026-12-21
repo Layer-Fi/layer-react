@@ -165,7 +165,7 @@ export const isBadgeCellValue = (value: UnifiedCellValue): value is UnifiedCellV
   value.type === 'Badge'
 
 export const isDownloadCellValue = (value: UnifiedCellValue): value is UnifiedCellValueDownload =>
-  value.type === 'Download'
+  Schema.is(UnifiedCellValueDownloadSchema)(value)
 
 export const isDurationCellValue = (value: UnifiedCellValue): value is UnifiedCellValueDuration =>
   value.type === 'Duration'
