@@ -11,6 +11,7 @@ import { bannersInEveryPlacement, makeBanner } from '@fixtures/campaignBanners/m
 import { post as postDismissBanner } from '@msw/api/businesses/[business-id]/banners/[banner-id]/dismiss/post'
 import { get as getBanners } from '@msw/api/businesses/[business-id]/banners/get'
 import { bannerStore } from '@msw/api/businesses/[business-id]/banners/store'
+import { get as getTaxPacketDownload } from '@msw/api/businesses/[business-id]/reports/tax-packets/[tax-packet-id]/download/get'
 import { server } from '@msw/node'
 import { LayerTestProvider } from '@testUtils/render/LayerTestProvider'
 
@@ -86,5 +87,18 @@ describe('CampaignBanners', () => {
         metadata: expect.objectContaining({ component: LayerEventComponent.CampaignBanners }) as object,
       }),
     )
+  })
+
+  it('requests the download path when the download action is pressed', async () => {
+    server.use(getBanners.mock(bannersInEveryPlacement([BANNER])))
+    const onDownloadRequest = vi.fn(({ request }: { request: Request }) => {
+      expect(new URL(request.url).pathname).toBe('/v1/businesses/00000000-0000-4000-8000-000000000001/reports/tax-packets/00000000-0000-4000-8000-000000002026/download')
+    })
+    server.use(getTaxPacketDownload.mock(undefined, { onRequest: onDownloadRequest }))
+    const { user } = renderCampaignBanners()
+
+    await user.click(await screen.findByRole('button', { name: 'Download' }))
+
+    await waitFor(() => expect(onDownloadRequest).toHaveBeenCalledTimes(1))
   })
 })

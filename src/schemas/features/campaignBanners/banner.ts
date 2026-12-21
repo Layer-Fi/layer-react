@@ -1,5 +1,6 @@
 import { pipe, Schema } from 'effect'
 
+import { ApiRequestPathSchema } from '@schemas/common/apiRequestPath'
 import { createTransformedEnumSchema } from '@schemas/common/utils'
 
 export enum BannerVariant {
@@ -15,12 +16,24 @@ export enum BannerActionType {
   Link = 'Link',
 }
 
-const BannerActionSchema = Schema.Struct({
-  type: Schema.Enums(BannerActionType),
+const DownloadBannerActionSchema = Schema.Struct({
+  type: Schema.Literal(BannerActionType.Download),
+  label: Schema.String,
+  primary: Schema.Boolean,
+  requestPath: pipe(
+    Schema.propertySignature(ApiRequestPathSchema),
+    Schema.fromKey('request_path'),
+  ),
+})
+
+const LinkBannerActionSchema = Schema.Struct({
+  type: Schema.Literal(BannerActionType.Link),
   label: Schema.String,
   primary: Schema.Boolean,
   url: Schema.String,
 })
+
+const BannerActionSchema = Schema.Union(DownloadBannerActionSchema, LinkBannerActionSchema)
 
 const UnknownBannerActionSchema = Schema.Struct({
   type: Schema.String,
@@ -62,5 +75,6 @@ export const BannersSchema = Schema.Struct({
 })
 
 export type BannerAction = typeof BannerActionSchema.Type
+export type BannerDownloadAction = typeof DownloadBannerActionSchema.Type
 export type Banner = typeof BannerSchema.Type
 export type Banners = typeof BannersSchema.Type

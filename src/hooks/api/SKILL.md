@@ -34,6 +34,11 @@ are directory names, and **the filename is the HTTP method**.
 `src/msw/api/**` mirrors the same tree file for file, and `npm run msw:check-coverage` fails CI
 when a method file has no handler at the matching path — see [`src/msw/SKILL.md`](../../msw/SKILL.md).
 
+When the API hands the client a path to request instead of an id (a Download cell's or banner
+action's `request_path`), `@hooks/utils/download/useGetServerPathDownload` requests it. Its schema,
+`ApiRequestPathSchema`, accepts only a relative `/v1/` path, because the request carries the user's
+token. The endpoint's mock still lives at its mirrored path under `src/msw/api`.
+
 One file per route + method. A file may export several hooks when call sites need different bodies
 or cache effects on one endpoint (`bank-transactions/[bank-transaction-id]/metadata/patch.ts`).
 
