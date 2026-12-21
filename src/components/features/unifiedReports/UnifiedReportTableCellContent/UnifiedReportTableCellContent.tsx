@@ -78,7 +78,7 @@ export const UnifiedReportTableCellContent = ({ cell, column, breadcrumb }: Unif
   else if (isDownloadCellValue(cellValue)) {
     return <UnifiedReportDownloadCellButton requestPath={cellValue.requestPath} />
   }
-  else if (isEmptyCellValue(cellValue)) {
+  else if (isEmptyCellValue(cellValue) || cellValue.type === 'Download') {
     return null
   }
   else {
