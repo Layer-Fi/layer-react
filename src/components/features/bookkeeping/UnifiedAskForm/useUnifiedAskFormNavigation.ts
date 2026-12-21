@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
@@ -52,8 +52,13 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
     save: saveDraft,
   })
 
-  // Reaching a page, including a server-routed one, changes the draft without changing any value.
+  // Moving between pages, including to a server-routed one, changes the draft without changing any value.
+  // The path the form opened on is already saved, so only a different one is sent.
+  const savedPageHistoryRef = useRef(pageHistory)
   useEffect(() => {
+    if (pageHistory.join() === savedPageHistoryRef.current.join()) return
+
+    savedPageHistoryRef.current = pageHistory
     scheduleDraft()
   }, [pageHistory, scheduleDraft])
 
@@ -64,8 +69,9 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
 
   const reset = useCallback(() => {
     cancelRouting()
+    savedPageHistoryRef.current = [entryPageId]
     steps.reset()
-  }, [cancelRouting, steps])
+  }, [cancelRouting, entryPageId, steps])
 
   const getPageError = useCallback((page: AskFormPage, values: UnifiedAskFormValues) => {
     switch (getPageProblem(page, values, visitedPages, transactionIds)) {

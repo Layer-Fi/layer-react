@@ -130,7 +130,8 @@ const { schedule: scheduleDraft, flush: flushDraft } = useFormDraft({
 `toDraft` decides what is worth keeping and returns `null` while there is nothing yet; it belongs
 with the feature, since only the feature knows what its endpoint accepts. When the draft also holds
 state outside the values, such as the pages visited, the host calls `schedule()` when that state
-changes; it goes through the same debounce, queue and `isDirty` check. The hook never reports
+changes. It goes through the same debounce and queue, and counts as a change even when `isDirty` is
+false, so the host calls it only for a real change, never for the state it opened with. The hook never reports
 failures: a draft is best effort, and the final submit is what the customer sees succeed or fail.
 
 The host calls `flush()` before it leaves the form (close, skip, pick another) and navigates

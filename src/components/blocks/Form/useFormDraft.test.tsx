@@ -57,20 +57,18 @@ describe('useFormDraft', () => {
     expect(save).toHaveBeenCalledTimes(1)
   })
 
-  it('sends a draft when scheduled for state outside the values, but only once the customer changed something', async () => {
+  it('sends a draft when scheduled for state outside the values, even when no value changed', async () => {
     const save = vi.fn(() => Promise.resolve())
     const { result } = renderDraftedForm({ save })
 
     act(() => result.current.schedule())
     await settle(1000)
-    expect(save).not.toHaveBeenCalled()
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save).toHaveBeenCalledWith({ name: 'Ada' })
 
-    act(() => result.current.form.setFieldValue('name', 'Ada L'))
+    act(() => result.current.form.setFieldMeta('name', meta => ({ ...meta, isTouched: true })))
     await settle(1000)
-    act(() => result.current.schedule())
-    await settle(1000)
-    expect(save).toHaveBeenCalledTimes(2)
-    expect(save).toHaveBeenLastCalledWith({ name: 'Ada L' })
+    expect(save).toHaveBeenCalledTimes(1)
   })
 
   it('sends the newest draft after the one in flight returns and skips the ones in between', async () => {

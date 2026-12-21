@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { useDebounce } from '@hooks/utils/debouncing/useDebounce'
 import { useLatestRef } from '@hooks/utils/react/useLatestRef'
@@ -73,17 +73,22 @@ const subscribeTo = <TState, TSelected>(
  * Saves the form's values as the customer edits them: debounced, one request at a time with the
  * newest draft winning, never while a submit runs, and never for values the customer did not change
  * (a reset or a refetch of an untouched form). A host whose draft also holds state outside the values
- * calls `schedule` when that state changes. A host about to leave the form calls `flush`, which sends a
+ * calls `schedule` when that state changes, which counts as a change even when no value did. A host
+ * about to leave the form calls `flush`, which sends a
  * pending draft right away instead of after the debounce.
  */
 export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }: UseFormDraftProps<TValues, TDraft>) => {
   const optionsRef = useLatestRef({ isEnabled, toDraft, save })
   const queue = useMemo(() => createLatestWinsQueue<TDraft>(draft => optionsRef.current.save(draft)), [optionsRef])
 
+  const hasScheduledChangeRef = useRef(false)
+
   const scheduleSave = useDebounce((values: TValues) => {
     const { isEnabled: isSavingEnabled, toDraft: valuesToDraft } = optionsRef.current
     const { isDirty, isSubmitting } = form.store.state
-    if (!isSavingEnabled || !isDirty || isSubmitting) return
+    const hasChange = isDirty || hasScheduledChangeRef.current
+    hasScheduledChangeRef.current = false
+    if (!isSavingEnabled || !hasChange || isSubmitting) return
 
     const draft = valuesToDraft(values)
     if (draft === null) queue.clear()
@@ -97,6 +102,7 @@ export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }
   useEffect(() => () => scheduleSave.cancel(), [scheduleSave])
 
   const schedule = useCallback(() => {
+    hasScheduledChangeRef.current = true
     scheduleSave(form.store.state.values)
   }, [form, scheduleSave])
 
