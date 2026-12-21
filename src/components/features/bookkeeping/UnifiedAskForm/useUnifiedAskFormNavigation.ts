@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BusinessTaskStatus } from '@schemas/features/bookkeeping/businessTasks/baseBusinessTask'
@@ -6,15 +6,14 @@ import { type AskFormPage } from '@schemas/features/bookkeeping/businessTasks/un
 import { AskFormNextKind, type AskFormStaticNext } from '@schemas/features/bookkeeping/businessTasks/unifiedAskForm/askFormNext'
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { useStepNavigation } from '@hooks/utils/navigation/useStepNavigation'
-import { usePutUnifiedAskFormDraft } from '@api/businesses/[business-id]/unified-tasks/[task-id]/draft/put'
-import { useFormDraft } from '@blocks/Form/useFormDraft'
 import { useNextPageRouting } from '@features/bookkeeping/UnifiedAskForm/useNextPageRouting'
 import { type UnifiedAskFormApi } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskForm'
+import { useUnifiedAskFormDraft } from '@features/bookkeeping/UnifiedAskForm/useUnifiedAskFormDraft'
 import { toAnswers } from '@features/bookkeeping/UnifiedAskForm/utils/answers'
 import { findFirstIncompletePage, getPageProblem } from '@features/bookkeeping/UnifiedAskForm/utils/completion'
-import { getDraftPath, toTaskDraft } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
+import { getDraftPath } from '@features/bookkeeping/UnifiedAskForm/utils/drafts'
 import { type UnifiedAskFormValues } from '@features/bookkeeping/UnifiedAskForm/utils/formValues'
-import { getVisitedPages, indexPages, toPageView } from '@features/bookkeeping/UnifiedAskForm/utils/pages'
+import { getVisitedPages, indexPages, toPageIds, toPageView } from '@features/bookkeeping/UnifiedAskForm/utils/pages'
 import { getPageNext } from '@features/bookkeeping/UnifiedAskForm/utils/routing'
 
 type UseUnifiedAskFormNavigationProps = {
@@ -39,28 +38,8 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
   ))
   const visitedPages = useMemo(() => getVisitedPages(steps.history, pagesById), [pagesById, steps.history])
 
-  const { trigger: saveDraft } = usePutUnifiedAskFormDraft()
-  const pageHistory = useMemo(
-    () => [...steps.history, steps.view].flatMap(view => (view.kind === 'PAGE' ? [view.pageId] : [])),
-    [steps.history, steps.view],
-  )
-  // The draft names its task so one still queued when the takeover moves on cannot land on the next task.
-  const { schedule: scheduleDraft, flush: flushDraft } = useFormDraft({
-    form,
-    isEnabled: task.status === BusinessTaskStatus.Todo,
-    toDraft: values => toTaskDraft(task.id, pages, values, transactionIds, pageHistory),
-    save: saveDraft,
-  })
-
-  // Moving between pages, including to a server-routed one, changes the draft without changing any value.
-  // The path the form opened on is already saved, so only a different one is sent.
-  const savedPageHistoryRef = useRef(pageHistory)
-  useEffect(() => {
-    if (pageHistory.join() === savedPageHistoryRef.current.join()) return
-
-    savedPageHistoryRef.current = pageHistory
-    scheduleDraft()
-  }, [pageHistory, scheduleDraft])
+  const pageHistory = useMemo(() => toPageIds([...steps.history, steps.view]), [steps.history, steps.view])
+  const { flush: flushDraft, markPathSaved } = useUnifiedAskFormDraft({ task, form, transactionIds, pageHistory })
 
   const goBack = useCallback(() => {
     cancelRouting()
@@ -69,9 +48,9 @@ export const useUnifiedAskFormNavigation = ({ task, form }: UseUnifiedAskFormNav
 
   const reset = useCallback(() => {
     cancelRouting()
-    savedPageHistoryRef.current = [entryPageId]
+    markPathSaved([entryPageId])
     steps.reset()
-  }, [cancelRouting, entryPageId, steps])
+  }, [cancelRouting, entryPageId, markPathSaved, steps])
 
   const getPageError = useCallback((page: AskFormPage, values: UnifiedAskFormValues) => {
     switch (getPageProblem(page, values, visitedPages, transactionIds)) {

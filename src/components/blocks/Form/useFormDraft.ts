@@ -74,8 +74,8 @@ const subscribeTo = <TState, TSelected>(
  * newest draft winning, never while a submit runs, and never for values the customer did not change
  * (a reset or a refetch of an untouched form). A host whose draft also holds state outside the values
  * calls `schedule` when that state changes, which counts as a change even when no value did. A host
- * about to leave the form calls `flush`, which sends a
- * pending draft right away instead of after the debounce.
+ * about to leave the form calls `flush`, which sends a pending draft right away instead of after the
+ * debounce.
  */
 export const useFormDraft = <TValues, TDraft>({ form, isEnabled, toDraft, save }: UseFormDraftProps<TValues, TDraft>) => {
   const optionsRef = useLatestRef({ isEnabled, toDraft, save })
