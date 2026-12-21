@@ -119,20 +119,18 @@ customer has not touched (`isDirty`), which is what makes a reset or a reopened 
 Sending the same draft twice is fine; the endpoint replaces the whole draft each time.
 
 ```ts
-const { schedule: scheduleDraft, flush: flushDraft } = useFormDraft({
+const { flush: flushDraft } = useFormDraft({
   form,
   isEnabled: task.status === BusinessTaskStatus.Todo,
-  toDraft: values => toTaskDraft(task.id, pages, values, transactionIds, pageHistory),
+  toDraft: values => toTaskDraft(task.id, pages, values, transactionIds),
   save: saveDraft,
 })
 ```
 
 `toDraft` decides what is worth keeping and returns `null` while there is nothing yet; it belongs
-with the feature, since only the feature knows what its endpoint accepts. When the draft also holds
-state outside the values, such as the pages visited, the host calls `schedule()` when that state
-changes. It goes through the same debounce and queue, and counts as a change even when `isDirty` is
-false, so the host calls it only for a real change, never for the state it opened with
-(`useUnifiedAskFormDraft` compares the page path with the last one saved). The hook never reports
+with the feature, since only the feature knows what its endpoint accepts. For state outside the
+values, such as the pages visited, the host calls `schedule()`; it counts as a change even when
+`isDirty` is false, so call it only for a real change. The hook never reports
 failures: a draft is best effort, and the final submit is what the customer sees succeed or fail.
 
 The host calls `flush()` before it leaves the form (close, skip, pick another) and navigates
@@ -140,10 +138,8 @@ straight away; the save finishes on its own. The hook deliberately does not save
 tears its cache down in the provider's own cleanup, which runs before a child's, so a request
 started from the form's unmount runs against a torn-down cache whenever the provider goes with it.
 
-Reopening a draft partway through is a navigation question: pass the resume path to
-`useStepNavigation`. The unified ask form resumes on the draft's saved page path while it is still
-valid, which covers server-routed pages, and otherwise walks the path from the default values (see
-`getDraftPath` in `UnifiedAskForm/utils/drafts.ts`).
+Reopening a draft partway through is a navigation question: derive the resume path and pass it to
+`useStepNavigation` (see `getDraftPath` in `UnifiedAskForm/utils/drafts.ts`).
 
 ## Validation
 
