@@ -38,13 +38,12 @@ const dropFiles = (...names: string[]) => {
 const flushDrop = () => act(() => new Promise(resolve => setTimeout(resolve, 0)))
 
 describe('FormFileUploadField', () => {
-  it('lists every uploaded file in one container with the count and offers to add more', async () => {
+  it('lists every uploaded file in one container and offers to add more', async () => {
     const { user, container } = renderUploadField({ multiple: true, maxFiles: 3 })
 
     await selectFiles(user, container, 'one.pdf', 'two.pdf')
 
     await expectListed('one.pdf', 'two.pdf')
-    expect(screen.getByText(/^2 of 3 added/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add files' })).toBeInTheDocument()
   })
 

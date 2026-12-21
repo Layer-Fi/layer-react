@@ -31,8 +31,6 @@
         "upload_failed": "Some files couldn’t be uploaded. Try again."
       },
       "label": {
-        "added_count_one": "{{count}} of {{limit}} added",
-        "added_count_other": "{{count}} of {{limit}} added",
         "any_file_type": "Any file type",
         "at_limit_one": "{{count}} of {{limit}} files added. Remove one to add another.",
         "at_limit_other": "{{count}} of {{limit}} files added. Remove one to add another.",

@@ -82,9 +82,6 @@ export const useFileUploadMessages = ({ accept, multiple, maxFileSizeInBytes, he
 
   const getPrompt = (): DropZonePromptProps => {
     const description = [
-      multiple && fileLimit !== undefined && heldCount > 0
-        ? t('blocks:Form.useFileUploadMessages.label.added_count', '{{count}} of {{limit}} added', { count: heldCount, limit: formatNumber(fileLimit) })
-        : null,
       shownFileTypes ?? t('blocks:Form.useFileUploadMessages.label.any_file_type', 'Any file type'),
       maxFileSizeInBytes === undefined
         ? null
