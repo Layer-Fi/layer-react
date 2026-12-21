@@ -1,4 +1,5 @@
-import { Download, ExternalLink } from 'lucide-react'
+import { Download, ExternalLink, RefreshCcw } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { LayerEventComponent, LayerEventType } from '@schemas/common/layerEvents'
 import { type BannerAction, BannerActionType, type BannerDownloadAction, BannerVariant } from '@schemas/features/campaignBanners/banner'
@@ -10,7 +11,7 @@ import { useGetBanners } from '@api/businesses/[business-id]/banners/get'
 import { AnimatedElement } from '@components/utility/AnimatedElement/AnimatedElement'
 import { AnimatedPresenceList } from '@components/utility/AnimatedPresenceList/AnimatedPresenceList'
 import InvisibleDownload, { useInvisibleDownload } from '@components/utility/InvisibleDownload'
-import { Banner, BannerButton, type BannerProps } from '@ui/Banner/Banner'
+import { Banner, BannerButton, type BannerButtonProps, type BannerProps } from '@ui/Banner/Banner'
 import { LinkButton } from '@ui/Button/LinkButton'
 import { VStack } from '@ui/Stack/Stack'
 
@@ -32,15 +33,21 @@ type CampaignBannerActionProps = {
   onDownload: (url: string) => void
 }
 
-const CampaignBannerDownloadAction = ({ action, onPress, onDownload }: CampaignBannerActionProps & { action: BannerDownloadAction }) => {
-  const { trigger, isMutating } = useGetServerPathDownload({
+type CampaignBannerDownloadActionProps = Omit<CampaignBannerActionProps, 'action'> & {
+  action: BannerDownloadAction
+  variant: BannerButtonProps['variant']
+}
+
+const CampaignBannerDownloadAction = ({ action, variant, onPress, onDownload }: CampaignBannerDownloadActionProps) => {
+  const { t } = useTranslation()
+  const { trigger, isMutating, isError } = useGetServerPathDownload({
     requestPath: action.requestPath,
     swrOptions: { onSuccess: ({ presignedUrl }) => onDownload(presignedUrl) },
   })
 
   return (
     <BannerButton
-      variant={action.primary ? 'solid' : 'outlined'}
+      variant={variant}
       isPending={isMutating}
       isDisabled={isMutating}
       onPress={() => {
@@ -48,8 +55,8 @@ const CampaignBannerDownloadAction = ({ action, onPress, onDownload }: CampaignB
         void trigger()
       }}
     >
-      {action.label}
-      <Download size={ACTION_ICON_SIZE} />
+      {isError ? t('common:action.retry_label', 'Retry') : action.label}
+      {isError ? <RefreshCcw size={ACTION_ICON_SIZE} /> : <Download size={ACTION_ICON_SIZE} />}
     </BannerButton>
   )
 }
@@ -59,7 +66,7 @@ const CampaignBannerAction = ({ action, onPress, onDownload }: CampaignBannerAct
 
   switch (action.type) {
     case BannerActionType.Download:
-      return <CampaignBannerDownloadAction action={action} onPress={onPress} onDownload={onDownload} />
+      return <CampaignBannerDownloadAction action={action} variant={variant} onPress={onPress} onDownload={onDownload} />
     case BannerActionType.Link:
       return (
         <LinkButton variant={variant} href={action.url} external onPress={onPress}>
