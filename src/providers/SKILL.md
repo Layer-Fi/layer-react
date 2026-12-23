@@ -40,7 +40,7 @@ load-bearing, so keep the distinction:
   component consumes it, since a block may not depend on a feature domain.
 
 Nothing in `global/` or `common/` may import `features/`, `@api`, or `@hooks` — inject what it needs
-instead, the way `createScopedDateStore` takes a `useActivationDate` hook rather than reading
+instead, the way `createScopedDateStore` takes a `useLedgerStartCutoffDate` hook rather than reading
 `LayerContext` itself. A provider that needs a value a feature hook computes takes it as a prop.
 
 ## Zustand stores are provider-scoped, never global singletons
@@ -72,7 +72,7 @@ uses it. The hand-rolled shape above is the prevailing idiom for feature stores.
 
 Do not build a new date store. `createScopedDateStore` already handles ranges, presets, and
 period-aligned actions; `global/GlobalDateStore/GlobalDateStoreProvider` re-exports its hooks
-under domain names and applies clamping (`clampToPresentOrPast`, `clampToAfterActivationDate`
+under domain names and applies clamping (`clampToPresentOrPast`, `clampToAfterLedgerStartCutoffDate`
 from `@utils/shared/date/dateRange`). A domain that needs different defaults builds its own scoped store in its
 own directory, as `generalLedger/LedgerDateStore` does for its `AllTime` default.
 

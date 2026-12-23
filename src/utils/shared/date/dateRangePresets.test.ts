@@ -64,16 +64,16 @@ describe('rangeForRelativePreset', () => {
 })
 
 describe('rangeForAllTime', () => {
-  it('spans the activation date (start of day) through the end of today', () => {
-    const activationDate = new Date(2024, 2, 10, 8, 30)
+  it('spans the ledger start cutoff date (start of day) through the end of today', () => {
+    const ledgerStartCutoffDate = new Date(2024, 2, 10, 8, 30)
 
-    expect(rangeForAllTime(activationDate)).toEqual({
+    expect(rangeForAllTime(ledgerStartCutoffDate)).toEqual({
       startDate: new Date(2024, 2, 10),
       endDate: END_OF_TODAY,
     })
   })
 
-  it('clamps the start date to today when the activation date is in the future', () => {
+  it('clamps the start date to today when the ledger start cutoff date is in the future', () => {
     expect(rangeForAllTime(SIX_MONTHS_AFTER_NOW)).toEqual({
       startDate: startOfDay(NOW),
       endDate: END_OF_TODAY,
@@ -82,17 +82,17 @@ describe('rangeForAllTime', () => {
 })
 
 describe('deriveDateRangeFromPreset', () => {
-  it('resolves a relative preset without needing an activation date', () => {
+  it('resolves a relative preset without needing a ledger start cutoff date', () => {
     expect(deriveDateRangeFromPreset(DatePreset.ThisYear)).toEqual(rangeForRelativePreset(DatePreset.ThisYear))
   })
 
-  it('resolves AllTime when an activation date is available', () => {
-    const activationDate = new Date(2024, 2, 10)
+  it('resolves AllTime when a ledger start cutoff date is available', () => {
+    const ledgerStartCutoffDate = new Date(2024, 2, 10)
 
-    expect(deriveDateRangeFromPreset(DatePreset.AllTime, activationDate)).toEqual(rangeForAllTime(activationDate))
+    expect(deriveDateRangeFromPreset(DatePreset.AllTime, ledgerStartCutoffDate)).toEqual(rangeForAllTime(ledgerStartCutoffDate))
   })
 
-  it('returns null for AllTime without an activation date (defer rather than guess a range)', () => {
+  it('returns null for AllTime without a ledger start cutoff date (defer rather than guess a range)', () => {
     expect(deriveDateRangeFromPreset(DatePreset.AllTime)).toBeNull()
   })
 })
@@ -106,14 +106,14 @@ describe('derivePresetFromDateRange', () => {
     expect(derivePresetFromDateRange(PREVIOUS_MONTH_RANGE)).toBe(DatePreset.LastMonth)
   })
 
-  it('detects an AllTime range when given the activation date', () => {
-    const activationDate = new Date(2024, 2, 10)
-    const range = rangeForAllTime(activationDate)
+  it('detects an AllTime range when given the ledger start cutoff date', () => {
+    const ledgerStartCutoffDate = new Date(2024, 2, 10)
+    const range = rangeForAllTime(ledgerStartCutoffDate)
 
-    expect(derivePresetFromDateRange(range, null, activationDate)).toBe(DatePreset.AllTime)
+    expect(derivePresetFromDateRange(range, null, ledgerStartCutoffDate)).toBe(DatePreset.AllTime)
   })
 
-  it('returns Custom for an activation-spanning range when the activation date is unavailable', () => {
+  it('returns Custom for a ledger-start-cutoff-spanning range when the ledger start cutoff date is unavailable', () => {
     expect(derivePresetFromDateRange({ startDate: TWO_YEARS_BEFORE_NOW, endDate: NOW })).toBe(DatePreset.Custom)
   })
 
@@ -132,18 +132,18 @@ describe('derivePresetFromDateRange', () => {
   // When a business activates on a period boundary (e.g. Jan 1), its AllTime range
   // coincides with ThisYear. AllTime is matched only after the periodic presets, so
   // the more specific ThisYear wins rather than the range being reported as AllTime.
-  it('prefers a periodic preset over AllTime when the activation date is a period boundary', () => {
-    const activationDate = startOfYear(NOW)
-    const range = rangeForAllTime(activationDate)
+  it('prefers a periodic preset over AllTime when the ledger start cutoff date is a period boundary', () => {
+    const ledgerStartCutoffDate = startOfYear(NOW)
+    const range = rangeForAllTime(ledgerStartCutoffDate)
 
-    expect(derivePresetFromDateRange(range, null, activationDate)).toBe(DatePreset.ThisYear)
+    expect(derivePresetFromDateRange(range, null, ledgerStartCutoffDate)).toBe(DatePreset.ThisYear)
   })
 
   // ...unless AllTime was the explicit prior selection, in which case it stays sticky.
   it('keeps an explicitly selected AllTime sticky over an equivalent periodic preset', () => {
-    const activationDate = startOfYear(NOW)
-    const range = rangeForAllTime(activationDate)
+    const ledgerStartCutoffDate = startOfYear(NOW)
+    const range = rangeForAllTime(ledgerStartCutoffDate)
 
-    expect(derivePresetFromDateRange(range, DatePreset.AllTime, activationDate)).toBe(DatePreset.AllTime)
+    expect(derivePresetFromDateRange(range, DatePreset.AllTime, ledgerStartCutoffDate)).toBe(DatePreset.AllTime)
   })
 })

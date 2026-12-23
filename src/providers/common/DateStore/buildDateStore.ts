@@ -21,17 +21,19 @@ export function buildDateStore({ initialRange, initialPreset }: BuildDateStoreOp
       set(next)
       return next
     }
-    const setDateRangeWithDerivedPreset = (dateRange: DateRange, activationDate?: Date): DateRangeWithPreset => {
-      const derivedPreset = derivePresetFromDateRange(dateRange, get().preset, activationDate)
+    const setDateRangeWithDerivedPreset = (dateRange: DateRange, ledgerStartCutoffDate?: Date): DateRangeWithPreset => {
+      const derivedPreset = derivePresetFromDateRange(dateRange, get().preset, ledgerStartCutoffDate)
       return setDateRangeWithPreset(dateRange, derivedPreset)
     }
 
-    const setDateRange = ({ startDate, endDate, activationDate }: { startDate: Date, endDate: Date, activationDate?: Date }): DateRangeWithPreset => {
+    const setDateRange = (
+      { startDate, endDate, ledgerStartCutoffDate }: { startDate: Date, endDate: Date, ledgerStartCutoffDate?: Date },
+    ): DateRangeWithPreset => {
       const effectiveDateRange = getDateRange({ mode: 'full', ...maybeInvertDateRange({ startDate, endDate }) })
-      return setDateRangeWithDerivedPreset(effectiveDateRange, activationDate)
+      return setDateRangeWithDerivedPreset(effectiveDateRange, ledgerStartCutoffDate)
     }
 
-    const setDate = ({ date, activationDate }: { date: Date, activationDate?: Date }): DateRangeWithPreset => {
+    const setDate = ({ date, ledgerStartCutoffDate }: { date: Date, ledgerStartCutoffDate?: Date }): DateRangeWithPreset => {
       const monthRange = getDateRange({ mode: 'month', endDate: date })
       const fullRange = getDateRange({ mode: 'full', startDate: date, endDate: date })
 
@@ -39,32 +41,32 @@ export function buildDateStore({ initialRange, initialPreset }: BuildDateStoreOp
       const clampedEndDate = fullRange.endDate
       const effectiveDateRange = { startDate: startOfMonth, endDate: clampedEndDate }
 
-      return setDateRangeWithDerivedPreset(effectiveDateRange, activationDate)
+      return setDateRangeWithDerivedPreset(effectiveDateRange, ledgerStartCutoffDate)
     }
 
-    const setMonth = ({ startDate, activationDate }: { startDate: Date, activationDate?: Date }): DateRangeWithPreset => {
+    const setMonth = ({ startDate, ledgerStartCutoffDate }: { startDate: Date, ledgerStartCutoffDate?: Date }): DateRangeWithPreset => {
       const effectiveDateRange = getDateRange({ mode: 'month', endDate: startDate })
-      return setDateRangeWithDerivedPreset(effectiveDateRange, activationDate)
+      return setDateRangeWithDerivedPreset(effectiveDateRange, ledgerStartCutoffDate)
     }
 
-    const setYear = ({ startDate, activationDate }: { startDate: Date, activationDate?: Date }): DateRangeWithPreset => {
+    const setYear = ({ startDate, ledgerStartCutoffDate }: { startDate: Date, ledgerStartCutoffDate?: Date }): DateRangeWithPreset => {
       const effectiveDateRange = getDateRange({ mode: 'year', endDate: startDate })
-      return setDateRangeWithDerivedPreset(effectiveDateRange, activationDate)
+      return setDateRangeWithDerivedPreset(effectiveDateRange, ledgerStartCutoffDate)
     }
 
     const setMonthByPeriod = (
-      { monthNumber, yearNumber, activationDate }: { monthNumber: number, yearNumber: number, activationDate?: Date },
+      { monthNumber, yearNumber, ledgerStartCutoffDate }: { monthNumber: number, yearNumber: number, ledgerStartCutoffDate?: Date },
     ): DateRangeWithPreset => {
       const monthIndex = Math.min(Math.max(monthNumber, 1), 12) - 1
       const firstDayOfMonth = new Date(yearNumber, monthIndex, 1)
-      return setMonth({ startDate: firstDayOfMonth, activationDate })
+      return setMonth({ startDate: firstDayOfMonth, ledgerStartCutoffDate })
     }
 
     const setDatePreset = (
-      { datePreset, activationDate }: { datePreset: SelectableDatePreset, activationDate?: Date },
+      { datePreset, ledgerStartCutoffDate }: { datePreset: SelectableDatePreset, ledgerStartCutoffDate?: Date },
     ): DateRangeWithPreset => {
-      const derivedDateRange = deriveDateRangeFromPreset(datePreset, activationDate)
-      // No-op while the activation date is still loading
+      const derivedDateRange = deriveDateRangeFromPreset(datePreset, ledgerStartCutoffDate)
+      // No-op while the ledger start cutoff date is still loading
       if (derivedDateRange === null) return { ...get() }
       return setDateRangeWithPreset(getDateRange({ mode: 'full', ...derivedDateRange }), datePreset)
     }

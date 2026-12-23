@@ -13,7 +13,7 @@ const meta: Meta<GlobalMonthPickerProps> = {
   title: 'Blocks/DatePickers/GlobalMonthPicker',
   component: GlobalMonthPicker,
   parameters: {
-    msw: { handlers: [getBusiness.mock(makeBusiness({ activationAt: new Date(FIXTURE_YEAR - 1, 0, 1) })), ...handlers] },
+    msw: { handlers: [getBusiness.mock(makeBusiness({ ledgerStartCutoffAt: new Date(FIXTURE_YEAR - 1, 0, 1) })), ...handlers] },
     controls: { include: ['showLabel', 'truncateMonth'] },
   },
   decorators: [

@@ -25,7 +25,7 @@ import { useLayerContext } from '@providers/global/LayerContext/LayerContext'
 import { useEmitLayerEvent } from '@hooks/utils/events/useEmitLayerEvent'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { useBankAccountsContext } from '@providers/features/bankAccounts/BankAccountsContext/BankAccountsContext'
-import { useBusinessActivationDate } from '@hooks/features/business/useBusinessActivationDate'
+import { useBusinessLedgerStartCutoffDate } from '@hooks/features/business/useBusinessLedgerStartCutoffDate'
 import { useProfitAndLossLTM } from '@hooks/features/profitAndLoss/useProfitAndLossLTM'
 import { ChartYAxis } from '@ui/Chart/ChartYAxis'
 import { ProfitAndLossChartBar } from '@features/profitAndLoss/ProfitAndLossChart/ProfitAndLossChartBar'
@@ -65,7 +65,7 @@ export const ProfitAndLossChart = ({
   const cursorWidth = barSize * 2.2
 
   const { getColor, business } = useLayerContext()
-  const activationDate = useBusinessActivationDate()
+  const ledgerStartCutoffDate = useBusinessLedgerStartCutoffDate()
 
   const stripePatterns = useStripePatterns()
   const barConfig = useMemo(
@@ -93,16 +93,16 @@ export const ProfitAndLossChart = ({
   const { isSyncing } = useBankAccountsContext()
 
   useEffect(() => {
-    if (!activationDate) return
+    if (!ledgerStartCutoffDate) return
 
     const prev = prevChartWindowRef.current
-    const next = getChartWindow({ chartWindow: prev, selectedDate: date, activationDate })
+    const next = getChartWindow({ chartWindow: prev, selectedDate: date, ledgerStartCutoffDate })
     if (!areChartWindowsEqual(prev, next)) {
       setBarAnimation(true)
       setChartWindow(next)
       prevChartWindowRef.current = next
     }
-  }, [activationDate, date])
+  }, [ledgerStartCutoffDate, date])
 
   useEffect(() => {
     if (!barAnimation) return
@@ -124,7 +124,7 @@ export const ProfitAndLossChart = ({
   )
 
   const onClick = useCallback(({ activeIndex }: { activeIndex: number | TooltipIndex | undefined }) => {
-    if (activeIndex === undefined || activeIndex === null || !activationDate) {
+    if (activeIndex === undefined || activeIndex === null || !ledgerStartCutoffDate) {
       return
     }
 
@@ -140,13 +140,13 @@ export const ProfitAndLossChart = ({
       setMonth({ startDate: selectedDate })
     }
 
-    const newChartWindow = getChartWindow({ chartWindow, selectedDate, activationDate })
+    const newChartWindow = getChartWindow({ chartWindow, selectedDate, ledgerStartCutoffDate })
     if (!areChartWindowsEqual(chartWindow, newChartWindow)) {
       setChartWindow(newChartWindow)
       setBarAnimation(true)
       prevChartWindowRef.current = newChartWindow
     }
-  }, [chartWindow, setMonth, business, activationDate, emitLayerEvent])
+  }, [chartWindow, setMonth, business, ledgerStartCutoffDate, emitLayerEvent])
 
   const onResize = useCallback((width: number | undefined) => {
     if (width && width < 620 && !compactView) {

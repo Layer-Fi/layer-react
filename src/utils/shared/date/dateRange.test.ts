@@ -2,7 +2,7 @@ import { endOfDay, startOfDay } from 'date-fns'
 import { describe, expect, it } from 'vitest'
 
 import {
-  clampToAfterActivationDate,
+  clampToAfterLedgerStartCutoffDate,
   clampToPresentOrPast,
   getDateRange,
   getEffectiveDateForMode,
@@ -121,13 +121,13 @@ describe('isSameCalendarDayRange', () => {
   })
 })
 
-describe('clampToAfterActivationDate', () => {
-  it('returns the date unchanged when it is on/after the activation date', () => {
-    expect(clampToAfterActivationDate(NOW, TWO_MONTHS_BEFORE_NOW)).toEqual(NOW)
+describe('clampToAfterLedgerStartCutoffDate', () => {
+  it('returns the date unchanged when it is on/after the ledger start cutoff date', () => {
+    expect(clampToAfterLedgerStartCutoffDate(NOW, TWO_MONTHS_BEFORE_NOW)).toEqual(NOW)
   })
 
-  it('clamps a date before the activation date up to the activation date', () => {
-    expect(clampToAfterActivationDate(TWO_MONTHS_BEFORE_NOW, ONE_MONTH_BEFORE_NOW)).toEqual(ONE_MONTH_BEFORE_NOW)
+  it('clamps a date before the ledger start cutoff date up to the ledger start cutoff date', () => {
+    expect(clampToAfterLedgerStartCutoffDate(TWO_MONTHS_BEFORE_NOW, ONE_MONTH_BEFORE_NOW)).toEqual(ONE_MONTH_BEFORE_NOW)
   })
 })
 

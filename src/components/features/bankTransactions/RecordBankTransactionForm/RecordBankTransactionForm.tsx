@@ -12,7 +12,7 @@ import { convertDateToLocalCalendarDate } from '@utils/shared/time/timeUtils'
 import { useIntlFormatter } from '@hooks/utils/i18n/useIntlFormatter'
 import { useSizeClass } from '@hooks/utils/size/useWindowSize'
 import { useTaxCodeOptions } from '@hooks/features/bankTransactions/useTaxCodeOptions'
-import { useBusinessActivationDate } from '@hooks/features/business/useBusinessActivationDate'
+import { useBusinessLedgerStartCutoffDate } from '@hooks/features/business/useBusinessLedgerStartCutoffDate'
 import { Form } from '@ui/Form/Form'
 import { Label } from '@ui/Typography/Text'
 import { FieldErrors } from '@blocks/Form/FieldErrors'
@@ -39,7 +39,7 @@ export function RecordBankTransactionForm({ form, variant, transaction }: Record
   const { t } = useTranslation()
   const { formatCurrencyFromCents } = useIntlFormatter()
   const { taxCodeOptions, hasTaxCodeOptions, getSelectedTaxCodeOption } = useTaxCodeOptions(transaction)
-  const activationDate = useBusinessActivationDate()
+  const ledgerStartCutoffDate = useBusinessLedgerStartCutoffDate()
   const { isMobile } = useSizeClass()
   const isInline = !isMobile
   const isExpense = variant === 'expense'
@@ -120,14 +120,14 @@ export function RecordBankTransactionForm({ form, variant, transaction }: Record
                   onDynamic: ({ value }) =>
                     required(t('bankTransactions:RecordBankTransactionForm.validation.date_required', 'Date is required'))(value)
                     ?? dateNotInFuture(t('bankTransactions:RecordBankTransactionForm.validation.date_in_future', 'Date cannot be in the future'))(value)
-                    ?? dateNotBefore(activationDate, t('bankTransactions:RecordBankTransactionForm.validation.date_before_activation', 'Date cannot be before the business activation date'))(value),
+                    ?? dateNotBefore(ledgerStartCutoffDate, t('bankTransactions:RecordBankTransactionForm.validation.date_before_ledger_start_cutoff', 'Date cannot be before the ledger start cutoff'))(value),
                 }}
               >
                 {field => (
                   <field.FormDatePickerField<CalendarDate>
                     label={t('common:label.date', 'Date')}
                     inline={isInline}
-                    minDate={activationDate ? convertDateToLocalCalendarDate(activationDate) : undefined}
+                    minDate={ledgerStartCutoffDate ? convertDateToLocalCalendarDate(ledgerStartCutoffDate) : undefined}
                     maxDate={today(getLocalTimeZone())}
                   />
                 )}

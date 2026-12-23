@@ -367,7 +367,7 @@
       "account_required": "Le compte est obligatoire",
       "amount_greater_than_zero": "Le montant doit être supérieur à zéro",
       "category_required": "La catégorie est obligatoire",
-      "date_before_activation": "La date ne peut pas être antérieure à la date d’activation de l’entreprise",
+      "date_before_ledger_start_cutoff": "La date ne peut pas être antérieure au début du grand livre",
       "date_in_future": "La date ne peut pas être dans le futur",
       "date_required": "La date est obligatoire",
       "payee_required": "Le bénéficiaire est obligatoire",

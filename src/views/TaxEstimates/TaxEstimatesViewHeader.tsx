@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { convertDateToZonedDateTime } from '@utils/shared/time/timeUtils'
 import { TaxEstimatesRoute, useTaxEstimatesNavigation, useTaxEstimatesYear } from '@providers/features/taxEstimates/TaxEstimatesRouteStore/TaxEstimatesRouteStoreProvider'
-import { useBusinessActivationDate } from '@hooks/features/business/useBusinessActivationDate'
+import { useBusinessLedgerStartCutoffDate } from '@hooks/features/business/useBusinessLedgerStartCutoffDate'
 import { Button } from '@ui/Button/Button'
 import { YearPicker } from '@ui/DatePickers/YearPicker/YearPicker'
 import { DropdownMenu, MenuItem, MenuList } from '@ui/DropdownMenu/DropdownMenu'
@@ -18,13 +18,13 @@ export const TaxEstimatesViewHeader = () => {
   const { t } = useTranslation()
   const navigate = useTaxEstimatesNavigation()
   const { year, setYear } = useTaxEstimatesYear()
-  const activationDate = useBusinessActivationDate()
+  const ledgerStartCutoffDate = useBusinessLedgerStartCutoffDate()
 
   const minDateZdt = useMemo(() => {
-    const activationYear = activationDate ? getYear(activationDate) : TAX_ESTIMATES_MIN_YEAR
-    const effectiveMinYear = Math.max(activationYear, TAX_ESTIMATES_MIN_YEAR)
+    const ledgerStartCutoffYear = ledgerStartCutoffDate ? getYear(ledgerStartCutoffDate) : TAX_ESTIMATES_MIN_YEAR
+    const effectiveMinYear = Math.max(ledgerStartCutoffYear, TAX_ESTIMATES_MIN_YEAR)
     return convertDateToZonedDateTime(new Date(effectiveMinYear, 0, 1))
-  }, [activationDate])
+  }, [ledgerStartCutoffDate])
 
   const maxDateZdt = useMemo(() => convertDateToZonedDateTime(new Date()), [])
 

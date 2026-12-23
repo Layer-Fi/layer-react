@@ -2,15 +2,15 @@ import { differenceInCalendarMonths, startOfMonth } from 'date-fns'
 
 import { type Business } from '@schemas/features/business/business'
 
-export const getActivationDate = (business?: Business) => {
-  return business?.activationAt
+export const getLedgerStartCutoffDate = (business?: Business) => {
+  return business?.ledgerStartCutoffAt
 }
 
 export const getEarliestDateToBrowse = (business?: Business) => {
-  const activationDate = getActivationDate(business)
+  const ledgerStartCutoffDate = getLedgerStartCutoffDate(business)
 
-  if (activationDate) {
-    return startOfMonth(activationDate)
+  if (ledgerStartCutoffDate) {
+    return startOfMonth(ledgerStartCutoffDate)
   }
 
   return
@@ -21,11 +21,11 @@ export const isDateAllowedToBrowse = (date: Date, business?: Business) => {
     return true
   }
 
-  const activationDate = getEarliestDateToBrowse(business)
+  const ledgerStartCutoffDate = getEarliestDateToBrowse(business)
 
-  if (!activationDate) {
+  if (!ledgerStartCutoffDate) {
     return true
   }
 
-  return differenceInCalendarMonths(startOfMonth(date), activationDate) >= 0
+  return differenceInCalendarMonths(startOfMonth(date), ledgerStartCutoffDate) >= 0
 }

@@ -3,18 +3,18 @@ import { getYear } from 'date-fns'
 
 import { type UnifiedAskFormTask } from '@schemas/features/bookkeeping/businessTasks/unifiedAskFormTask'
 import { isIncompleteTask } from '@utils/features/bookkeeping/bookkeepingTasksFilters'
-import { getActivationDate } from '@utils/features/business/business'
+import { getLedgerStartCutoffDate } from '@utils/features/business/business'
 import { useLayerContext } from '@providers/global/LayerContext/LayerContext'
 import { useGetBookkeepingPeriods } from '@api/businesses/[business-id]/bookkeeping/periods-with-unified-tasks/get'
 
 export const useBookkeepingYearsStatus = () => {
   const { business } = useLayerContext()
-  const activationDate = getActivationDate(business)
+  const ledgerStartCutoffDate = getLedgerStartCutoffDate(business)
 
   const { data, isLoading } = useGetBookkeepingPeriods()
 
   const yearStatuses = useMemo(() => {
-    const startYear = getYear(activationDate ?? new Date())
+    const startYear = getYear(ledgerStartCutoffDate ?? new Date())
     const currentYear: number = new Date().getFullYear()
     const count: number = currentYear - startYear + 1
 
@@ -35,7 +35,7 @@ export const useBookkeepingYearsStatus = () => {
       })
       .filter(({ year }) => data?.some(period => period.year === year))
       .sort((a, b) => b.year - a.year)
-  }, [activationDate, data])
+  }, [ledgerStartCutoffDate, data])
 
   const earliestIncompletePeriod = useMemo(() => [...(data ?? [])]
     .sort((a, b) => {

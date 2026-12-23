@@ -13,7 +13,7 @@ const meta: Meta<GlobalDateRangeSelectionProps> = {
   title: 'Blocks/DatePickers/GlobalDateRangeSelection',
   component: GlobalDateRangeSelection,
   parameters: {
-    msw: { handlers: [getBusiness.mock(makeBusiness({ activationAt: new Date(FIXTURE_YEAR - 1, 0, 1) })), ...handlers] },
+    msw: { handlers: [getBusiness.mock(makeBusiness({ ledgerStartCutoffAt: new Date(FIXTURE_YEAR - 1, 0, 1) })), ...handlers] },
     controls: { include: ['showLabels', 'isCompact'] },
   },
   decorators: [

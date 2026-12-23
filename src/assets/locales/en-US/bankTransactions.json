@@ -367,7 +367,7 @@
       "account_required": "Account is required",
       "amount_greater_than_zero": "Amount must be greater than zero",
       "category_required": "Category is required",
-      "date_before_activation": "Date cannot be before the business activation date",
+      "date_before_ledger_start_cutoff": "Date cannot be before the ledger start cutoff",
       "date_in_future": "Date cannot be in the future",
       "date_required": "Date is required",
       "payee_required": "Payee is required",

@@ -24,14 +24,14 @@ const shiftWindow = (chartWindow: ChartWindow, months: number): ChartWindow => (
 })
 
 export const getChartWindow = ({
-  chartWindow, selectedDate, activationDate,
+  chartWindow, selectedDate, ledgerStartCutoffDate,
 }: {
   chartWindow: ChartWindow
   selectedDate: Date
-  activationDate: Date
+  ledgerStartCutoffDate: Date
 }): ChartWindow => {
   const today = startOfMonth(Date.now())
-  const minStart = startOfMonth(activationDate)
+  const minStart = startOfMonth(ledgerStartCutoffDate)
   const selected = startOfMonth(selectedDate)
   const windowStart = startOfMonth(chartWindow.start)
   const windowEnd = startOfMonth(chartWindow.end)
@@ -48,7 +48,7 @@ export const getChartWindow = ({
     return chartWindow
   }
 
-  // Leftmost: shift back up to 3 months (clamped to activation date)
+  // Leftmost: shift back up to 3 months (clamped to ledger start cutoff date)
   if (position === 0) {
     const shift = Math.min(MAX_EDGE_SHIFT, differenceInMonths(windowStart, minStart))
     return shift > 0 ? shiftWindow(chartWindow, -shift) : chartWindow
@@ -60,9 +60,9 @@ export const getChartWindow = ({
     return shift > 0 ? shiftWindow(chartWindow, shift) : chartWindow
   }
 
-  // Outside window: position selected as last month (or nth if activation limits)
-  const monthsFromActivation = differenceInMonths(selected, minStart)
-  const targetPosition = Math.min(MONTHS_IN_WINDOW - 1, monthsFromActivation)
+  // Outside window: position selected as last month (or nth if the ledger start cutoff limits)
+  const monthsFromLedgerStartCutoff = differenceInMonths(selected, minStart)
+  const targetPosition = Math.min(MONTHS_IN_WINDOW - 1, monthsFromLedgerStartCutoff)
   const newStart = sub(selected, { months: targetPosition })
   return buildWindow(newStart < minStart ? minStart : newStart)
 }

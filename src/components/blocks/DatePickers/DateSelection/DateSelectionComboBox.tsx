@@ -2,7 +2,7 @@ import { useCallback, useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DatePreset, type SelectableDatePreset } from '@utils/shared/date/dateRangePresets'
-import { useBusinessActivationDate } from '@hooks/features/business/useBusinessActivationDate'
+import { useBusinessLedgerStartCutoffDate } from '@hooks/features/business/useBusinessLedgerStartCutoffDate'
 import { ComboBox } from '@ui/ComboBox/ComboBox'
 import { VStack } from '@ui/Stack/Stack'
 import { Label } from '@ui/Typography/Text'
@@ -28,14 +28,14 @@ export const DateSelectionComboBox = ({
 }: DateSelectionComboBoxProps) => {
   const { t } = useTranslation()
 
-  const activationDate = useBusinessActivationDate()
+  const ledgerStartCutoffDate = useBusinessLedgerStartCutoffDate()
 
   const allOptions = useMemo<DateSelectionOption[]>(
     () => {
       const allTimeOption: DateSelectionOption = {
         value: DatePreset.AllTime,
         label: t('date:label.all_time', 'All Time'),
-        isDisabled: activationDate == null,
+        isDisabled: ledgerStartCutoffDate == null,
       }
 
       return [
@@ -50,7 +50,7 @@ export const DateSelectionComboBox = ({
         { value: DatePreset.Custom, label: t('date:label.custom', 'Custom') },
       ]
     },
-    [t, activationDate, showAllTimeFirst],
+    [t, ledgerStartCutoffDate, showAllTimeFirst],
   )
 
   const options = allOptions.filter(o => o.value !== DatePreset.Custom)
