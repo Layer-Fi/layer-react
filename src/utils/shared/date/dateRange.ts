@@ -26,8 +26,8 @@ export function isSameCalendarDayRange(a: DateRange, b: DateRange) {
     && isEqual(endOfDay(a.endDate), endOfDay(b.endDate))
 }
 
-export function clampToAfterActivationDate(date: Date | number, activationDate: Date) {
-  return max([date, activationDate])
+export function clampToAfterLedgerStartCutoffDate(date: Date | number, ledgerStartCutoffDate: Date) {
+  return max([date, ledgerStartCutoffDate])
 }
 
 export function clampToPresentOrPast(date: Date | number, cutoff = endOfDay(new Date())) {

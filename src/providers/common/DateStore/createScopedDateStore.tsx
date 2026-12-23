@@ -10,17 +10,17 @@ type DateStoreApi = ReturnType<typeof buildDateStore>
 
 /**
  * Supplied by the caller so this factory stays free of business/LayerContext knowledge.
- * `hasBusinessContext` distinguishes "the activation date is still loading" from "it can
+ * `hasBusinessContext` distinguishes "the ledger start cutoff date is still loading" from "it can
  * never arrive here", which is the difference between the fallback and a thrown error.
  */
-export type UseActivationDate = () => {
-  activationDate: Date | undefined
+export type UseLedgerStartCutoffDate = () => {
+  ledgerStartCutoffDate: Date | undefined
   hasBusinessContext: boolean
 }
 
 export type CreateScopedDateStoreOptions = MakeDateStoreOptions & {
   storeName?: string
-  useActivationDate: UseActivationDate
+  useLedgerStartCutoffDate: UseLedgerStartCutoffDate
 }
 
 type ProviderProps = PropsWithChildren<{
@@ -38,13 +38,13 @@ type UseDateRangeParams = {
 export function createScopedDateStore({
   storeName = 'DateStore',
   initialDatePreset = DatePreset.ThisMonth,
-  useActivationDate,
+  useLedgerStartCutoffDate,
 }: CreateScopedDateStoreOptions) {
   const scopedStore = createScopedStore<DateStoreApi>({ storeName })
 
   function Provider({ children, fallback = null }: ProviderProps) {
-    const { activationDate, hasBusinessContext } = useActivationDate()
-    const initialRange = deriveDateRangeFromPreset(initialDatePreset, activationDate)
+    const { ledgerStartCutoffDate, hasBusinessContext } = useLedgerStartCutoffDate()
+    const initialRange = deriveDateRangeFromPreset(initialDatePreset, ledgerStartCutoffDate)
 
     if (!initialRange && !hasBusinessContext) {
       throw new Error(
@@ -80,16 +80,16 @@ export function createScopedDateStore({
   }
 
   function useDateActions() {
-    const { activationDate } = useActivationDate()
+    const { ledgerStartCutoffDate } = useLedgerStartCutoffDate()
     const setDate = scopedStore.useSelector(
       ({ actions }) => actions.setDate,
     )
 
     return useMemo(
       () => ({
-        setDate: (options: { date: Date }) => setDate({ ...options, activationDate }),
+        setDate: (options: { date: Date }) => setDate({ ...options, ledgerStartCutoffDate }),
       }),
-      [setDate, activationDate],
+      [setDate, ledgerStartCutoffDate],
     )
   }
 
@@ -121,7 +121,7 @@ export function createScopedDateStore({
   }
 
   function useDateRangeActions() {
-    const { activationDate } = useActivationDate()
+    const { ledgerStartCutoffDate } = useLedgerStartCutoffDate()
 
     const setDateRangeAction = scopedStore.useSelector(
       ({ actions }) => actions.setDateRange,
@@ -136,18 +136,18 @@ export function createScopedDateStore({
     )
 
     const setDateRange = useCallback(
-      (options: { startDate: Date, endDate: Date }) => setDateRangeAction({ ...options, activationDate }),
-      [setDateRangeAction, activationDate],
+      (options: { startDate: Date, endDate: Date }) => setDateRangeAction({ ...options, ledgerStartCutoffDate }),
+      [setDateRangeAction, ledgerStartCutoffDate],
     )
 
     const setMonth = useCallback(
-      (options: { startDate: Date }) => setMonthAction({ ...options, activationDate }),
-      [setMonthAction, activationDate],
+      (options: { startDate: Date }) => setMonthAction({ ...options, ledgerStartCutoffDate }),
+      [setMonthAction, ledgerStartCutoffDate],
     )
 
     const setYear = useCallback(
-      (options: { startDate: Date }) => setYearAction({ ...options, activationDate }),
-      [setYearAction, activationDate],
+      (options: { startDate: Date }) => setYearAction({ ...options, ledgerStartCutoffDate }),
+      [setYearAction, ledgerStartCutoffDate],
     )
 
     return useMemo(
@@ -157,15 +157,15 @@ export function createScopedDateStore({
   }
 
   function useDatePresetActions() {
-    const { activationDate } = useActivationDate()
+    const { ledgerStartCutoffDate } = useLedgerStartCutoffDate()
 
     const setDatePresetAction = scopedStore.useSelector(
       ({ actions }) => actions.setDatePreset,
     )
 
     const setDatePreset = useCallback(
-      (options: { datePreset: SelectableDatePreset }) => setDatePresetAction({ ...options, activationDate }),
-      [setDatePresetAction, activationDate],
+      (options: { datePreset: SelectableDatePreset }) => setDatePresetAction({ ...options, ledgerStartCutoffDate }),
+      [setDatePresetAction, ledgerStartCutoffDate],
     )
 
     return useMemo(
@@ -175,7 +175,7 @@ export function createScopedDateStore({
   }
 
   function usePeriodAlignedActions() {
-    const { activationDate } = useActivationDate()
+    const { ledgerStartCutoffDate } = useLedgerStartCutoffDate()
     const setMonthByPeriod = scopedStore.useSelector(
       ({ actions }) => actions.setMonthByPeriod,
     )
@@ -183,9 +183,9 @@ export function createScopedDateStore({
     return useMemo(
       () => ({
         setMonthByPeriod: (options: { monthNumber: number, yearNumber: number }) =>
-          setMonthByPeriod({ ...options, activationDate }),
+          setMonthByPeriod({ ...options, ledgerStartCutoffDate }),
       }),
-      [setMonthByPeriod, activationDate],
+      [setMonthByPeriod, ledgerStartCutoffDate],
     )
   }
 

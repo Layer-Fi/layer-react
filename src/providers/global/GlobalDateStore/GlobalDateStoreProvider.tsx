@@ -1,8 +1,8 @@
 import { createScopedDateStore } from '@providers/common/DateStore/createScopedDateStore'
-import { useBusinessActivationDateSafe } from '@providers/common/DateStore/useBusinessActivationDateSafe'
+import { useBusinessLedgerStartCutoffDateSafe } from '@providers/common/DateStore/useBusinessLedgerStartCutoffDateSafe'
 
 export type { DateRange, DateSelectionMode } from '@utils/shared/date/dateRange'
-export { clampToAfterActivationDate, clampToPresentOrPast } from '@utils/shared/date/dateRange'
+export { clampToAfterLedgerStartCutoffDate, clampToPresentOrPast } from '@utils/shared/date/dateRange'
 
 const {
   Provider: GlobalDateStoreProvider,
@@ -13,7 +13,7 @@ const {
   useDatePreset: useGlobalDatePreset,
   useDatePresetActions: useGlobalDatePresetActions,
   usePeriodAlignedActions: useGlobalDatePeriodAlignedActions,
-} = createScopedDateStore({ useActivationDate: useBusinessActivationDateSafe })
+} = createScopedDateStore({ useLedgerStartCutoffDate: useBusinessLedgerStartCutoffDateSafe })
 
 export {
   GlobalDateStoreProvider,

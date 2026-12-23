@@ -16,7 +16,7 @@ import { BankTransactionsFeature, useIsBankTransactionsFeatureEnabled } from '@p
 import { useBankTransactionsFiltersContext } from '@providers/features/bankTransactions/BankTransactionsFiltersContext/BankTransactionsFiltersContext'
 import { useBankTransactionsStringOverrides } from '@providers/features/bankTransactions/BankTransactionsStringOverridesContext/BankTransactionsStringOverridesContext'
 import { useBankTransactionsIsCategorizationEnabledContext } from '@providers/features/categorization/BankTransactionsIsCategorizationEnabledContext/BankTransactionsIsCategorizationEnabledContext'
-import { useBusinessActivationDate } from '@hooks/features/business/useBusinessActivationDate'
+import { useBusinessLedgerStartCutoffDate } from '@hooks/features/business/useBusinessLedgerStartCutoffDate'
 import { MonthPicker } from '@ui/DatePickers/MonthPicker/MonthPicker'
 import { HStack, VStack } from '@ui/Stack/Stack'
 import { Toggle } from '@ui/Toggle/Toggle'
@@ -57,7 +57,7 @@ export const BankTransactionsHeader = ({
   const canRecordTransactions = showUploadOptions && isCategorizationEnabled
   const showStatusToggle = useIsBankTransactionsFeatureEnabled(BankTransactionsFeature.StatusToggle)
   const showCategorizationRules = useIsBankTransactionsFeatureEnabled(BankTransactionsFeature.CategorizationRules)
-  const activationDate = useBusinessActivationDate()
+  const ledgerStartCutoffDate = useBusinessLedgerStartCutoffDate()
   const { display } = useBankTransactionsContext()
   const {
     setFilters,
@@ -102,7 +102,7 @@ export const BankTransactionsHeader = ({
           label={t('date:action.select_a_month', 'Select a month')}
           date={monthPickerDate}
           onChange={setDateRange}
-          minDate={activationDate ? convertDateToZonedDateTime(activationDate) : null}
+          minDate={ledgerStartCutoffDate ? convertDateToZonedDateTime(ledgerStartCutoffDate) : null}
           maxDate={convertDateToZonedDateTime(new Date())}
           truncateMonth={sizeClass === 'mobile'}
         />
@@ -110,7 +110,7 @@ export const BankTransactionsHeader = ({
     </div>
   ), [
     t,
-    activationDate,
+    ledgerStartCutoffDate,
     isSyncing,
     isListView,
     monthPickerDate,

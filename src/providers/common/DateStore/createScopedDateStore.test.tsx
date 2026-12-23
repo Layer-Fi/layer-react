@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { DatePreset } from '@utils/shared/date/dateRangePresets'
 import { createScopedDateStore, type CreateScopedDateStoreOptions } from '@providers/common/DateStore/createScopedDateStore'
-import { useBusinessActivationDateSafe } from '@providers/common/DateStore/useBusinessActivationDateSafe'
+import { useBusinessLedgerStartCutoffDateSafe } from '@providers/common/DateStore/useBusinessLedgerStartCutoffDateSafe'
 
 import { makeBusiness } from '@fixtures/business/mocks'
 import { setupFakeSystemTime } from '@testUtils/dates/fakeSystemTime'
@@ -24,11 +24,11 @@ import {
 } from '@testUtils/dates/fixedDates'
 import { LayerTestProvider } from '@testUtils/render/LayerTestProvider'
 
-type DateStoreTestOptions = Omit<CreateScopedDateStoreOptions, 'useActivationDate'>
+type DateStoreTestOptions = Omit<CreateScopedDateStoreOptions, 'useLedgerStartCutoffDate'>
 
 function setupDateStore(options?: DateStoreTestOptions) {
   const dateStore = createScopedDateStore({
-    useActivationDate: useBusinessActivationDateSafe,
+    useLedgerStartCutoffDate: useBusinessLedgerStartCutoffDateSafe,
     ...options,
   })
 
@@ -191,10 +191,10 @@ describe('createScopedDateStore', () => {
 })
 
 describe('createScopedDateStore AllTime preset', () => {
-  it('defers construction until the business loads, then resolves the range from the activation date', async () => {
+  it('defers construction until the business loads, then resolves the range from the ledger start cutoff date', async () => {
     const dateStore = createScopedDateStore({
       initialDatePreset: DatePreset.AllTime,
-      useActivationDate: useBusinessActivationDateSafe,
+      useLedgerStartCutoffDate: useBusinessLedgerStartCutoffDateSafe,
     })
 
     function Wrapper({ children }: PropsWithChildren) {
@@ -218,6 +218,6 @@ describe('createScopedDateStore AllTime preset', () => {
     await waitFor(() => expect(result.current).not.toBeNull())
 
     expect(result.current.datePreset).toBe(DatePreset.AllTime)
-    expect(result.current.range.startDate).toEqual(startOfDay(makeBusiness().activationAt))
+    expect(result.current.range.startDate).toEqual(startOfDay(makeBusiness().ledgerStartCutoffAt))
   })
 })

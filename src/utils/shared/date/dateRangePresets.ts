@@ -6,7 +6,7 @@ import {
   subMonths, subQuarters, subYears,
 } from 'date-fns'
 
-import { clampToAfterActivationDate, clampToPresentOrPast, type DateRange, isSameCalendarDayRange } from '@utils/shared/date/dateRange'
+import { clampToAfterLedgerStartCutoffDate, clampToPresentOrPast, type DateRange, isSameCalendarDayRange } from '@utils/shared/date/dateRange'
 import { unsafeAssertUnreachable } from '@utils/shared/switch/assertUnreachable'
 
 export enum Period {
@@ -22,7 +22,7 @@ export enum DatePreset {
   LastQuarter = 'LastQuarter',
   ThisYear = 'ThisYear',
   LastYear = 'LastYear',
-  /** Spans the business activation date to the present; requires the business context to resolve. */
+  /** Spans the ledger start cutoff date to the present; requires the business context to resolve. */
   AllTime = 'AllTime',
   /** Set by the store when a range matches no other preset; not directly selectable. */
   Custom = 'Custom',
@@ -67,31 +67,31 @@ export function rangeForRelativePreset(preset: RelativeDatePreset, now: Date = n
   }
 }
 
-export function rangeForAllTime(activationDate: Date, now: Date = new Date()): DateRange {
+export function rangeForAllTime(ledgerStartCutoffDate: Date, now: Date = new Date()): DateRange {
   return {
-    startDate: min([startOfDay(activationDate), startOfDay(now)]),
+    startDate: min([startOfDay(ledgerStartCutoffDate), startOfDay(now)]),
     endDate: endOfDay(now),
   }
 }
 
 export function deriveDateRangeFromPreset(
   preset: SelectableDatePreset,
-  activationDate?: Date,
+  ledgerStartCutoffDate?: Date,
 ): DateRange | null {
   if (preset === DatePreset.AllTime) {
-    return activationDate ? rangeForAllTime(activationDate) : null
+    return ledgerStartCutoffDate ? rangeForAllTime(ledgerStartCutoffDate) : null
   }
   return rangeForRelativePreset(preset)
 }
 
 /* Range → preset matching */
 
-function clampRangeToValid(range: DateRange, activationDate?: Date | null): DateRange {
+function clampRangeToValid(range: DateRange, ledgerStartCutoffDate?: Date | null): DateRange {
   const startDate = startOfDay(range.startDate)
   const endDate = endOfDay(range.endDate)
 
   return {
-    startDate: activationDate ? clampToAfterActivationDate(startDate, startOfDay(activationDate)) : startDate,
+    startDate: ledgerStartCutoffDate ? clampToAfterLedgerStartCutoffDate(startDate, startOfDay(ledgerStartCutoffDate)) : startDate,
     endDate: clampToPresentOrPast(endDate),
   }
 }
@@ -107,25 +107,25 @@ const PRESET_MATCH_ORDER = [
   DatePreset.AllTime,
 ] as const satisfies readonly SelectableDatePreset[]
 
-function rangeMatchesPreset(range: DateRange, preset: SelectableDatePreset, activationDate?: Date): boolean {
-  const presetRange = deriveDateRangeFromPreset(preset, activationDate)
-  // AllTime without an activation date has no concrete range, so it can't match.
+function rangeMatchesPreset(range: DateRange, preset: SelectableDatePreset, ledgerStartCutoffDate?: Date): boolean {
+  const presetRange = deriveDateRangeFromPreset(preset, ledgerStartCutoffDate)
+  // AllTime without a ledger start cutoff date has no concrete range, so it can't match.
   if (presetRange === null) return false
-  return isSameCalendarDayRange(clampRangeToValid(range, activationDate), clampRangeToValid(presetRange, activationDate))
+  return isSameCalendarDayRange(clampRangeToValid(range, ledgerStartCutoffDate), clampRangeToValid(presetRange, ledgerStartCutoffDate))
 }
 
 export function derivePresetFromDateRange(
   input: DateRange,
   previousPreset: DatePreset | null = null,
-  activationDate?: Date,
+  ledgerStartCutoffDate?: Date,
 ): DatePreset {
   if (
     previousPreset !== null
     && previousPreset !== DatePreset.Custom
-    && rangeMatchesPreset(input, previousPreset, activationDate)
+    && rangeMatchesPreset(input, previousPreset, ledgerStartCutoffDate)
   ) {
     return previousPreset
   }
 
-  return PRESET_MATCH_ORDER.find(preset => rangeMatchesPreset(input, preset, activationDate)) ?? DatePreset.Custom
+  return PRESET_MATCH_ORDER.find(preset => rangeMatchesPreset(input, preset, ledgerStartCutoffDate)) ?? DatePreset.Custom
 }

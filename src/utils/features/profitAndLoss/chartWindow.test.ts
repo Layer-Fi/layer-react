@@ -13,7 +13,7 @@ const buildWindow = (start: Date): ChartWindow => ({
   end: endOfMonth(add(startOfMonth(start), { months: 11 })),
 })
 
-const FAR_PAST_ACTIVATION = new Date(2020, 0, 1)
+const FAR_PAST_LEDGER_START_CUTOFF = new Date(2020, 0, 1)
 
 // The window that ends on the current month, as produced for an established business
 // that hasn't scrolled away from "now" — reused as a starting point across several cases.
@@ -21,13 +21,13 @@ const CURRENT_WINDOW = buildWindow(new Date(2025, 6, 1))
 
 describe('getChartWindow', () => {
   it('always returns the trailing 12 months for a business less than 12 months old', () => {
-    const recentActivation = new Date(2026, 0, 1)
+    const recentLedgerStartCutoff = new Date(2026, 0, 1)
     const unrelatedWindow = buildWindow(new Date(2021, 0, 1))
 
     expect(getChartWindow({
       chartWindow: unrelatedWindow,
       selectedDate: new Date(2021, 5, 1),
-      activationDate: recentActivation,
+      ledgerStartCutoffDate: recentLedgerStartCutoff,
     })).toEqual(CURRENT_WINDOW)
   })
 
@@ -35,39 +35,39 @@ describe('getChartWindow', () => {
     expect(getChartWindow({
       chartWindow: CURRENT_WINDOW,
       selectedDate: new Date(2025, 11, 20),
-      activationDate: FAR_PAST_ACTIVATION,
+      ledgerStartCutoffDate: FAR_PAST_LEDGER_START_CUTOFF,
     })).toEqual(CURRENT_WINDOW)
   })
 
-  it('shifts the window back the full 3 months when the leftmost month is selected and activation allows it', () => {
+  it('shifts the window back the full 3 months when the leftmost month is selected and the ledger start cutoff allows it', () => {
     expect(getChartWindow({
       chartWindow: CURRENT_WINDOW,
       selectedDate: new Date(2025, 6, 10),
-      activationDate: FAR_PAST_ACTIVATION,
+      ledgerStartCutoffDate: FAR_PAST_LEDGER_START_CUTOFF,
     })).toEqual({
       start: startOfMonth(sub(CURRENT_WINDOW.start, { months: 3 })),
       end: endOfMonth(sub(CURRENT_WINDOW.end, { months: 3 })),
     })
   })
 
-  it('clamps the leftward shift to the activation date when it is closer than 3 months', () => {
+  it('clamps the leftward shift to the ledger start cutoff date when it is closer than 3 months', () => {
     expect(getChartWindow({
       chartWindow: CURRENT_WINDOW,
       selectedDate: new Date(2025, 6, 5),
-      activationDate: new Date(2025, 5, 1),
+      ledgerStartCutoffDate: new Date(2025, 5, 1),
     })).toEqual({
       start: startOfMonth(sub(CURRENT_WINDOW.start, { months: 1 })),
       end: endOfMonth(sub(CURRENT_WINDOW.end, { months: 1 })),
     })
   })
 
-  it('does not shift left when the activation date is the same month as the window start', () => {
+  it('does not shift left when the ledger start cutoff date is the same month as the window start', () => {
     const oldWindow = buildWindow(new Date(2024, 0, 1))
 
     expect(getChartWindow({
       chartWindow: oldWindow,
       selectedDate: new Date(2024, 0, 15),
-      activationDate: new Date(2024, 0, 1),
+      ledgerStartCutoffDate: new Date(2024, 0, 1),
     })).toEqual(oldWindow)
   })
 
@@ -77,7 +77,7 @@ describe('getChartWindow', () => {
     expect(getChartWindow({
       chartWindow: oldWindow,
       selectedDate: new Date(2024, 11, 10),
-      activationDate: FAR_PAST_ACTIVATION,
+      ledgerStartCutoffDate: FAR_PAST_LEDGER_START_CUTOFF,
     })).toEqual({
       start: startOfMonth(add(oldWindow.start, { months: 3 })),
       end: endOfMonth(add(oldWindow.end, { months: 3 })),
@@ -90,7 +90,7 @@ describe('getChartWindow', () => {
     expect(getChartWindow({
       chartWindow: almostCurrentWindow,
       selectedDate: new Date(2026, 4, 10),
-      activationDate: FAR_PAST_ACTIVATION,
+      ledgerStartCutoffDate: FAR_PAST_LEDGER_START_CUTOFF,
     })).toEqual({
       start: startOfMonth(add(almostCurrentWindow.start, { months: 1 })),
       end: endOfMonth(add(almostCurrentWindow.end, { months: 1 })),
@@ -101,7 +101,7 @@ describe('getChartWindow', () => {
     expect(getChartWindow({
       chartWindow: CURRENT_WINDOW,
       selectedDate: new Date(2026, 5, 10),
-      activationDate: FAR_PAST_ACTIVATION,
+      ledgerStartCutoffDate: FAR_PAST_LEDGER_START_CUTOFF,
     })).toEqual(CURRENT_WINDOW)
   })
 
@@ -109,15 +109,15 @@ describe('getChartWindow', () => {
     expect(getChartWindow({
       chartWindow: CURRENT_WINDOW,
       selectedDate: new Date(2027, 0, 15),
-      activationDate: FAR_PAST_ACTIVATION,
+      ledgerStartCutoffDate: FAR_PAST_LEDGER_START_CUTOFF,
     })).toEqual(buildWindow(new Date(2026, 1, 1)))
   })
 
-  it('clamps the rebuilt window to the activation date when the selected month is close to it', () => {
+  it('clamps the rebuilt window to the ledger start cutoff date when the selected month is close to it', () => {
     expect(getChartWindow({
       chartWindow: CURRENT_WINDOW,
       selectedDate: new Date(2025, 1, 15),
-      activationDate: new Date(2025, 0, 1),
+      ledgerStartCutoffDate: new Date(2025, 0, 1),
     })).toEqual(buildWindow(new Date(2025, 0, 1)))
   })
 })
