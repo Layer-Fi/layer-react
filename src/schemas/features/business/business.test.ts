@@ -20,12 +20,14 @@ describe('BusinessSchema', () => {
     })
 
     expect(business.ledgerStartCutoffAt).toEqual(new Date('2024-01-01T00:00:00.000Z'))
+    expect(business.activationAt).toEqual(business.ledgerStartCutoffAt)
   })
 
   it('falls back to the legacy activation_at key', () => {
     const business = decode({ ...RAW_BUSINESS, activation_at: '2024-01-01T00:00:00.000Z' })
 
     expect(business.ledgerStartCutoffAt).toEqual(new Date('2024-01-01T00:00:00.000Z'))
+    expect(business.activationAt).toEqual(business.ledgerStartCutoffAt)
   })
 
   it('rejects a business without either key', () => {

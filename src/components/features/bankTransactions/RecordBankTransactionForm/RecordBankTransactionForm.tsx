@@ -120,7 +120,7 @@ export function RecordBankTransactionForm({ form, variant, transaction }: Record
                   onDynamic: ({ value }) =>
                     required(t('bankTransactions:RecordBankTransactionForm.validation.date_required', 'Date is required'))(value)
                     ?? dateNotInFuture(t('bankTransactions:RecordBankTransactionForm.validation.date_in_future', 'Date cannot be in the future'))(value)
-                    ?? dateNotBefore(ledgerStartCutoffDate, t('bankTransactions:RecordBankTransactionForm.validation.date_before_ledger_start_cutoff', 'Date cannot be before the ledger start cutoff date'))(value),
+                    ?? dateNotBefore(ledgerStartCutoffDate, t('bankTransactions:RecordBankTransactionForm.validation.date_before_ledger_start_cutoff', 'Date cannot be before the ledger start cutoff'))(value),
                 }}
               >
                 {field => (

@@ -29,20 +29,26 @@ export const BusinessSchema = Schema.transformOrFail(
       Schema.fromKey('activation_at'),
     ),
   })),
-  Schema.typeSchema(Schema.extend(BusinessFieldsSchema, Schema.Struct({ ledgerStartCutoffAt: Schema.Date }))),
+  Schema.typeSchema(Schema.extend(BusinessFieldsSchema, Schema.Struct({
+    ledgerStartCutoffAt: Schema.Date,
+    activationAt: Schema.Date,
+  }))),
   {
     strict: true,
     decode: ({ ledgerStartCutoffAt, activationAt, ...business }, _, ast) => {
       const cutoff = ledgerStartCutoffAt ?? activationAt
       return cutoff
-        ? ParseResult.succeed({ ...business, ledgerStartCutoffAt: cutoff })
+        ? ParseResult.succeed({ ...business, ledgerStartCutoffAt: cutoff, activationAt: cutoff })
         : ParseResult.fail(new ParseResult.Type(ast, business, 'Missing ledger_start_cutoff_at'))
     },
     encode: business => ParseResult.succeed(business),
   },
 )
 
-export type Business = typeof BusinessSchema.Type
+export type Business = Omit<typeof BusinessSchema.Type, 'activationAt'> & {
+  /** @deprecated Use ledgerStartCutoffAt. */
+  readonly activationAt: Date
+}
 
 export const BusinessResponseSchema = Schema.Struct({
   data: BusinessSchema,
