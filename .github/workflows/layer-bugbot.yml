@@ -237,7 +237,7 @@ jobs:
         if: github.event_name == 'pull_request' && steps.prepare.outputs.skip != 'true'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          MODEL: claude-opus-5-5
+          MODEL: claude-opus-5-6
         run: |
           set -uo pipefail
           meta="$HOME/.layer-bugbot-session/meta.json"
@@ -272,7 +272,7 @@ jobs:
           COMMENT_ID: ${{ needs.route.outputs.comment_id }}
           COMMENT_TYPE: ${{ needs.route.outputs.comment_type }}
           IN_REPLY_TO_ID: ${{ needs.route.outputs.in_reply_to_id }}
-          MODEL_LABEL: Opus 5.5 Medium
+          MODEL_LABEL: Opus 5.6 Medium
           BUGBOT_REF: master
           RESUME_ID: ${{ steps.resume.outputs.session_id }}
           RESUME_HEAD: ${{ steps.resume.outputs.prev_head }}
@@ -351,7 +351,7 @@ jobs:
           github_token: ${{ steps.app-token.outputs.token }}
           prompt: ${{ steps.prompt.outputs.prompt }}
           claude_args: >-
-            --model claude-opus-5-5
+            --model claude-opus-5-6
             --effort medium
             --max-turns 400
             --add-dir ${{ runner.temp }}
@@ -368,7 +368,7 @@ jobs:
           SESSION_ID: ${{ steps.claude.outputs.session_id }}
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          MODEL: claude-opus-5-5
+          MODEL: claude-opus-5-6
         run: |
           set -euo pipefail
           projects="$HOME/.claude/projects"
